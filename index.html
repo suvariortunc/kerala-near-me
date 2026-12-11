@@ -43,7 +43,7 @@ function rank(){const n=istNow(),t=at??n.min,cats=new Set(KINDS.filter(([k])=>ki
  rows.sort((a,b)=>a.score-b.score);const near=rows.filter(x=>x.k<=25),wide=rows.filter(x=>x.k<=60);return{list:(near.length>=3?near:wide).slice(0,6),closed,t}}
 function locate(){if(!navigator.geolocation){err="This browser can't share your location.";draw();return}busy=true;err=null;draw();
  navigator.geolocation.getCurrentPosition(p=>{busy=false;here={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(here))}catch{}draw()},
-  e=>{busy=false;err=e.code===1?"Location is blocked for this site. iPhone: Settings → Apps → Safari → Location → Ask or Allow, then tap the button again.":"Couldn't get your location just now. Try again outside or with Wi-Fi on.";draw()},
+  e=>{busy=false;err=e.code===1?"Location is blocked. iPhone: (1) Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App; (2) in Safari tap the ≡ / aA icon left of the address → Website Settings → Location → Allow. Then reload this page and tap the button.":"Couldn't get your location just now. Try again outside or with Wi-Fi on.";draw()},
   {enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 function draw(){
  document.getElementById("where").innerHTML=(here?`<div><b>📍 Where you are</b> <span class="mut">· ${new Date(here.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}${here.acc?` · ±${here.acc} m`:""}</span></div>`:`<div class="mut">Tap the button: your phone asks once whether this page may use your location.</div>`)+
