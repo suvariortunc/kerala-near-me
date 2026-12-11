@@ -41,13 +41,16 @@ function rank(){const n=istNow(),t=at??n.min,cats=new Set(KINDS.filter(([k])=>ki
  for(const c of P){if(cats.size&&!cats.has(c.category))continue;const o=open(c,n.dow,t);if(o.st==="closed"){closed++;continue}
   const k=km(here,c),r=c.rating??4.6;rows.push({c,k,o,score:k*(1+0.25*(4.8-r))*(o.st==="unknown"?1.1:1)})}
  rows.sort((a,b)=>a.score-b.score);const near=rows.filter(x=>x.k<=25),wide=rows.filter(x=>x.k<=60);return{list:(near.length>=3?near:wide).slice(0,6),closed,t}}
+// #here-<lat>-<lng>: p = decimal point, m = minus (only letters, digits and hyphens survive a claude.ai link). The planner reads it, saves it to your private record and opens the AI Planner.
+const sendUrl=h=>{const f=v=>(v<0?"m":"")+Math.abs(v).toFixed(6).replace(".","p");return `https://claude.ai/artifact/4o2ezjkYzjfzwHUMWJCKHp#here-${f(h.lat)}-${f(h.lng)}`};
 function locate(){if(!navigator.geolocation){err="This browser can't share your location.";draw();return}busy=true;err=null;draw();
  navigator.geolocation.getCurrentPosition(p=>{busy=false;here={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(here))}catch{}draw()},
   e=>{busy=false;err=e.code===1?"Location is blocked. iPhone: (1) Settings → Privacy & Security → Location Services → Safari Websites → While Using the App; (2) in Safari tap the ≡ / aA icon left of the address → Website Settings → Location → Allow. Then reload this page and tap the button.":"Couldn't get your location just now. Try again outside or with Wi-Fi on.";draw()},
   {enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 function draw(){
  document.getElementById("where").innerHTML=(here?`<div><b>📍 Where you are</b> <span class="mut">· ${new Date(here.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}${here.acc?` · ±${here.acc} m`:""}</span></div>`:`<div class="mut">Tap the button: your phone asks once whether this page may use your location.</div>`)+
-  `<div style="margin-top:10px"><button class="big" id="loc">${busy?"Finding you…":here?"🔄 Update my location":"📍 Find places near me"}</button></div>`+(err?`<div class="err">${esc(err)}</div>`:"");
+  `<div style="margin-top:10px"><button class="big" id="loc">${busy?"Finding you…":here?"🔄 Update my location":"📍 Find places near me"}</button></div>`+(err?`<div class="err">${esc(err)}</div>`:"")+
+  (here&&!busy?`<div style="margin-top:10px"><a class="btn" id="send" href="${sendUrl(here)}">📤 Send to my planner</a></div><div class="mut" style="margin-top:6px">Opens the Kerala Day Planner with this spot, so the AI Planner (and Claude, when you ask) can use it. Sent only when you tap. If it opens the Claude app, go back, press and hold the button → Open in New Tab.</div>`:"");
  document.getElementById("loc").onclick=locate;
  document.getElementById("chips").innerHTML=KINDS.map(([k])=>`<button data-k="${esc(k)}" aria-pressed="${kinds.includes(k)}">${esc(k)}</button>`).join("");
  const n=istNow();document.getElementById("at").value=hh(at??n.min);document.getElementById("now").hidden=at==null;
