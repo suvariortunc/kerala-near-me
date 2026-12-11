@@ -25,6 +25,8 @@ input[type=time]{font:inherit;background:#222c28;color:var(--tx);border:1px soli
 <p class="mut" style="margin-top:24px">Your location stays on this phone: the page works it out here and sends it nowhere. Full plan, notes and 👍/👎: <a class="nm" href="https://claude.ai/artifact/4o2ezjkYzjfzwHUMWJCKHp">Kerala Day Planner</a>.</p>
 <script>
 const KINDS=[["Breakfast",["breakfast","cafe"]],["Lunch",["lunch"]],["Dinner",["dinner"]],["Café / snack",["cafe","snack","breakfast"]],["Bar / music",["bar","culture"]],["Yoga",["yoga"]],["Breathwork",["breathwork"]],["Surf",["surf"]],["Boxing / gym",["boxing","martial_arts"]],["Ayurveda / massage",["wellness"]],["Shopping",["market","shopping","craft"]],["Sights",["sightseeing","ritual","festival"]]];
+// One chip per 📚 saved-finds list (fish, cacao, party bars…), named from the list title
+const LK=()=>[...new Set(P.flatMap(c=>c.finds||[]))].map(l=>["📚 "+l.split(/ with | in |:| \(/)[0].trim(),l]);
 const TZ="Asia/Kolkata",DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],KEY="nearme_here";
 let P=[],here=null,err=null,busy=false,at=null;
 const istNow=()=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"}).formatToParts(new Date());const g=t=>f.find(x=>x.type===t).value;return{min:+g("hour")*60+ +g("minute"),dow:g("weekday")}};
@@ -37,8 +39,8 @@ const travel=k=>k<=1?{mode:"walk",min:Math.max(2,Math.round(k*1.25*14.4))}:{mode
 const dist=k=>k<0.05?"you're here":k<1?`${Math.round(k*100)*10} m`:`${k.toFixed(1)} km`;
 function open(c,dow,t){if((c.closed_days||[]).includes(dow))return{st:"closed"};const oh=(c.open_hours||[]).map(mins).filter(Boolean);if(!oh.length)return{st:"unknown"};
  const r=oh.find(x=>(x[0]<=t&&t<x[1])||(x[0]<=t+1440&&t+1440<x[1]));return r?{st:"open",until:r[1]>=1439?null:r[1]%1440}:{st:"closed"}}
-function rank(){const n=istNow(),t=at??n.min,cats=new Set(KINDS.filter(([k])=>kinds.includes(k)).flatMap(([,c])=>c)),rows=[];let closed=0;
- for(const c of P){if(cats.size&&!cats.has(c.category)&&!(c.cats||[]).some(x=>cats.has(x)))continue;const o=open(c,n.dow,t);if(o.st==="closed"){closed++;continue}
+function rank(){const n=istNow(),t=at??n.min,cats=new Set(KINDS.filter(([k])=>kinds.includes(k)).flatMap(([,c])=>c)),lists=new Set(LK().filter(([k])=>kinds.includes(k)).map(([,l])=>l)),rows=[];let closed=0;
+ for(const c of P){if((cats.size||lists.size)&&!cats.has(c.category)&&!(c.cats||[]).some(x=>cats.has(x))&&!(c.finds||[]).some(x=>lists.has(x)))continue;const o=open(c,n.dow,t);if(o.st==="closed"){closed++;continue}
   const k=km(here,c),r=c.rating??4.6;rows.push({c,k,o,score:k*(1+0.25*(4.8-r))*(o.st==="unknown"?1.1:1)})}
  rows.sort((a,b)=>a.score-b.score);const near=rows.filter(x=>x.k<=25),wide=rows.filter(x=>x.k<=60);return{list:(near.length>=3?near:wide).slice(0,6),closed,t}}
 // #here-<lat>-<lng>: p = decimal point, m = minus (only letters, digits and hyphens survive a claude.ai link). The planner reads it, saves it to your private record and opens the AI Planner.
@@ -54,7 +56,7 @@ function draw(){
   `<div style="margin-top:10px"><button class="big" id="loc">${busy?"Finding you…":here?"🔄 Update my location":"📍 Find places near me"}</button></div>`+(err?`<div class="err">${esc(err)}</div>`:"")+
   (here&&!busy?`<div style="margin-top:10px"><a class="btn" id="send" href="${sendUrl(here)}">📤 Send to my planner</a></div><div class="mut" style="margin-top:6px">Opens the Kerala Day Planner with this spot, so the AI Planner (and Claude, when you ask) can use it. Sent only when you tap. If it opens the Claude app, go back, press and hold the button → Open in New Tab.</div>`:"");
  document.getElementById("loc").onclick=locate;
- document.getElementById("chips").innerHTML=KINDS.map(([k])=>`<button data-k="${esc(k)}" aria-pressed="${kinds.includes(k)}">${esc(k)}</button>`).join("");
+ document.getElementById("chips").innerHTML=KINDS.concat(LK()).map(([k])=>`<button data-k="${esc(k)}" aria-pressed="${kinds.includes(k)}">${esc(k)}</button>`).join("");
  const n=istNow();document.getElementById("at").value=hh(at??n.min);document.getElementById("now").hidden=at==null;
  const res=document.getElementById("res");if(!here||!P.length){res.innerHTML="";return}
  const {list,closed,t}=rank();
