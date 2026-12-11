@@ -17,7 +17,7 @@ button,.btn{font:inherit;border:1px solid var(--line);background:#222c28;color:v
 .err{color:var(--warn);font-size:14px;margin-top:8px}h2{font-size:15px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 input[type=time]{font:inherit;background:#222c28;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 </style></head><body>
-<h1>📍 Near me</h1><div class="mut">Kerala · the nearest places from your plan, for what you want right now</div>
+<h1>📍 Near me</h1><div class="mut">Kerala · the nearest places from your plan and your 📚 saved finds, for what you want right now · no sign-in</div>
 <div class="card" id="where"></div>
 <div class="card"><b>What do you want now?</b><div class="chips" id="chips"></div>
 <div style="margin-top:10px" class="mut">Time <input type="time" id="at"> <button id="now" hidden>Now</button> · India time</div></div>
@@ -38,15 +38,17 @@ const dist=k=>k<0.05?"you're here":k<1?`${Math.round(k*100)*10} m`:`${k.toFixed(
 function open(c,dow,t){if((c.closed_days||[]).includes(dow))return{st:"closed"};const oh=(c.open_hours||[]).map(mins).filter(Boolean);if(!oh.length)return{st:"unknown"};
  const r=oh.find(x=>(x[0]<=t&&t<x[1])||(x[0]<=t+1440&&t+1440<x[1]));return r?{st:"open",until:r[1]>=1439?null:r[1]%1440}:{st:"closed"}}
 function rank(){const n=istNow(),t=at??n.min,cats=new Set(KINDS.filter(([k])=>kinds.includes(k)).flatMap(([,c])=>c)),rows=[];let closed=0;
- for(const c of P){if(cats.size&&!cats.has(c.category))continue;const o=open(c,n.dow,t);if(o.st==="closed"){closed++;continue}
+ for(const c of P){if(cats.size&&!cats.has(c.category)&&!(c.cats||[]).some(x=>cats.has(x)))continue;const o=open(c,n.dow,t);if(o.st==="closed"){closed++;continue}
   const k=km(here,c),r=c.rating??4.6;rows.push({c,k,o,score:k*(1+0.25*(4.8-r))*(o.st==="unknown"?1.1:1)})}
  rows.sort((a,b)=>a.score-b.score);const near=rows.filter(x=>x.k<=25),wide=rows.filter(x=>x.k<=60);return{list:(near.length>=3?near:wide).slice(0,6),closed,t}}
 // #here-<lat>-<lng>: p = decimal point, m = minus (only letters, digits and hyphens survive a claude.ai link). The planner reads it, saves it to your private record and opens the AI Planner.
 const sendUrl=h=>{const f=v=>(v<0?"m":"")+Math.abs(v).toFixed(6).replace(".","p");return `https://claude.ai/artifact/4o2ezjkYzjfzwHUMWJCKHp#here-${f(h.lat)}-${f(h.lng)}`};
 function locate(){if(!navigator.geolocation){err="This browser can't share your location.";draw();return}busy=true;err=null;draw();
- navigator.geolocation.getCurrentPosition(p=>{busy=false;here={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(here))}catch{}draw()},
-  e=>{busy=false;err=e.code===1?"Location is blocked. iPhone: (1) Settings → Privacy & Security → Location Services → Safari Websites → While Using the App; (2) in Safari tap the ≡ / aA icon left of the address → Website Settings → Location → Allow. Then reload this page and tap the button.":"Couldn't get your location just now. Try again outside or with Wi-Fi on.";draw()},
-  {enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+ const ok=p=>{here={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(here))}catch{}};
+ const fail=e=>{busy=false;if(here&&Date.now()-here.t<600e3){draw();return}err=e.code===1?"Location is blocked. iPhone: (1) Settings → Privacy & Security → Location Services → Safari Websites → While Using the App; (2) in Safari tap the ≡ / aA icon left of the address → Website Settings → Location → Allow. Then reload this page and tap the button.":"Couldn't get your location just now. Try again outside or with Wi-Fi on.";draw()};
+ // Fast first: a rough fix (Wi-Fi/cell, or one from the last 5 min) shows places in about a second; the precise GPS fix then refines them.
+ navigator.geolocation.getCurrentPosition(p=>{ok(p);draw()},()=>{}, {enableHighAccuracy:false,timeout:3000,maximumAge:300000});
+ navigator.geolocation.getCurrentPosition(p=>{busy=false;ok(p);draw()},fail,{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
 function draw(){
  document.getElementById("where").innerHTML=(here?`<div><b>📍 Where you are</b> <span class="mut">· ${new Date(here.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}${here.acc?` · ±${here.acc} m`:""}</span></div>`:`<div class="mut">Tap the button: your phone asks once whether this page may use your location.</div>`)+
   `<div style="margin-top:10px"><button class="big" id="loc">${busy?"Finding you…":here?"🔄 Update my location":"📍 Find places near me"}</button></div>`+(err?`<div class="err">${esc(err)}</div>`:"")+
@@ -58,15 +60,16 @@ function draw(){
  const {list,closed,t}=rank();
  res.innerHTML=`<div class="card">${list.length?list.map((x,i)=>{const tr=travel(x.k),go=`https://www.google.com/maps/dir/?api=1&origin=${here.lat},${here.lng}&destination=${x.c.lat},${x.c.lng}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
    return `${i===3?`<h2>Backups</h2>`:""}<div class="pick${i>=3?" bk":""}"><div class="n">${i+1}</div><div><a class="nm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.c.name)}">${esc(x.c.name)}</a>
-   <div class="mut">${dist(x.k)}${x.k<0.05?"":` · ~${tr.min} min ${tr.mode==="walk"?"walk":"by auto"}`}${x.c.rating?` · ${x.c.rating}★`:""} · ${x.o.st==="open"?(x.o.until!=null?`open until ${hh(x.o.until)}`:"open now"):"hours not known"}</div>
-   <div class="mut">In your plan: ${x.c.days.length>1?"Days":"Day"} ${x.c.days.slice(0,3).join(", ")}${x.c.days.length>3?` +${x.c.days.length-3}`:""}</div></div>
+   <div class="mut">${dist(x.k)}${x.k<0.05?"":` · ~${tr.min} min ${tr.mode==="walk"?"walk":"by auto"}`}${x.c.rating?` · ${x.c.rating}★${x.c.reviews?` (${x.c.reviews})`:""}`:""} · ${x.o.st==="open"?(x.o.until!=null?`open until ${hh(x.o.until)}`:"open now"):"hours not known"}</div>
+   ${x.c.days.length?`<div class="mut">In your plan: ${x.c.days.length>1?"Days":"Day"} ${x.c.days.slice(0,3).join(", ")}${x.c.days.length>3?` +${x.c.days.length-3}`:""}</div>`:""}${(x.c.finds||[]).length?`<div class="mut">📚 ${esc(x.c.finds.join(" · "))}</div>`:""}</div>
    <a class="btn go" target="_blank" rel="noopener" href="${go}">Go</a></div>`}).join(""):`<div class="mut">Nothing in your plan fits ${esc(kinds.join(", "))} near here at ${hh(t)}${closed?` (${closed} closed then)`:""}. Try another type.</div>`}</div>`}
 document.getElementById("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;kinds=kinds.includes(k)?kinds.filter(x=>x!==k):[...kinds,k];draw()};
 document.getElementById("at").onchange=e=>{const [h,mm]=e.target.value.split(":");at=+h*60+ +mm;draw()};
 document.getElementById("now").onclick=()=>{at=null;draw()};
 try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&Date.now()-v.t<3*3600e3)here=v}catch{}
-fetch("places.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{P=d.places;draw()}).catch(()=>{err="Couldn't load the place list.";draw()});
+try{const c=JSON.parse(localStorage.getItem("nearme_places")||"null");if(c)P=c.places}catch{}
+fetch("places.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{P=d.places;try{localStorage.setItem("nearme_places",JSON.stringify(d))}catch{}draw()}).catch(()=>{if(!P.length){err="Couldn't load the place list.";draw()}});
 draw();
-// Like an app: if this site already has location permission, refresh the spot as soon as the page opens.
-navigator.permissions?.query({name:"geolocation"}).then(s=>{if(s.state==="granted")locate()}).catch(()=>{});
+// Like an app: look for the phone's spot as soon as the page opens (the last spot stays on screen meanwhile).
+locate();
 </script></body></html>
