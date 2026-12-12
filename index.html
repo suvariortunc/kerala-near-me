@@ -1,77 +1,253 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Near me">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Near me">
 <meta name="theme-color" content="#0f1513"><meta name="robots" content="noindex">
 <title>Kerala · Near me</title>
 <style>
-:root{color-scheme:dark;--bg:#0f1513;--card:#18201d;--line:#2a3531;--tx:#e8eeeb;--mut:#9fb0a9;--acc:#5fcf94;--warn:#e0894a}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
-h1{font-size:26px;margin:18px 0 2px}.mut{color:var(--mut);font-size:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
-button,.btn{font:inherit;border:1px solid var(--line);background:#222c28;color:var(--tx);border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
-.big{width:100%;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#06130c;border:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button[aria-pressed=true]{background:var(--acc);color:#06130c;border-color:var(--acc)}
-.pick{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.pick:first-child{border-top:0}
-.n{width:28px;height:28px;border-radius:50%;background:#26332e;display:grid;place-items:center;font-weight:700;font-size:14px}.bk .n{opacity:.6}
-.nm{color:var(--tx);font-weight:600;text-decoration:none}.go{background:var(--acc);color:#06130c;border:0;font-weight:600}
-.err{color:var(--warn);font-size:14px;margin-top:8px}h2{font-size:15px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-input[type=time]{font:inherit;background:#222c28;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+:root{color-scheme:dark;--bg:#0f1513;--card:#18201d;--line:#2a3531;--tx:#e8eeeb;--mut:#9fb0a9;--acc:#5fcf94;--warn:#e0894a;--bad:#e06c6c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(10px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+h1{font-size:21px;margin:0;display:flex;align-items:center;gap:8px}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#1b2c25;color:var(--acc);border:1px solid #2b4a3c}
+.live.off{background:#222c28;color:var(--mut);border-color:var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1.8s infinite}
+.live.off .dot{background:var(--mut);animation:none}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+button,.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:#222c28;color:var(--tx);border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+button:active,.btn:active{opacity:.8}
+.go{background:var(--acc);color:#06130c;border-color:var(--acc);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#06130c;border-color:var(--acc);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+input[type=time]{font:inherit;font-size:13px;background:#222c28;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.pick{display:grid;grid-template-columns:26px 1fr;gap:8px 10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.pick:first-child{border-top:0;padding-top:4px}
+.pick.liked{border-left:3px solid var(--acc);padding-left:8px}
+.n{width:26px;height:26px;border-radius:50%;background:#26332e;color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px}
+.bk .n{color:var(--mut);opacity:.75}
+.nm{color:var(--tx);font-weight:700;font-size:16px;text-decoration:none}
+.acts{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.fb{grid-column:2;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.fb .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fbbtn{font-size:12px;padding:5px 10px}
+.fbbtn[aria-pressed=true]{background:var(--acc);color:#06130c;border-color:var(--acc);font-weight:600}
+.fbbtn.bad[aria-pressed=true]{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fbnote{margin-top:6px;font-size:13px;color:var(--tx);font-style:italic}
+.rs{grid-column:2;margin-top:6px;padding:10px;border-radius:12px;background:#131a17;border:1px solid var(--line)}
+.rs input{width:100%;margin:6px 0;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#1c2522;color:var(--tx);font:inherit;font-size:13px}
+.editbox{grid-column:2;margin-top:6px;display:grid;gap:6px}
+.editbox textarea{width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:#1c2522;color:var(--tx);font:inherit;font-size:13px}
+.err{color:var(--warn);font-size:13px;margin-top:6px}
+h2{font-size:13px;margin:14px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.linkbtn{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#26332e;color:var(--tx);border:1px solid var(--acc);padding:8px 14px;border-radius:999px;font-size:13px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 </style></head><body>
-<h1>📍 Near me</h1><div class="mut">Kerala · the nearest places from your plan and your 📚 saved finds, for what you want right now · no sign-in</div>
-<div class="card" id="where"></div>
-<div class="card"><b>What do you want now?</b><div class="chips" id="chips"></div>
-<div style="margin-top:10px" class="mut">Time <input type="time" id="at"> <button id="now" hidden>Now</button> · India time</div></div>
+
+<div class="top">
+  <h1>📍 Near me <span id="livebadge" class="live off"><span class="dot"></span><span id="livetxt">Starting…</span></span></h1>
+  <div style="display:flex;gap:6px">
+    <button type="button" id="loc" title="Refresh GPS now">🔄</button>
+    <a class="btn" id="send" hidden>📤 Claude</a>
+  </div>
+</div>
+<div id="locmeta" class="mut"></div>
+<div id="err" class="err" hidden></div>
+
+<div class="card" style="padding:10px 12px">
+  <div class="chips" id="chips"></div>
+  <div class="bar mut">
+    <span>Time <input type="time" id="at"> <button type="button" id="now" hidden>Now</button> · IST</span>
+    <button type="button" id="togglelive" class="linkbtn"></button>
+  </div>
+</div>
+
 <div id="res"></div>
-<p class="mut" style="margin-top:24px">Your location stays on this phone: the page works it out here and sends it nowhere. Full plan, notes and 👍/👎: <a class="nm" href="https://claude.ai/artifact/4o2ezjkYzjfzwHUMWJCKHp">Kerala Day Planner</a>.</p>
+
+<p class="mut" style="margin-top:18px">Live GPS stays on your phone (nothing uploaded). Likes &amp; skips save on this device. <a class="linkbtn" id="plannerlink" target="_blank" rel="noopener">Open full Kerala Day Planner</a></p>
+<div id="toast" class="toast" hidden></div>
+
 <script>
+const ART="4o2ezjkYzjfzwHUMWJCKHp",ART_URL="https://"+"claude.ai/artifact/"+ART;
 const KINDS=[["Breakfast",["breakfast","cafe"]],["Lunch",["lunch"]],["Dinner",["dinner"]],["Café / snack",["cafe","snack","breakfast"]],["Bar / music",["bar","culture"]],["Yoga",["yoga"]],["Breathwork",["breathwork"]],["Surf",["surf"]],["Boxing / gym",["boxing","martial_arts"]],["Ayurveda / massage",["wellness"]],["Shopping",["market","shopping","craft"]],["Sights",["sightseeing","ritual","festival"]]];
-// One chip per 📚 saved-finds list (fish, cacao, party bars…), named from the list title
+const VERDICTS=[["liked","👍 Liked it","",true],["mixed","🤷 Mixed","",true],["disliked","👎 Not for me","bad",true],["not_been","🧭 Haven't been","",true],["skipped","⏭ Skipped it","bad",false]];
+const RS_KEYS=["menu","must try","reviews","vegetarian","coffee","vibe","prices"];
 const LK=()=>[...new Set(P.flatMap(c=>c.finds||[]))].map(l=>["📚 "+l.split(/ with | in |:| \(/)[0].trim(),l]);
-const TZ="Asia/Kolkata",DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],KEY="nearme_here";
-let P=[],here=null,err=null,busy=false,at=null;
+const TZ="Asia/Kolkata",KEY="nearme_here",FB_KEY="nearme_fb";
+let P=[],here=null,err=null,at=null,watchId=null,liveOn=true;
+let fb={},skipped=new Set(),rsOpen=null,rsWord="",fbMore=null,fbNote=null,toastT=null;
+
 const istNow=()=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"}).formatToParts(new Date());const g=t=>f.find(x=>x.type===t).value;return{min:+g("hour")*60+ +g("minute"),dow:g("weekday")}};
-const m=istNow().min;let kinds=[m<630?"Breakfast":m<900?"Lunch":m<1050?"Café / snack":"Dinner"];
+const m0=istNow().min;let kinds=[m0<630?"Breakfast":m0<900?"Lunch":m0<1050?"Café / snack":"Dinner"];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pkey=s=>"fb-"+String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const hh=x=>`${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`;
 const mins=r=>{const q=/^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(r);if(!q)return null;let a=+q[1]*60+ +q[2],b=+q[3]*60+ +q[4];if(b<=a)b+=1440;return[a,b]};
 function km(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng),s=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
 const travel=k=>k<=1?{mode:"walk",min:Math.max(2,Math.round(k*1.25*14.4))}:{mode:"auto",min:Math.max(5,Math.round((6+k*2.4)/5)*5)};
 const dist=k=>k<0.05?"you're here":k<1?`${Math.round(k*100)*10} m`:`${k.toFixed(1)} km`;
-function open(c,dow,t){if((c.closed_days||[]).includes(dow))return{st:"closed"};const oh=(c.open_hours||[]).map(mins).filter(Boolean);if(!oh.length)return{st:"unknown"};
+const toast=msg=>{const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2200)};
+const saveFb=()=>{try{localStorage.setItem(FB_KEY,JSON.stringify(fb))}catch{}};
+
+function openState(c,dow,t){if((c.closed_days||[]).includes(dow))return{st:"closed"};const oh=(c.open_hours||[]).map(mins).filter(Boolean);if(!oh.length)return{st:"unknown"};
  const r=oh.find(x=>(x[0]<=t&&t<x[1])||(x[0]<=t+1440&&t+1440<x[1]));return r?{st:"open",until:r[1]>=1439?null:r[1]%1440}:{st:"closed"}}
-function rank(){const n=istNow(),t=at??n.min,cats=new Set(KINDS.filter(([k])=>kinds.includes(k)).flatMap(([,c])=>c)),lists=new Set(LK().filter(([k])=>kinds.includes(k)).map(([,l])=>l)),rows=[];let closed=0;
- for(const c of P){if((cats.size||lists.size)&&!cats.has(c.category)&&!(c.cats||[]).some(x=>cats.has(x))&&!(c.finds||[]).some(x=>lists.has(x)))continue;const o=open(c,n.dow,t);if(o.st==="closed"){closed++;continue}
-  const k=km(here,c),r=c.rating??4.6;rows.push({c,k,o,score:k*(1+0.25*(4.8-r))*(o.st==="unknown"?1.1:1)})}
- rows.sort((a,b)=>a.score-b.score);const near=rows.filter(x=>x.k<=25),wide=rows.filter(x=>x.k<=60);return{list:(near.length>=3?near:wide).slice(0,6),closed,t}}
-// #here-<lat>-<lng>: p = decimal point, m = minus (only letters, digits and hyphens survive a claude.ai link). The planner reads it, saves it to your private record and opens the AI Planner.
-const sendUrl=h=>{const f=v=>(v<0?"m":"")+Math.abs(v).toFixed(6).replace(".","p");return `https://claude.ai/artifact/4o2ezjkYzjfzwHUMWJCKHp#here-${f(h.lat)}-${f(h.lng)}`};
-function locate(){if(!navigator.geolocation){err="This browser can't share your location.";draw();return}busy=true;err=null;draw();
- const ok=p=>{here={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(here))}catch{}};
- const fail=e=>{busy=false;if(here&&Date.now()-here.t<600e3){draw();return}err=e.code===1?"Location is blocked. iPhone: (1) Settings → Privacy & Security → Location Services → Safari Websites → While Using the App; (2) in Safari tap the ≡ / aA icon left of the address → Website Settings → Location → Allow. Then reload this page and tap the button.":"Couldn't get your location just now. Try again outside or with Wi-Fi on.";draw()};
- // Fast first: a rough fix (Wi-Fi/cell, or one from the last 5 min) shows places in about a second; the precise GPS fix then refines them.
- navigator.geolocation.getCurrentPosition(p=>{ok(p);draw()},()=>{}, {enableHighAccuracy:false,timeout:3000,maximumAge:300000});
- navigator.geolocation.getCurrentPosition(p=>{busy=false;ok(p);draw()},fail,{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+
+function rank(){
+ const n=istNow(),t=at??n.min;
+ const cats=new Set(KINDS.filter(([k])=>kinds.includes(k)).flatMap(([,c])=>c));
+ const lists=new Set(LK().filter(([k])=>kinds.includes(k)).map(([,l])=>l));
+ const rows=[];let closed=0;
+ for(const c of P){
+  if((cats.size||lists.size)&&!cats.has(c.category)&&!(c.cats||[]).some(x=>cats.has(x))&&!(c.finds||[]).some(x=>lists.has(x)))continue;
+  const k=pkey(c.name),v=fb[k]?.verdict;
+  if(v==="disliked"||v==="skipped"||skipped.has(k))continue;
+  const o=openState(c,n.dow,t);if(o.st==="closed"){closed++;continue}
+  const d=km(here,c),r=c.rating??4.6,liked=v==="liked";
+  rows.push({c,k:d,o,liked,score:d*(1+0.25*(4.8-r))*(o.st==="unknown"?1.1:1)*(liked?0.85:1)});
+ }
+ rows.sort((a,b)=>a.score-b.score);
+ const near=rows.filter(x=>x.k<=25),wide=rows.filter(x=>x.k<=60);
+ return{list:(near.length>=3?near:wide).slice(0,6),closed,total:rows.length,t};
+}
+
+const sendUrl=h=>{const f=v=>(v<0?"m":"")+Math.abs(v).toFixed(6).replace(".","p");return `${ART_URL}?lat=${h.lat.toFixed(6)}&lng=${h.lng.toFixed(6)}&auto=1#here-${f(h.lat)}-${f(h.lng)}`};
+
+function onPos(p,force){
+ const next={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0),t:Date.now()};
+ const moved=!here||km(here,next)>0.015||(next.acc>0&&here.acc>0&&next.acc<here.acc*0.7);
+ here=next;err=null;
+ try{localStorage.setItem(KEY,JSON.stringify(here))}catch{}
+ if(force||moved)draw(); else drawHeader();
+}
+function onErr(e){
+ if(here&&Date.now()-here.t<600e3){drawHeader();return}
+ err=e.code===1?"Location is blocked. iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using, then tap aA/≡ → Website Settings → Location → Allow.":"Waiting for GPS signal… tap 🔄 outside or with Wi-Fi on.";
+ drawHeader();
+}
+function startLive(){
+ if(!navigator.geolocation){err="This browser can't share your location.";drawHeader();return}
+ stopLive();liveOn=true;
+ navigator.geolocation.getCurrentPosition(p=>onPos(p,true),()=>{},{enableHighAccuracy:false,timeout:2500,maximumAge:300000});
+ watchId=navigator.geolocation.watchPosition(p=>onPos(p,false),onErr,{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+ drawHeader();
+}
+function stopLive(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}liveOn=false;drawHeader()}
+
+function drawHeader(){
+ const badge=document.getElementById("livebadge"),txt=document.getElementById("livetxt"),meta=document.getElementById("locmeta"),errEl=document.getElementById("err"),send=document.getElementById("send"),tl=document.getElementById("togglelive");
+ badge.className="live"+(liveOn?"":" off");
+ txt.textContent=liveOn?(here?`Live · ±${here.acc||"?"} m`:"Locating…"):"Paused";
+ meta.textContent=here?`Updated ${new Date(here.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})} · Kerala`:"Getting your live GPS…";
+ errEl.hidden=!err;errEl.textContent=err||"";
+ if(here){send.hidden=false;send.href=sendUrl(here)}else send.hidden=true;
+ tl.textContent=liveOn?"Pause live GPS":"Resume live GPS";
+}
+
+function rsBlock(c,k){
+ if(rsOpen!==k)return"";
+ const q=encodeURIComponent(`${c.name} Kerala ${rsWord}`.trim());
+ return `<div class="rs">
+  <div class="chips">${RS_KEYS.map(w=>`<button type="button" data-act="rsw" data-w="${esc(w)}" aria-pressed="${rsWord===w}">${esc(w)}</button>`).join("")}</div>
+  <input id="rsq" value="${esc(rsWord)}" placeholder="Custom search words (e.g. pasta, coffee, sunset)">
+  <div class="chips">
+   <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">Google</a>
+   <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+site:tripadvisor.com">TripAdvisor</a>
+   <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+site:reddit.com">Reddit</a>
+   <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+site:instagram.com">Instagram</a>
+  </div></div>`;
+}
+
+function fbBlock(c,k){
+ const f=fb[k],v=f?.verdict,more=fbMore===k||VERDICTS.some(([x,,,m])=>x===v&&!m),noting=fbNote===k;
+ return `<div class="fb"><div class="row">
+  <span class="mut">${v?"You:":"Been here?"}</span>
+  ${VERDICTS.filter(x=>x[3]||more).map(([val,lab,cls])=>`<button type="button" class="fbbtn ${cls}" data-act="fb" data-k="${k}" data-v="${val}" data-n="${esc(c.name)}" aria-pressed="${v===val}">${lab}</button>`).join("")}
+  ${more?"":`<button type="button" class="fbbtn" data-act="fbmore" data-k="${k}">More…</button>`}
+  ${v&&!noting?`<button type="button" class="fbbtn" data-act="fbnote" data-k="${k}">${f?.note?"Edit note":"Add note"}</button>`:""}
+ </div>
+ ${f?.note&&!noting?`<div class="fbnote">“${esc(f.note)}”</div>`:""}
+ ${noting?`<form class="editbox" data-form="fbnote" data-k="${k}">
+  <textarea name="note" rows="2" placeholder="Quick note (dish, vibe, price)…">${esc(f?.note||"")}</textarea>
+  <div style="display:flex;gap:6px"><button type="submit" class="go">Save</button><button type="button" data-act="fbcancel">Cancel</button></div>
+ </form>`:""}</div>`;
+}
+
 function draw(){
- document.getElementById("where").innerHTML=(here?`<div><b>📍 Where you are</b> <span class="mut">· ${new Date(here.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}${here.acc?` · ±${here.acc} m`:""}</span></div>`:`<div class="mut">Tap the button: your phone asks once whether this page may use your location.</div>`)+
-  `<div style="margin-top:10px"><button class="big" id="loc">${busy?"Finding you…":here?"🔄 Update my location":"📍 Find places near me"}</button></div>`+(err?`<div class="err">${esc(err)}</div>`:"")+
-  (here&&!busy?`<div style="margin-top:10px"><a class="btn" id="send" href="${sendUrl(here)}">📤 Send to my planner</a></div><div class="mut" style="margin-top:6px">Opens the Kerala Day Planner with this spot, so the AI Planner (and Claude, when you ask) can use it. Sent only when you tap. If it opens the Claude app, go back, press and hold the button → Open in New Tab.</div>`:"");
- document.getElementById("loc").onclick=locate;
- document.getElementById("chips").innerHTML=KINDS.concat(LK()).map(([k])=>`<button data-k="${esc(k)}" aria-pressed="${kinds.includes(k)}">${esc(k)}</button>`).join("");
+ drawHeader();
+ document.getElementById("plannerlink").href=ART_URL;
+ document.getElementById("chips").innerHTML=KINDS.concat(LK()).map(([k])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${kinds.includes(k)}">${esc(k)}</button>`).join("");
  const n=istNow();document.getElementById("at").value=hh(at??n.min);document.getElementById("now").hidden=at==null;
- const res=document.getElementById("res");if(!here||!P.length){res.innerHTML="";return}
- const {list,closed,t}=rank();
- res.innerHTML=`<div class="card">${list.length?list.map((x,i)=>{const tr=travel(x.k),go=`https://www.google.com/maps/dir/?api=1&origin=${here.lat},${here.lng}&destination=${x.c.lat},${x.c.lng}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
-   return `${i===3?`<h2>Backups</h2>`:""}<div class="pick${i>=3?" bk":""}"><div class="n">${i+1}</div><div><a class="nm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.c.name)}">${esc(x.c.name)}</a>
-   <div class="mut">${dist(x.k)}${x.k<0.05?"":` · ~${tr.min} min ${tr.mode==="walk"?"walk":"by auto"}`}${x.c.rating?` · ${x.c.rating}★${x.c.reviews?` (${x.c.reviews})`:""}`:""} · ${x.o.st==="open"?(x.o.until!=null?`open until ${hh(x.o.until)}`:"open now"):"hours not known"}</div>
-   ${x.c.days.length?`<div class="mut">In your plan: ${x.c.days.length>1?"Days":"Day"} ${x.c.days.slice(0,3).join(", ")}${x.c.days.length>3?` +${x.c.days.length-3}`:""}</div>`:""}${(x.c.finds||[]).length?`<div class="mut">📚 ${esc(x.c.finds.join(" · "))}</div>`:""}</div>
-   <a class="btn go" target="_blank" rel="noopener" href="${go}">Go</a></div>`}).join(""):`<div class="mut">Nothing in your plan fits ${esc(kinds.join(", "))} near here at ${hh(t)}${closed?` (${closed} closed then)`:""}. Try another type.</div>`}</div>`}
+ const res=document.getElementById("res");
+ if(!here||!P.length){res.innerHTML=`<div class="card mut">${!P.length?"Loading places…":"Waiting for GPS fix…"}</div>`;return}
+ const {list,closed,total,t}=rank();
+ const skipMeta=skipped.size?` · <button type="button" class="linkbtn" data-act="unskip">Show skipped (${skipped.size})</button>`:"";
+ const head=`<div class="mut" style="margin-bottom:6px">${total} fitting nearby${closed?` · ${closed} closed`:""}${skipMeta}</div>`;
+ res.innerHTML=`<div class="card">${head}${list.length?list.map((x,i)=>{
+  const c=x.c,k=pkey(c.name),tr=travel(x.k);
+  const go=`https://www.google.com/maps/dir/?api=1&origin=${here.lat},${here.lng}&destination=${c.lat},${c.lng}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
+  const maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+" Kerala")}`;
+  return `${i===3?`<h2>Backups</h2>`:""}<div class="pick${i>=3?" bk":""}${x.liked?" liked":""}">
+   <div class="n">${i+1}</div>
+   <div>
+    <a class="nm" target="_blank" rel="noopener" href="${maps}">${esc(c.name)}</a>
+    <div class="mut">${dist(x.k)}${x.k<0.05?"":` · ~${tr.min} min ${tr.mode==="walk"?"walk":"by auto"}`}${c.rating?` · ${c.rating}★${c.reviews?` (${c.reviews})`:""}`:""} · ${x.o.st==="open"?(x.o.until!=null?`open until ${hh(x.o.until)}`:"open now"):"hours unknown"}</div>
+    ${c.days.length?`<div class="mut">In your plan: ${c.days.length>1?"Days":"Day"} ${c.days.slice(0,3).join(", ")}${c.days.length>3?` +${c.days.length-3}`:""}${x.liked?" · 👍 liked":""}</div>`:(x.liked?`<div class="mut">👍 you liked it</div>`:"")}
+    ${(c.finds||[]).length?`<div class="mut">📚 ${esc(c.finds.join(" · "))}</div>`:""}
+   </div>
+   <div class="acts">
+    <a class="btn go" target="_blank" rel="noopener" href="${go}">Go</a>
+    <a class="btn" target="_blank" rel="noopener" href="${maps}">Open in Maps</a>
+    <button type="button" data-act="rs" data-k="${k}" aria-expanded="${rsOpen===k}">🔎 Research</button>
+    <button type="button" data-act="skip" data-k="${k}" data-n="${esc(c.name)}">⏭ Skip</button>
+   </div>
+   ${rsBlock(c,k)}
+   ${fbBlock(c,k)}
+  </div>`;
+ }).join(""):`<div class="mut">Nothing fits ${esc(kinds.join(", "))} near here at ${hh(t)}${closed?` (${closed} closed)`:""}. Try another chip.</div>`}</div>`;
+}
+
+document.getElementById("loc").onclick=()=>{startLive();toast("Refreshing GPS…")};
+document.getElementById("togglelive").onclick=()=>liveOn?stopLive():startLive();
 document.getElementById("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;kinds=kinds.includes(k)?kinds.filter(x=>x!==k):[...kinds,k];draw()};
 document.getElementById("at").onchange=e=>{const [h,mm]=e.target.value.split(":");at=+h*60+ +mm;draw()};
 document.getElementById("now").onclick=()=>{at=null;draw()};
-try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&Date.now()-v.t<3*3600e3)here=v}catch{}
+
+document.getElementById("res").onclick=e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const act=b.dataset.act,k=b.dataset.k;
+ if(act==="skip"){skipped.add(k);toast("Skipped "+b.dataset.n);draw()}
+ else if(act==="unskip"){skipped.clear();draw()}
+ else if(act==="rs"){rsOpen=rsOpen===k?null:k;rsWord="";draw()}
+ else if(act==="rsw"){rsWord=rsWord===b.dataset.w?"":b.dataset.w;draw()}
+ else if(act==="fbmore"){fbMore=k;draw()}
+ else if(act==="fbnote"){fbNote=k;draw()}
+ else if(act==="fbcancel"){fbNote=null;draw()}
+ else if(act==="fb"){
+  const v=b.dataset.v,cur=fb[k];
+  if(cur?.verdict===v&&!cur.note){delete fb[k];if(fbNote===k)fbNote=null}
+  else{fb[k]={...(cur||{}),place:b.dataset.n,verdict:v,updated_at:new Date().toISOString()};if(v==="disliked"||v==="skipped"){fbNote=null;toast("Hidden: "+b.dataset.n)}}
+  saveFb();draw();
+ }
+};
+document.getElementById("res").oninput=e=>{if(e.target.id==="rsq"){rsWord=e.target.value;const links=e.target.closest(".rs").querySelectorAll("a");const nm=e.target.closest(".pick").querySelector(".nm").textContent;const q=encodeURIComponent(`${nm} Kerala ${rsWord}`.trim());const sites=["","+site:tripadvisor.com","+site:reddit.com","+site:instagram.com"];links.forEach((a,i)=>a.href="https://www.google.com/search?q="+q+sites[i])}};
+document.getElementById("res").onsubmit=e=>{
+ const f=e.target.closest("form[data-form=fbnote]");if(!f)return;e.preventDefault();
+ const k=f.dataset.k,note=f.note.value.trim();
+ if(fb[k]){fb[k].note=note;fb[k].updated_at=new Date().toISOString();saveFb();toast("Saved note")}
+ fbNote=null;draw();
+};
+
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}}else if(liveOn){startLive()}});
+
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&Date.now()-v.t<6*3600e3)here=v}catch{}
 try{const c=JSON.parse(localStorage.getItem("nearme_places")||"null");if(c)P=c.places}catch{}
+try{const s=JSON.parse(localStorage.getItem(FB_KEY)||"null");if(s&&typeof s==="object")fb=s}catch{}
 fetch("places.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{P=d.places;try{localStorage.setItem("nearme_places",JSON.stringify(d))}catch{}draw()}).catch(()=>{if(!P.length){err="Couldn't load the place list.";draw()}});
 draw();
-// Like an app: look for the phone's spot as soon as the page opens (the last spot stays on screen meanwhile).
-locate();
+startLive();
 </script></body></html>
