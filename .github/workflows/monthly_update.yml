@@ -44,6 +44,27 @@ jobs:
             --budget "${{ github.event.inputs.budget || '950' }}" \
             --max-places "${{ github.event.inputs.max_places || '300' }}"
 
+      - name: Sync UI from Google Drive (optional)
+        env:
+          CLOUD_UI_URL: ${{ secrets.CLOUD_UI_URL }}
+        run: |
+          if [ -n "$CLOUD_UI_URL" ]; then
+            python3 - << 'PYEOF'
+          import os, re, urllib.request
+          url = os.environ["CLOUD_UI_URL"].strip()
+          m = re.search(r"/document/d/([a-zA-Z0-9_-]+)", url)
+          if m and "export?" not in url:
+              url = f"https://docs.google.com/document/d/{m.group(1)}/export?format=txt"
+          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+          raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig").replace("\r\n", "\n")
+          if "<!DOCTYPE html>" in raw and "const DOMAINS=" in raw:
+              open("index.html", "w", encoding="utf-8").write(raw)
+              print("Synced index.html from CLOUD_UI_URL.")
+          else:
+              print("Skipped UI sync: unexpected content.")
+          PYEOF
+          fi
+
       - name: Commit & push updated photos and quota ledger
         run: |
           git config user.name "github-actions[bot]"
