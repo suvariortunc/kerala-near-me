@@ -5,6 +5,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Near me">
 <meta name="theme-color" content="#0b110f"><meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Kerala · Near me</title>
 <style>
 :root{color-scheme:dark;--bg:#0b110f;--card:#131d19;--card2:#1a2722;--line:#263730;--tx:#f2f7f4;--mut:#9eb3aa;--acc:#57cf90;--acc-bg:rgba(87,207,144,.16);--warn:#e5934c;--bad:#e06c6c;--star:#f2b63a}
@@ -116,6 +119,7 @@ h2{font-size:13px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;le
 
 
 <script>
+const UI_VER="2026-12-12-v2.3";
 const ART="4o2ezjkYzjfzwHUMWJCKHp",ART_URL="https://"+"claude.ai/artifact/"+ART;
 const TZ="Asia/Kolkata",KEY="nearme_here",FB_KEY="nearme_fb";
 
@@ -382,13 +386,14 @@ function draw(){
   const go=`https://www.google.com/maps/dir/?api=1&origin=${here.lat},${here.lng}&destination=${c.lat},${c.lng}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
   const maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+" Kerala")}`;
   const imgs=PH[slug]||[];
+  const revCnt=c.reviews??c.review_count??c.user_ratings_total??c.userRatingCount;
   return `${i===3?`<h2>Backups</h2>`:""}<div class="pick${i>=3?" bk":""}${x.liked?" liked":""}">
    <div class="n">${i+1}</div>
    <div>
     <a class="nm" target="_blank" rel="noopener" href="${maps}">${esc(c.name)}</a>
     <div class="meta-pills">
      <span class="mp">${dist(x.k)}${x.k<0.05?"":` · ~${tr.min}m ${tr.mode==="walk"?"walk":"auto"}`}</span>
-     ${c.rating?`<span class="mp star">${c.rating}★${c.reviews?` (${c.reviews})`:""}</span>`:""}
+     ${c.rating?`<span class="mp star">${c.rating}★${revCnt?` · ${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}`:""}</span>`:(revCnt?`<span class="mp">${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}</span>`:""})
      <span class="mp${x.o.st==="open"?" open":""}">${x.o.st==="open"?(x.o.until!=null?`open til ${hh(x.o.until)}`:"open now"):"hours ?"}</span>
     </div>
     ${c.days.length?`<div class="mut" style="margin-top:5px">Plan: ${c.days.length>1?"Days":"Day"} ${c.days.slice(0,3).join(", ")}${c.days.length>3?` +${c.days.length-3}`:""}${x.liked?" · 👍 liked":""}</div>`:(x.liked?`<div class="mut" style="margin-top:5px">👍 you liked it</div>`:"")}
@@ -408,7 +413,7 @@ function draw(){
 }
 
 
-document.getElementById("loc").onclick=()=>{startLive();toast("Refreshing GPS…")};
+document.getElementById("loc").onclick=()=>{startLive();checkUpdate();toast("Refreshing GPS…")};
 document.getElementById("togglelive").onclick=()=>liveOn?stopLive():startLive();
 document.getElementById("at").onchange=e=>{const [h,mm]=e.target.value.split(":");at=+h*60+ +mm;draw()};
 document.getElementById("now").onclick=()=>{at=null;draw()};
@@ -456,7 +461,27 @@ document.getElementById("res").onsubmit=e=>{
 };
 
 
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}}else if(liveOn){startLive()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}}else{checkUpdate();if(liveOn)startLive()}});
+
+
+async function checkUpdate(){
+ try{
+  const r=await fetch("index.html?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)return;
+  const html=await r.text();
+  const m=/const UI_VER="([^"]+)"/.exec(html);
+  if(m&&m[1]!==UI_VER){
+   const k="nearme_reloaded_ver";
+   if(sessionStorage.getItem(k)!==m[1]){
+    sessionStorage.setItem(k,m[1]);
+    toast("Updating app…");
+    const u=new URL(location.href);
+    u.searchParams.set("v",m[1]);
+    location.replace(u.toString());
+   }
+  }
+ }catch{}
+}
 
 
 try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&Date.now()-v.t<6*3600e3)here=v}catch{}
@@ -466,4 +491,5 @@ fetch("places.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{P=d.places;tr
 fetch("photos_index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.photos){PH=d.photos;draw()}}).catch(()=>{});
 draw();
 startLive();
+checkUpdate();
 </script></body></html>
