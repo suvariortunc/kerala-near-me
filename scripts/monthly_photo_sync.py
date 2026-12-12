@@ -195,6 +195,9 @@ def merge_cloud_finds(raw: dict) -> int:
     url = os.environ.get("CLOUD_FINDS_URL", "").strip()
     if not url:
         return 0
+    m = re.search(r"/file/d/([a-zA-Z0-9_-]+)", url)
+    if m:
+        url = f"https://drive.google.com/uc?export=download&id={m.group(1)}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "kerala-near-me-sync/1.0"})
         with urllib.request.urlopen(req, timeout=30) as resp:
