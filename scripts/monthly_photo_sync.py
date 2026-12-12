@@ -190,6 +190,58 @@ def rebuild_index() -> None:
     )
 
 
+def merge_cloud_finds(raw: dict) -> int:
+    """Optionally fetch cloud_finds.json (e.g. from Google Drive) and merge into places.json."""
+    url = os.environ.get("CLOUD_FINDS_URL", "").strip()
+    if not url:
+        return 0
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "kerala-near-me-sync/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        print(f"[warn] Could not fetch CLOUD_FINDS_URL: {e}", file=sys.stderr)
+        return 0
+
+    incoming = data.get("places") if isinstance(data, dict) else (data if isinstance(data, list) else [])
+    if not incoming:
+        return 0
+
+    places = raw.setdefault("places", [])
+    by_slug = {slugify(p.get("name") or ""): i for i, p in enumerate(places)}
+    added_or_updated = 0
+    for item in incoming:
+        if not isinstance(item, dict) or not item.get("name") or item.get("lat") is None or item.get("lng") is None:
+            continue
+        slug = slugify(item["name"])
+        clean = {
+            "name": str(item["name"]).strip(),
+            "category": str(item.get("category") or "other").lower(),
+            "lat": round(float(item["lat"]), 6),
+            "lng": round(float(item["lng"]), 6),
+            "open_hours": item.get("open_hours") or [],
+            "closed_days": item.get("closed_days") or [],
+            "rating": item.get("rating"),
+            "days": item.get("days") or [],
+            "finds": item.get("finds") or ["Cloud finds"],
+        }
+        if item.get("reviews"):
+            clean["reviews"] = int(item["reviews"])
+        if slug in by_slug:
+            existing = places[by_slug[slug]]
+            existing.update({k: v for k, v in clean.items() if v not in (None, [], "")})
+        else:
+            places.append(clean)
+            by_slug[slug] = len(places) - 1
+        added_or_updated += 1
+
+    if added_or_updated:
+        places.sort(key=lambda c: c.get("name", ""))
+        PLACES_FILE.write_text(json.dumps(raw, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(f"Merged {added_or_updated} cloud find(s) from Google Drive into places.json.")
+    return added_or_updated
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=int, default=950)
@@ -199,6 +251,8 @@ def main() -> int:
     args = ap.parse_args()
 
     raw = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
+    if not args.dry_run:
+        merge_cloud_finds(raw)
     trip = raw.get("trip") or "Kerala"
     q = load_quota()
     eff_budget = min(args.budget, rem(q, "gplaces_photos"))

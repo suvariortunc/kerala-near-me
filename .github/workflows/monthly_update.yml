@@ -34,9 +34,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run daily free-tier photo sync
+      - name: Run daily free-tier photo & Drive cloud-finds sync
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          CLOUD_FINDS_URL: ${{ secrets.CLOUD_FINDS_URL }}
         run: |
           python3 scripts/monthly_photo_sync.py \
             --daily-limit "${{ github.event.inputs.daily_limit || '32' }}" \
