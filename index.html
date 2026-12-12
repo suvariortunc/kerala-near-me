@@ -140,15 +140,15 @@ input[type=time]{font:inherit;font-size:12.5px;background:var(--card2);color:var
 
 
 <script>
-const UI_VER="2026-12-12-v3.8";
+const UI_VER="2026-12-12-v3.10";
 const ART="4o2ezjkYzjfzwHUMWJCKHp",ART_URL="https://"+"claude.ai/artifact/"+ART;
 const GEM_URL="https://gemini.google.com/app";
 const GEM_ICO=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="url(#gmi)"/></svg>`;
 const TZ="Asia/Kolkata",KEY="nearme_here",FB_KEY="nearme_fb",LANG_KEY="nearme_lang",SORT_KEY="nearme_sort",DRAFT_KEY="nearme_drafts",DAY_KEY="nearme_day",CUSTOM_KEY="nearme_custom",WX_KEY="nearme_wx",VISIT_KEY="nearme_visits";
 const HUBS=[["Varkala",8.7379,76.7035],["Marari",9.6007,76.2983],["Alleppey",9.4981,76.3388],["Kochi",9.9658,76.2421],["Kovalam",8.4004,76.9787],["Trivandrum",8.5241,76.9366],["Munnar",10.0889,77.0595],["Bengaluru",12.9716,77.5946]];
 const I18N={
- en:{title:"Near me",search_ph:"Search places, lists, categories…",live:"Live",locating:"Locating…",paused:"Paused",updated:"Updated",getting_gps:"Getting your live GPS…",pause_gps:"Pause GPS",resume_gps:"Resume GPS",now:"Now",reset:"Reset",all:"All",places:"places",sorted_pri:"sorted by priority",search_res:"search results",closed:"closed",show_skipped:"Show skipped",loading:"Loading places…",wait_gps:"Waiting for GPS fix…",you_here:"you're here",walk:"walk",auto:"auto",open_til:"open til",open_now:"open now",hours_q:"hours ?",closed_now:"closed",approx_loc:"approx location",plan:"Plan",day:"Day",days:"Days",liked_tag:"liked",you_liked:"you liked it",go:"Go",maps:"Maps",share:"Share",research:"Research",skip:"Skip",you_lbl:"You:",been_q:"Been here?",add_note:"Add note",edit_note:"Edit note",save:"Save",cancel:"Cancel",more:"More…",note_ph:"Quick note (dish, vibe, price)…",nothing_match:"Nothing matches this filter near here at",try_reset:"Try another sub-category or tap Reset.",no_search:"No places match your search.",footer:"Live GPS stays on your phone. Likes & skips save locally.",planner:"Open full Kerala Day Planner",refresh_gps:"Refreshing GPS…",skipped_t:"Skipped",hidden_t:"Hidden",saved_note:"Saved note",copied_link:"Link copied",updating:"Updating app…",v_liked:"👍 Liked",v_mixed:"🤷 Mixed",v_disliked:"👎 Pass",v_not_been:"🧭 New",v_skipped:"⏭ Skipped",sort_pri:"Priority",sort_near:"Nearest",sort_top:"Top rated",moved_upd:"You moved {d} — tap to update list",list_v:"List",map_v:"Map",add_place:"Add place",backup:"Backup",restore:"Restore",today_pick:"Select trip day:",leave_by:"leave by",arr_open:"open on arrival",arr_closed:"closed on arrival",sunset_in:"sunset in {m}m",waves:"waves",rain:"rain",dwell_msg:"You spent ~{m}m here (while open) — rate it below?",backup_ok:"Backup exported",sync_lbl:"Cloud Sync",sync_saved:"Cloud sync saved",sync_cleared:"Cloud sync cleared",sync_ok:"Synced to cloud",restore_ok:"Restored {n} entries",restore_err:"Invalid backup file",add_title:"Add a new place",add_name:"Place name",add_cat:"Category",add_list:"List / note (optional)",add_maps:"Paste Google Maps link (optional)",add_gps:"Use my GPS",add_save:"Add & copy JSON",add_ok:"Added locally & JSON copied",add_need:"Enter a name and GPS or Maps link",map_loading:"Loading map…",map_err:"Map needs internet to load tiles."},
- tr:{title:"Yakınımda",search_ph:"Mekan, liste veya kategori ara…",live:"Canlı",locating:"Konum alınıyor…",paused:"Duraklatıldı",updated:"Güncellendi",getting_gps:"Canlı GPS alınıyor…",pause_gps:"GPS Durdur",resume_gps:"GPS Başlat",now:"Şimdi",reset:"Sıfırla",all:"Tümü",places:"mekan",sorted_pri:"önem sırasına göre",search_res:"arama sonucu",closed:"kapalı",show_skipped:"Atlananları göster",loading:"Mekanlar yükleniyor…",wait_gps:"GPS sinyali bekleniyor…",you_here:"buradasın",walk:"yürüme",auto:"tuktuk",open_til:"kapanış",open_now:"şu an açık",hours_q:"saat ?",closed_now:"kapalı",approx_loc:"yaklaşık konum",plan:"Plan",day:"Gün",days:"Gün",liked_tag:"beğendin",you_liked:"bunu beğendin",go:"Git",maps:"Harita",share:"Paylaş",research:"Araştır",skip:"Atla",you_lbl:"Sen:",been_q:"Gittin mi?",add_note:"Not ekle",edit_note:"Notu düzenle",save:"Kaydet",cancel:"İptal",more:"Diğer…",note_ph:"Kısa not (yemek, ortam, fiyat)…",nothing_match:"Bu filtreyle burada eşleşen yer yok:",try_reset:"Başka alt kategori dene veya Sıfırla.",no_search:"Aramanla eşleşen mekan bulunamadı.",footer:"Canlı GPS telefonunda kalır. Beğeni ve notlar yerel kaydedilir.",planner:"Kerala Günlük Planlayıcıyı Aç",refresh_gps:"GPS yenileniyor…",skipped_t:"Atlandı",hidden_t:"Gizlendi",saved_note:"Not kaydedildi",copied_link:"Bağlantı kopyalandı",updating:"Uygulama güncelleniyor…",v_liked:"👍 Beğendim",v_mixed:"🤷 Orta",v_disliked:"👎 Geç",v_not_been:"🧭 Yeni",v_skipped:"⏭ Atlandı",sort_pri:"Önem",sort_near:"En yakın",sort_top:"En yüksek puan",moved_upd:"{d} hareket ettin — listeyi güncelle",list_v:"Liste",map_v:"Harita",add_place:"Mekan ekle",backup:"Yedekle",restore:"Geri yükle",today_pick:"Gezi günü seç:",leave_by:"en geç çıkış",arr_open:"varışta açık",arr_closed:"varışta kapalı",sunset_in:"gün batımı {m}dk",waves:"dalga",rain:"yağmur",dwell_msg:"Burada ~{m}dk kaldın (uygulama açıkken) — puanla?",backup_ok:"Yedek dışa aktarıldı",sync_lbl:"Bulut Sync",sync_saved:"Bulut sync kaydedildi",sync_cleared:"Bulut sync kapatıldı",sync_ok:"Buluta gönderildi",restore_ok:"{n} kayıt geri yüklendi",restore_err:"Geçersiz yedek dosyası",add_title:"Yeni mekan ekle",add_name:"Mekan adı",add_cat:"Kategori",add_list:"Liste / not (isteğe bağlı)",add_maps:"Google Maps bağlantısı yapıştır (isteğe bağlı)",add_gps:"Mevcut GPS kullan",add_save:"Ekle ve JSON kopyala",add_ok:"Yerel eklendi ve JSON kopyalandı",add_need:"İsim ve GPS veya Maps bağlantısı gir",map_loading:"Harita yükleniyor…",map_err:"Harita katmanları için internet gerekir."}
+ en:{title:"Near me",search_ph:"Search places, lists, categories…",live:"Live",locating:"Locating…",paused:"Paused",updated:"Updated",getting_gps:"Getting your live GPS…",pause_gps:"Pause GPS",resume_gps:"Resume GPS",now:"Now",reset:"Reset",all:"All",places:"places",sorted_pri:"sorted by priority",search_res:"search results",closed:"closed",show_skipped:"Show skipped",loading:"Loading places…",wait_gps:"Waiting for GPS fix…",you_here:"you're here",walk:"walk",auto:"auto",open_til:"open til",open_now:"open now",hours_q:"hours ?",closed_now:"closed",approx_loc:"approx location",plan:"Plan",day:"Day",days:"Days",liked_tag:"liked",you_liked:"you liked it",go:"Go",maps:"Maps",share:"Share",research:"Research",skip:"Skip",you_lbl:"You:",been_q:"Been here?",add_note:"Add note",edit_note:"Edit note",save:"Save",cancel:"Cancel",more:"More…",note_ph:"Quick note (dish, vibe, price)…",nothing_match:"Nothing matches this filter near here at",try_reset:"Try another sub-category or tap Reset.",no_search:"No places match your search.",footer:"Live GPS stays on your phone. Likes & skips save locally.",planner:"Open full Kerala Day Planner",refresh_gps:"Refreshing GPS…",skipped_t:"Skipped",hidden_t:"Hidden",saved_note:"Saved note",copied_link:"Link copied",updating:"Updating app…",v_liked:"👍 Liked",v_mixed:"🤷 Mixed",v_disliked:"👎 Pass",v_not_been:"🧭 New",v_skipped:"⏭ Skipped",sort_pri:"Priority",sort_near:"Nearest",sort_top:"Top rated",moved_upd:"You moved {d} — tap to update list",list_v:"List",map_v:"Map",add_place:"Add place",backup:"Backup",restore:"Restore",today_pick:"Select trip day:",leave_by:"leave by",arr_open:"open on arrival",arr_closed:"closed on arrival",sunset_in:"sunset in {m}m",waves:"waves",rain:"rain",dwell_msg:"You spent ~{m}m here (while open) — rate it below?",backup_ok:"Backup exported",sync_lbl:"Cloud Sync",sync_saved:"Cloud sync saved",sync_cleared:"Cloud sync cleared",sync_ok:"Synced to cloud",sync_err:"Sync failed (kept in queue)",sync_url_prompt:"Apps Script Web App URL (leave blank to disable cloud sync):",sync_tok_prompt:"Secret token (stored only on this phone):",restore_ok:"Restored {n} entries",restore_err:"Invalid backup file",add_title:"Add a new place",add_name:"Place name",add_cat:"Category",add_list:"List / note (optional)",add_maps:"Paste Google Maps link (optional)",add_gps:"Use my GPS",add_save:"Add & copy JSON",add_ok:"Added locally & JSON copied",add_need:"Enter a name and GPS or Maps link",map_loading:"Loading map…",map_err:"Map needs internet to load tiles."},
+ tr:{title:"Yakınımda",search_ph:"Mekan, liste veya kategori ara…",live:"Canlı",locating:"Konum alınıyor…",paused:"Duraklatıldı",updated:"Güncellendi",getting_gps:"Canlı GPS alınıyor…",pause_gps:"GPS Durdur",resume_gps:"GPS Başlat",now:"Şimdi",reset:"Sıfırla",all:"Tümü",places:"mekan",sorted_pri:"önem sırasına göre",search_res:"arama sonucu",closed:"kapalı",show_skipped:"Atlananları göster",loading:"Mekanlar yükleniyor…",wait_gps:"GPS sinyali bekleniyor…",you_here:"buradasın",walk:"yürüme",auto:"tuktuk",open_til:"kapanış",open_now:"şu an açık",hours_q:"saat ?",closed_now:"kapalı",approx_loc:"yaklaşık konum",plan:"Plan",day:"Gün",days:"Gün",liked_tag:"beğendin",you_liked:"bunu beğendin",go:"Git",maps:"Harita",share:"Paylaş",research:"Araştır",skip:"Atla",you_lbl:"Sen:",been_q:"Gittin mi?",add_note:"Not ekle",edit_note:"Notu düzenle",save:"Kaydet",cancel:"İptal",more:"Diğer…",note_ph:"Kısa not (yemek, ortam, fiyat)…",nothing_match:"Bu filtreyle burada eşleşen yer yok:",try_reset:"Başka alt kategori dene veya Sıfırla.",no_search:"Aramanla eşleşen mekan bulunamadı.",footer:"Canlı GPS telefonunda kalır. Beğeni ve notlar yerel kaydedilir.",planner:"Kerala Günlük Planlayıcıyı Aç",refresh_gps:"GPS yenileniyor…",skipped_t:"Atlandı",hidden_t:"Gizlendi",saved_note:"Not kaydedildi",copied_link:"Bağlantı kopyalandı",updating:"Uygulama güncelleniyor…",v_liked:"👍 Beğendim",v_mixed:"🤷 Orta",v_disliked:"👎 Geç",v_not_been:"🧭 Yeni",v_skipped:"⏭ Atlandı",sort_pri:"Önem",sort_near:"En yakın",sort_top:"En yüksek puan",moved_upd:"{d} hareket ettin — listeyi güncelle",list_v:"Liste",map_v:"Harita",add_place:"Mekan ekle",backup:"Yedekle",restore:"Geri yükle",today_pick:"Gezi günü seç:",leave_by:"en geç çıkış",arr_open:"varışta açık",arr_closed:"varışta kapalı",sunset_in:"gün batımı {m}dk",waves:"dalga",rain:"yağmur",dwell_msg:"Burada ~{m}dk kaldın (uygulama açıkken) — puanla?",backup_ok:"Yedek dışa aktarıldı",sync_lbl:"Bulut Sync",sync_saved:"Bulut sync kaydedildi",sync_cleared:"Bulut sync kapatıldı",sync_ok:"Buluta gönderildi",sync_err:"Sync başarısız (kuyrukta saklandı)",sync_url_prompt:"Apps Script Web App URL'si (kapatmak için boş bırak):",sync_tok_prompt:"Gizli anahtar (yalnızca bu telefonda saklanır):",restore_ok:"{n} kayıt geri yüklendi",restore_err:"Geçersiz yedek dosyası",add_title:"Yeni mekan ekle",add_name:"Mekan adı",add_cat:"Kategori",add_list:"Liste / not (isteğe bağlı)",add_maps:"Google Maps bağlantısı yapıştır (isteğe bağlı)",add_gps:"Mevcut GPS kullan",add_save:"Ekle ve JSON kopyala",add_ok:"Yerel eklendi ve JSON kopyalandı",add_need:"İsim ve GPS veya Maps bağlantısı gir",map_loading:"Harita yükleniyor…",map_err:"Harita katmanları için internet gerekir."}
 };
 let lang="en",searchQ="",sortMode="priority",renderedAt=null,todayDay=null,viewMode="list",addOpen=false,customP=[],wxData=null,visits={},dwellState=null,lMap=null,lLayer=null,lLoading=false;
 const T=k=>I18N[lang]?.[k]||I18N.en[k]||k;
@@ -287,7 +287,7 @@ function km(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.
 const travel=k=>k<=1?{mode:"walk",min:Math.max(2,Math.round(k*1.25*14.4))}:{mode:"auto",min:Math.max(5,Math.round((6+k*2.4)/5)*5)};
 const dist=k=>k<0.05?T("you_here"):k<1?`${Math.round(k*100)*10} m`:`${k.toFixed(1)} km`;
 const toast=msg=>{const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2200)};
-const saveFb=()=>{try{localStorage.setItem(FB_KEY,JSON.stringify(fb))}catch{}try{if(typeof queueSync==="function")queueSync({type:"feedback",fb})}catch{}};
+const saveFb=(cid)=>{try{localStorage.setItem(FB_KEY,JSON.stringify(fb))}catch{}try{if(typeof queueSync==="function"&&cid){const r=fb[cid];queueSync({type:"feedback",items:[{id:cid,verdict:r?(r.verdict||""):"",note:r?(r.note||""):"",place:r?(r.place||""):"",updated_at:r?(r.updated_at||new Date().toISOString()):new Date().toISOString()}]})}}catch{}};
 const saveDrafts=()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(fbDrafts))}catch{}};
 const nearestArea=c=>{if(!c||c.lat==null||c.lng==null)return"Kerala";let best=null,bd=1e9;for(const[nm,la,ln]of HUBS){const d=km({lat:la,lng:ln},c);if(d<bd){bd=d;best=nm}}return best&&bd<=35?(best==="Bengaluru"?"Bengaluru":`${best}, Kerala`):"Kerala"};
 function calcSunsetIst(lat,lng,dt=new Date()){
@@ -699,14 +699,14 @@ document.getElementById("res").onclick=e=>{
   const v=b.dataset.v,cur=fb[k];
   if(cur?.verdict===v&&!cur.note){delete fb[k];delete fbDrafts[k];if(fbNote===k)fbNote=null}
   else{fb[k]={...(cur||{}),place:b.dataset.n,verdict:v,updated_at:new Date().toISOString()};if(v==="disliked"||v==="skipped"){fbNote=null;delete fbDrafts[k];toast(T("hidden_t")+": "+b.dataset.n)}}
-  saveFb();draw();
+  saveFb(k);draw();
  }
 };
 document.getElementById("res").oninput=e=>{if(e.target.name==="note"){const f=e.target.closest("form[data-form=fbnote]");if(f){fbDrafts[f.dataset.k]=e.target.value;saveDrafts()}return}if(e.target.id==="gemin"){gemQ=e.target.value;return}if(e.target.id==="rsq"){rsWord=e.target.value;const links=e.target.closest(".rs").querySelectorAll("a");const nm=e.target.closest(".pick").querySelector(".nm").textContent;const q=encodeURIComponent(`${nm} Kerala ${rsWord}`.trim());const sites=["","+site:tripadvisor.com","+site:reddit.com","+site:instagram.com"];links.forEach((a,i)=>a.href="https://www.google.com/search?q="+q+sites[i])}};
 document.getElementById("res").onsubmit=e=>{
  const f=e.target.closest("form[data-form=fbnote]");if(!f)return;e.preventDefault();
  const k=f.dataset.k,note=f.note.value.trim();
- if(fb[k]){fb[k].note=note;fb[k].updated_at=new Date().toISOString();saveFb();toast(T("saved_note"))}
+ if(fb[k]){fb[k].note=note;fb[k].updated_at=new Date().toISOString();saveFb(k);toast(T("saved_note"))}
  delete fbDrafts[k];saveDrafts();
  fbNote=null;draw();
 };
@@ -754,7 +754,7 @@ function exportBackup(){
 function importBackupText(txt){
  try{
   const d=JSON.parse(txt);if(!d||typeof d!=="object")throw 0;
-  if(d.fb&&typeof d.fb==="object"){fb=Object.assign(fb,d.fb);saveFb()}
+  if(d.fb&&typeof d.fb==="object"){fb=Object.assign(fb,d.fb);saveFb();try{const its=Object.entries(d.fb).map(([id,r])=>({id,verdict:r?(r.verdict||""):"",note:r?(r.note||""):"",place:r?(r.place||""):"",updated_at:r?(r.updated_at||new Date().toISOString()):new Date().toISOString()}));if(its.length&&typeof queueSync==="function")queueSync({type:"feedback",items:its})}catch{}}
   if(d.visits&&typeof d.visits==="object"){visits=Object.assign(visits,d.visits);try{localStorage.setItem(VISIT_KEY,JSON.stringify(visits))}catch{}}
   if(Array.isArray(d.customP)){const map=new Map(customP.map(c=>[pid(c),c]));for(const c of d.customP)map.set(pid(c),c);customP=[...map.values()];try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(customP))}catch{}}
   indexPlaces({places:P,made:dataMade});draw();toast(T("restore_ok").replace("{n}",Object.keys(d.fb||{}).length));
@@ -813,36 +813,56 @@ function registerSw(){
 registerSw();
 const SYNC_CFG_KEY="nearme_sync_cfg";
 const SYNC_Q_KEY="nearme_sync_q";
-let syncTimer=null;
+let syncTimer=null,syncBusy=false,syncPending=false;
 function getSyncCfg(){try{const c=JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||"null");return c&&c.url&&c.token?c:null}catch{return null}}
+function readSyncQ(){try{const q=JSON.parse(localStorage.getItem(SYNC_Q_KEY)||"[]");return Array.isArray(q)?q:[]}catch{return[]}}
+function writeSyncQ(q){try{localStorage.setItem(SYNC_Q_KEY,JSON.stringify(q.slice(-50)))}catch{}}
 function queueSync(item){
  if(!getSyncCfg())return;
- let q=[];try{q=JSON.parse(localStorage.getItem(SYNC_Q_KEY)||"[]")}catch{q=[]}
- q.push(item);try{localStorage.setItem(SYNC_Q_KEY,JSON.stringify(q.slice(-40)))}catch{}
+ const q=readSyncQ();
+ const qid=Date.now()+"_"+Math.random().toString(36).slice(2,7);
+ if(item.type==="feedback"&&Array.isArray(item.items)&&item.items.length===1){
+  const tid=item.items[0].id;
+  const idx=q.findIndex(x=>x.type==="feedback"&&Array.isArray(x.items)&&x.items.length===1&&x.items[0].id===tid);
+  if(idx>=0){q[idx]=Object.assign({_qid:qid},item);writeSyncQ(q)}else{q.push(Object.assign({_qid:qid},item));writeSyncQ(q)}
+ }else{
+  q.push(Object.assign({_qid:qid},item));writeSyncQ(q);
+ }
  clearTimeout(syncTimer);syncTimer=setTimeout(flushSyncQueue,1500);
 }
 async function flushSyncQueue(){
+ if(syncBusy){syncPending=true;return} 
  const cfg=getSyncCfg();if(!cfg||!navigator.onLine)return;
- let q=[];try{q=JSON.parse(localStorage.getItem(SYNC_Q_KEY)||"[]")}catch{return}
- if(!q.length)return;
- const rest=[];
- for(const item of q){
-  try{
-   const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:cfg.token},item))});
-   if(!r.ok)rest.push(item);
-  }catch{rest.push(item)}
+ const batch=readSyncQ();if(!batch.length)return;
+ syncBusy=true;syncPending=false;
+ const sentIds=new Set();let hadErr=false;
+ try{
+  for(const item of batch){
+   try{
+    const payload=item.type==="place"?{token:cfg.token,type:"place",place:item.place}:{token:cfg.token,type:"feedback",items:item.items};
+    const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    const j=await r.json().catch(()=>null);
+    if(r.ok&&j&&j.ok===true)sentIds.add(item._qid);else hadErr=true;
+   }catch{hadErr=true}
+  }
+ }finally{
+  const latest=readSyncQ();
+  const remaining=latest.filter(x=>!sentIds.has(x._qid));
+  writeSyncQ(remaining);
+  syncBusy=false;
+  if(hadErr)toast(T("sync_err"));
+  else if(sentIds.size>0&&!remaining.length)toast(T("sync_ok"));
+  if(syncPending&&remaining.length)setTimeout(flushSyncQueue,300);
  }
- try{localStorage.setItem(SYNC_Q_KEY,JSON.stringify(rest))}catch{}
- if(!rest.length)toast(T("sync_ok"));
 }
 window.addEventListener("online",flushSyncQueue);
 setTimeout(flushSyncQueue,3000);
 document.getElementById("syncbtn").onclick=()=>{
  const cur=getSyncCfg()||{url:"",token:""};
- const url=prompt("Apps Script Web App URL (leave blank to disable cloud sync):",cur.url);
+ const url=prompt(T("sync_url_prompt"),cur.url);
  if(url===null)return;
  if(!url.trim()){try{localStorage.removeItem(SYNC_CFG_KEY)}catch{}toast(T("sync_cleared"));return}
- const tok=prompt("Secret token (stored only on this phone):",cur.token);
+ const tok=prompt(T("sync_tok_prompt"),cur.token);
  if(tok===null||!tok.trim())return;
  try{localStorage.setItem(SYNC_CFG_KEY,JSON.stringify({url:url.trim(),token:tok.trim()}))}catch{}
  toast(T("sync_saved"));flushSyncQueue();
