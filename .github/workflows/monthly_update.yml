@@ -44,12 +44,15 @@ jobs:
             --budget "${{ github.event.inputs.budget || '950' }}" \
             --max-places "${{ github.event.inputs.max_places || '300' }}"
 
-      - name: Sync UI from Google Drive (optional)
+      - name: Sync & verify UI from Google Drive (CI Deploy Gate)
         env:
           CLOUD_UI_URL: ${{ secrets.CLOUD_UI_URL }}
         run: |
-          if [ -n "$CLOUD_UI_URL" ]; then
-            python3 - << 'PYEOF'
+          if [ -z "$CLOUD_UI_URL" ]; then
+            echo "CLOUD_UI_URL not set, keeping existing index.html"
+            exit 0
+          fi
+          python3 - << 'PYEOF'
           import os, re, urllib.request
           url = os.environ["CLOUD_UI_URL"].strip()
           m = re.search(r"/document/d/([a-zA-Z0-9_-]+)", url)
@@ -57,13 +60,47 @@ jobs:
               url = f"https://docs.google.com/document/d/{m.group(1)}/export?format=txt"
           req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
           raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig").replace("\r\n", "\n")
-          if "<!DOCTYPE html>" in raw and "const DOMAINS=" in raw:
-              open("index.html", "w", encoding="utf-8").write(raw)
-              print("Synced index.html from CLOUD_UI_URL.")
-          else:
-              print("Skipped UI sync: unexpected content.")
+          open("/tmp/candidate_index.html", "w", encoding="utf-8").write(raw)
           PYEOF
-          fi
+
+          node - << 'JSEOF'
+          const fs = require('fs'), vm = require('vm'), { execFileSync } = require('child_process');
+          const html = fs.readFileSync('/tmp/candidate_index.html', 'utf8').replace(/^\uFEFF/, '');
+          if (!html.includes('<!DOCTYPE html>') || !html.includes('const DOMAINS=')) {
+            throw new Error('Missing <!DOCTYPE html> or const DOMAINS=');
+          }
+          if (/[\u2018\u2019\u201C\u201D]/.test(html)) {
+            throw new Error('Smart quotes detected in candidate HTML');
+          }
+          const m = html.match(/<script[^>]*>([\s\S]*?)<\/script>/);
+          if (!m) throw new Error('Missing <script> block');
+          fs.writeFileSync('/tmp/check_ui.js', m[1], 'utf8');
+          execFileSync('node', ['--check', '/tmp/check_ui.js'], { stdio: 'inherit' });
+
+          const places = JSON.parse(fs.readFileSync('places.json', 'utf8')).places;
+          const stub = () => ({ textContent:'', innerHTML:'', value:'', hidden:false, dataset:{}, style:{},
+            addEventListener:()=>{}, querySelector:()=>stub(), querySelectorAll:()=>[], contains:()=>false,
+            focus:()=>{}, scrollIntoView:()=>{}, classList:{ toggle:()=>{}, add:()=>{}, remove:()=>{} } });
+          const els = {};
+          const sb = { console, Math, Date, Intl, JSON, Set, Map, Array, Object, Number, String, Boolean, RegExp, Error,
+            encodeURIComponent, decodeURIComponent, parseInt, parseFloat, isNaN, isFinite,
+            setTimeout:()=>1, clearTimeout:()=>{}, fetch:()=>Promise.resolve({ ok:false }),
+            localStorage:{ getItem:()=>null, setItem:()=>{}, removeItem:()=>{} },
+            navigator:{ geolocation:{ watchPosition:()=>1, clearWatch:()=>{}, getCurrentPosition:()=>{} }, clipboard:{ writeText:()=>Promise.resolve() } },
+            location:{ reload:()=>{}, href:'https://suvariortunc.github.io/kerala-near-me/' }, window:{ open:()=>{} },
+            document:{ activeElement:null, hidden:false, getElementById:id=>(els[id]||=stub()), addEventListener:()=>{}, querySelector:()=>stub(), querySelectorAll:()=>[] } };
+          vm.createContext(sb);
+          vm.runInContext(m[1], sb);
+          sb.__P = [...places, { name:'CI Synthetic', lat:8.7380, lng:76.7036, category:'cafe', rating:null, reviews:null, finds:['ci'] }];
+          const r = vm.runInContext('P=__P; dom="all"; sub="all"; crav=null; selList=null; here={lat:8.7379,lng:76.7035,t:Date.now()}; at=14*60+15; const res=rank(); draw(); res;', sb);
+          if (!r || !Array.isArray(r.list) || r.list.length === 0) {
+            throw new Error('Varkala rank() smoke test returned 0 places');
+          }
+          console.log(`CI GATE PASS: ${r.list.length} open/unknown places from Varkala (${r.closed} closed)`);
+          JSEOF
+
+          cp /tmp/candidate_index.html index.html
+          echo "Verified and synced index.html from CLOUD_UI_URL."
 
       - name: Commit & push updated photos and quota ledger
         run: |
