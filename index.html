@@ -119,7 +119,7 @@ h2{font-size:13px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;le
 
 
 <script>
-const UI_VER="2026-12-12-v2.3";
+const UI_VER="2026-12-12-v2.4";
 const ART="4o2ezjkYzjfzwHUMWJCKHp",ART_URL="https://"+"claude.ai/artifact/"+ART;
 const TZ="Asia/Kolkata",KEY="nearme_here",FB_KEY="nearme_fb";
 
@@ -254,12 +254,16 @@ function rank(){
   const k=pkey(c.name),v=fb[k]?.verdict;
   if(v==="disliked"||v==="skipped"||skipped.has(k))continue;
   const o=openState(c,n.dow,t);if(o.st==="closed"){closed++;continue}
-  const d=km(here,c),r=c.rating??4.6,liked=v==="liked";
-  rows.push({c,k:d,o,liked,score:d*(1+0.25*(4.8-r))*(o.st==="unknown"?1.1:1)*(liked?0.85:1)});
+  const d=km(here,c),r=c.rating??4.5,liked=v==="liked";
+  const rev=Number(c.reviews??c.review_count??c.user_ratings_total??c.userRatingCount??0)||0;
+  const daysN=(c.days||[]).length,findsN=(c.finds||[]).length;
+  const pri=(liked?40:0)+(daysN?20+Math.min(daysN,5)*3:0)+(findsN?18+Math.min(findsN,3)*4:0)+((r-4)*18)+Math.min(Math.log10(rev+1),3.5)*4+(o.st==="open"?4:0)+(d<=1.5?10:d<=5?5:0)-(d*0.6);
+  rows.push({c,k:d,o,liked,pri});
  }
- rows.sort((a,b)=>a.score-b.score);
- const near=rows.filter(x=>x.k<=25),wide=rows.filter(x=>x.k<=60);
- return{list:(near.length>=3?near:wide).slice(0,6),closed,total:rows.length,t};
+ rows.sort((a,b)=>b.pri-a.pri||a.k-b.k);
+ const wide=rows.filter(x=>x.k<=60);
+ const list=wide.length?wide:rows;
+ return{list,closed,total:list.length,t};
 }
 
 
@@ -380,14 +384,14 @@ function draw(){
  if(!here||!P.length){res.innerHTML=`<div class="card mut">${!P.length?"Loading places…":"Waiting for GPS fix…"}</div>`;return}
  const {list,closed,total,t}=rank();
  const skipMeta=skipped.size?` · <button type="button" class="linkbtn" data-act="unskip">Show skipped (${skipped.size})</button>`:"";
- const head=`<div class="mut" style="margin-bottom:4px">${total} fitting nearby${closed?` · ${closed} closed`:""}${skipMeta}</div>`;
+ const head=`<div class="mut" style="margin-bottom:4px">${total} places · sorted by priority${closed?` · ${closed} closed`:""}${skipMeta}</div>`;
  res.innerHTML=`<div class="card">${head}${list.length?list.map((x,i)=>{
   const c=x.c,k=pkey(c.name),slug=k.replace(/^fb-/,""),tr=travel(x.k);
   const go=`https://www.google.com/maps/dir/?api=1&origin=${here.lat},${here.lng}&destination=${c.lat},${c.lng}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
   const maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+" Kerala")}`;
   const imgs=PH[slug]||[];
   const revCnt=c.reviews??c.review_count??c.user_ratings_total??c.userRatingCount;
-  return `${i===3?`<h2>Backups</h2>`:""}<div class="pick${i>=3?" bk":""}${x.liked?" liked":""}">
+  return `<div class="pick${x.liked?" liked":""}">
    <div class="n">${i+1}</div>
    <div>
     <a class="nm" target="_blank" rel="noopener" href="${maps}">${esc(c.name)}</a>
