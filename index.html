@@ -28,6 +28,9 @@ h1{font-size:21px;font-weight:700;margin:0;display:flex;align-items:center;gap:8
 button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background .12s,border-color .12s}
 button:active,.btn:active{transform:scale(.97);opacity:.85}
 .go{background:var(--acc);color:#06130c;border-color:var(--acc);font-weight:700}
+.gem{background:rgba(96,165,250,.13);border-color:rgba(139,170,255,.38);color:#dce8ff;font-weight:600}
+.gem[aria-expanded=true]{background:rgba(96,165,250,.24);border-color:#93c5fd}
+.gem-go{background:linear-gradient(135deg,#60a5fa,#a78bfa);color:#09111f;border-color:transparent;font-weight:700}
 .rail{display:flex;gap:6px;overflow-x:auto;width:100%;max-width:100%;padding:1px 16px 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 18px),transparent 100%)}
 .rail::-webkit-scrollbar{display:none}
 .dom{padding:7px 12px;font-size:13.5px;font-weight:600;background:#16221e;border-color:#283a33;flex-shrink:0}
@@ -55,7 +58,7 @@ input[type=time]{font:inherit;font-size:12.5px;background:var(--card2);color:var
 .photos::-webkit-scrollbar{display:none}
 .photos a{flex:0 0 auto;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .photos img{display:block;width:168px;height:112px;object-fit:cover;background:#101714}
-.acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
 .fb{grid-column:1 / -1;margin-top:4px;padding-top:10px;border-top:1px dashed var(--line)}
 .fb .row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .fbbtn{font-size:13px;padding:6px 11px}
@@ -63,13 +66,16 @@ input[type=time]{font:inherit;font-size:12.5px;background:var(--card2);color:var
 .fbbtn.bad[aria-pressed=true]{background:var(--bad);color:#fff;border-color:var(--bad)}
 .fbnote{margin-top:7px;font-size:14px;color:var(--tx);font-style:italic}
 .rs{grid-column:1 / -1;margin-top:6px;padding:12px;border-radius:14px;background:#0e1513;border:1px solid var(--line)}
+.rs.gembox{border-color:rgba(139,170,255,.35);background:#0f1621}
 .rs input{width:100%;margin:8px 0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#17211d;color:var(--tx);font:inherit;font-size:14px}
+.rs.gembox input{background:#141e2e;border-color:rgba(139,170,255,.28)}
 .editbox{grid-column:1 / -1;margin-top:6px;display:flex;flex-direction:column;gap:8px}
 .editbox textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#17211d;color:var(--tx);font:inherit;font-size:14px}
 .err{color:var(--warn);font-size:14px;margin-top:8px}
 .linkbtn{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font-size:12.5px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2924;color:var(--tx);border:1px solid var(--acc);padding:10px 16px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gmi" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs></svg>
 
 
 <div class="top">
@@ -107,8 +113,10 @@ input[type=time]{font:inherit;font-size:12.5px;background:var(--card2);color:var
 
 
 <script>
-const UI_VER="2026-12-12-v3.0";
+const UI_VER="2026-12-12-v3.2";
 const ART="4o2ezjkYzjfzwHUMWJCKHp",ART_URL="https://"+"claude.ai/artifact/"+ART;
+const GEM_URL="https://gemini.google.com/app";
+const GEM_ICO=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="url(#gmi)"/></svg>`;
 const TZ="Asia/Kolkata",KEY="nearme_here",FB_KEY="nearme_fb";
 
 
@@ -168,22 +176,61 @@ const SUBS={
 };
 
 
-const CRAVINGS=[
-  {id:"seafood",label:"🐟 Seafood",       rx:/fish|seafood|prawn|crab|karimeen|shrimp|grill|lobster|marine|dolphin/i},
-  {id:"coffee", label:"☕ Artisan Coffee",rx:/coffee|cafe|café|roast|latte|espresso|drifters|baker|mill|kapi|artisan/i},
-  {id:"kerala", label:"🥥 Kerala / Veg",  rx:/kerala|dosa|idli|appam|sadya|malabar|pure veg|thali|curry|vinayaka|arya|bhavan|tiffins|onam|abhirami|oonu|kallu|shaap|homely|veg/i},
-  {id:"cacao",  label:"🍫 Cacao",         rx:/cacao|cocoa|chocolate|brownie|mocha|truffle|cake/i},
-  {id:"world",  label:"🍕 Pizza & World", rx:/pizza|pasta|italian|momo|bistro|multicuisine|gujrathi|north indian|diner|chips|pizzeria|cheese|smokin|mamma/i},
-  {id:"view",   label:"🌊 Cliff / Sea",   rx:/cliff|sea|beach|ocean|lake|shore|shack|sunset|bay|coral|dolphin/i}
-];
+const REFINES={
+  eat:[
+    {id:"seafood",label:"🐟 Seafood",       rx:/fish|seafood|prawn|crab|karimeen|shrimp|grill|lobster|marine|dolphin/i},
+    {id:"coffee", label:"☕ Artisan Coffee",rx:/coffee|cafe|café|roast|latte|espresso|drifters|baker|mill|kapi|artisan/i},
+    {id:"kerala", label:"🥥 Kerala / Veg",  rx:/kerala|dosa|idli|appam|sadya|malabar|pure veg|thali|curry|vinayaka|arya|bhavan|tiffins|onam|abhirami|oonu|kallu|shaap|homely|veg/i},
+    {id:"cacao",  label:"🍫 Cacao",         rx:/cacao|cocoa|chocolate|brownie|mocha|truffle|cake/i},
+    {id:"world",  label:"🍕 Pizza & World", rx:/pizza|pasta|italian|momo|bistro|multicuisine|gujrathi|north indian|diner|chips|pizzeria|cheese|smokin|mamma/i},
+    {id:"view",   label:"🌊 Cliff / Sea",   rx:/cliff|sea|beach|ocean|lake|shore|shack|sunset|bay|coral|dolphin/i}
+  ],
+  wellness:[
+    {id:"spa",     label:"💆 Spa & Massage",       rx:/spa|massage|chavutti|abhyanga|shirodhara|treatment|therapy|ayur/i},
+    {id:"ttc",     label:"🎓 TTC & Retreat",       rx:/ttc|teacher training|retreat|ashram|course|international/i},
+    {id:"shala",   label:"🪷 Classes & Shala",     rx:/drop.?in|class|academy|school|shala|yogshala|sivananda|kind/i},
+    {id:"healing", label:"🧘 Meditation & Healing",rx:/meditation|healing|spiritual|holistic|breath|omunity|gaia|tattva|peace|soul|nidra/i},
+    {id:"kalari",  label:"⚔️ Kalari & Bodywork",   rx:/kalari|chavutti|marma|myofascial|flow/i},
+    {id:"herbal",  label:"🌿 Herbal & Skin/Hair",  rx:/herbal|beauty|hair|facial|keshya|mukha|saffron|hibiscus|kottakkal/i}
+  ],
+  active:[
+    {id:"surf_s",  label:"🏄 Surf & Lessons",     rx:/surf|wave|paddle cult|pointbreak|mahalo|moana|kuma|elixir|ruasta|saltybaba|plan nothing/i},
+    {id:"mangrove",label:"🛶 Mangrove & Biolum.", rx:/mangrove|paravur|kappil|bioluminesc|kavaru|walking trees/i},
+    {id:"boat",    label:"⛵ Shikara & Kayak",    rx:/shikara|boat|houseboat|paddle|sup|canoe|kayak|backwater|island/i},
+    {id:"combat",  label:"🥊 Boxing & Martial",   rx:/fight|boxing|martial|warrior|brothers/i},
+    {id:"acgym",   label:"❄️ A/C Gym",            rx:/a\/c|gym|fitness|blacksmith|concept|gymshark|protocol|swasthiya/i}
+  ],
+  night:[
+    {id:"cliff_n", label:"🌅 Cliff & Sunset",     rx:/cliff|sunset|sky|terrace|lawn|tides|clafouti|sarwaa/i},
+    {id:"beach_n", label:"🏖 Barefoot Beach",     rx:/beach|sand|shack|bay|marina|seaside|marine|odayam/i},
+    {id:"acoustic",label:"🎸 Live & Acoustic",    rx:/music|live|acoustic|sitar|jam|jazz|terrace|session/i},
+    {id:"vinyl",   label:"💿 Vinyl & Bohemian",   rx:/vinyl|reggae|bohemian|haad yuan|rock n roll|soul & surf/i},
+    {id:"drinks",  label:"🍻 Drinks & Bistro",    rx:/beer|parlour|bar|lounge|bistro|shack|mimosa|del mar|surfers/i}
+  ],
+  explore:[
+    {id:"beach_e", label:"🏖 Beaches",            rx:/beach|odayam|edava|kappil|aaliyirakkam|vettakada|chethy|kattoor|mararikulam/i},
+    {id:"views",   label:"🪨 Cliffs & Backwaters",rx:/cliff|point|lighthouse|view|sunset|lake|island|backwater|naval/i},
+    {id:"sacred",  label:"🛕 Temples & Churches", rx:/temple|church|basilica|swamy|mahadeva|devi|bhagavathy|krishna|mandapam/i},
+    {id:"rituals", label:"🥁 Rituals & Live Art", rx:/ritual|kambavala|theertham|kathakali|chenda|melam|spouts|dawn|festival/i},
+    {id:"spices",  label:"🌶 Spices & Craft",     rx:/spice|craft|handicraft|emporium|boutique|textile|silk|gift|bazaar/i},
+    {id:"malls",   label:"🛍 Town & Malls",       rx:/mall|arcade|miniso|trends|square|junction/i}
+  ]
+};
 
 
 const VERDICTS=[["liked","👍 Liked","",true],["mixed","🤷 Mixed","",true],["disliked","👎 Pass","bad",true],["not_been","🧭 New","",false],["skipped","⏭ Skipped","bad",false]];
 const RS_KEYS=["menu","must try","reviews","vegetarian","coffee","vibe","prices"];
+const GEM_QS=[
+  ["Must try","What are the must-try items or highlights here?"],
+  ["Menu & prices","What is the menu and typical price range here?"],
+  ["Vibe & crowd","What is the vibe, seating, and crowd like?"],
+  ["Best time","When is the best time to visit and do I need a booking?"],
+  ["Reviews","Summarize the pros and cons from recent reviews."]
+];
 
 
 let P=[],PH={},here=null,err=null,at=null,watchId=null,liveOn=true;
-let fb={},skipped=new Set(),rsOpen=null,rsWord="",fbMore=null,fbNote=null,toastT=null;
+let fb={},skipped=new Set(),rsOpen=null,rsWord="",gemOpen=null,gemQ="",fbMore=null,fbNote=null,toastT=null;
 
 
 const istNow=()=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"}).formatToParts(new Date());const g=t=>f.find(x=>x.type===t).value;return{min:+g("hour")*60+ +g("minute"),dow:g("weekday")}};
@@ -205,6 +252,7 @@ const toast=msg=>{const el=document.getElementById("toast");el.textContent=msg;e
 const saveFb=()=>{try{localStorage.setItem(FB_KEY,JSON.stringify(fb))}catch{}};
 const allLists=()=>[...new Set(P.flatMap(c=>c.finds||[]))];
 const listLabel=l=>l.split(/ with | in |:| \(/)[0].trim();
+const copyTxt=txt=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(()=>{});return}}catch{}try{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}catch{}};
 
 
 function openState(c,dow,t){if((c.closed_days||[]).includes(dow))return{st:"closed"};const oh=(c.open_hours||[]).map(mins).filter(Boolean);if(!oh.length)return{st:"unknown"};
@@ -235,8 +283,9 @@ function matchesFilter(c,dId,sId,cId,lName){
  const sList=SUBS[dId]||[];
  const sObj=sList.find(x=>x.id===sId)||sList[0];
  if(!matchesSub(c,sObj))return false;
- if(dId==="eat"&&cId){
-  const co=CRAVINGS.find(x=>x.id===cId);
+ const rList=REFINES[dId];
+ if(rList&&cId){
+  const co=rList.find(x=>x.id===cId);
   if(co&&!co.rx.test(placeText(c)))return false;
  }
  return true;
@@ -328,12 +377,11 @@ function drawFilters(){
   lvl2.hidden=false;
   const sList=(SUBS[dom]||[]).map(s=>({s,c:countNearby(dom,s.id,null,null)})).filter(({s,c})=>!here||s.id.startsWith("all_")||c>0||sub===s.id);
   document.getElementById("subs").innerHTML=sList.map(({s,c})=>`<button type="button" class="sub" data-sub="${s.id}" aria-pressed="${sub===s.id}">${s.label}${here?` <span class="cnt">${c}</span>`:""}</button>`).join("");
-  if(dom==="eat"){
-   const ranked=CRAVINGS.map(cr=>({cr,c:countNearby("eat",sub,cr.id,null)})).filter(({cr,c})=>!here||c>0||crav===cr.id).sort((a,b)=>b.c-a.c);
-   if(ranked.length){
-    cravsEl.hidden=false;
-    cravsEl.innerHTML=ranked.map(({cr,c})=>`<button type="button" class="crav" data-crav="${cr.id}" aria-pressed="${crav===cr.id}">${cr.label}${here?` <span class="cnt">${c}</span>`:""}</button>`).join("");
-   }else cravsEl.hidden=true;
+  const rList=REFINES[dom]||[];
+  const ranked=rList.map(cr=>({cr,c:countNearby(dom,sub,cr.id,null)})).filter(({cr,c})=>!here||c>0||crav===cr.id).sort((a,b)=>b.c-a.c);
+  if(ranked.length){
+   cravsEl.hidden=false;
+   cravsEl.innerHTML=ranked.map(({cr,c})=>`<button type="button" class="crav" data-crav="${cr.id}" aria-pressed="${crav===cr.id}">${cr.label}${here?` <span class="cnt">${c}</span>`:""}</button>`).join("");
   }else cravsEl.hidden=true;
  }
 
@@ -343,11 +391,30 @@ function drawFilters(){
  if(dObj)parts.push(dObj.label);
  if(dom==="lists"&&selList)parts.push(listLabel(selList));
  else if(SUBS[dom]){const so=SUBS[dom].find(x=>x.id===sub);if(so&&!so.id.startsWith("all_"))parts.push(so.label)}
- if(dom==="eat"&&crav){const co=CRAVINGS.find(x=>x.id===crav);if(co)parts.push(co.label)}
+ if(REFINES[dom]&&crav){const co=REFINES[dom].find(x=>x.id===crav);if(co)parts.push(co.label)}
  const canReset=dom!=="all"||crav||selList;
  document.getElementById("crumbtxt").innerHTML=esc(parts.join(" › "))+(canReset?` · <button type="button" class="linkbtn" id="resetf">Reset</button>`:"");
  const rf=document.getElementById("resetf");
  if(rf)rf.onclick=()=>{dom="all";sub=null;crav=null;selList=null;draw()};
+}
+
+
+function gemPrompt(c,dKm,q){
+ const ask=(q||"").trim()||"Give me a quick practical rundown: what it's best known for, must-try items, approximate prices, vibe, and any local tips.";
+ const meta=[c.category,c.rating?`${c.rating}★`:"",dKm!=null?`${dist(dKm)} away`:""].filter(Boolean).join(", ");
+ return `About "${c.name}" in Kerala (${meta}): ${ask}`;
+}
+
+
+function gemBlock(c,k,dKm){
+ if(gemOpen!==k)return"";
+ return `<div class="rs gembox" data-gname="${esc(c.name)}" data-gcat="${esc(c.category||"")}" data-grat="${esc(c.rating||"")}" data-gdkm="${dKm}">
+  <div class="rail">${GEM_QS.map(([lbl,q])=>`<button type="button" class="sub" data-act="gemq" data-q="${esc(q)}" aria-pressed="${gemQ===q}">${esc(lbl)}</button>`).join("")}</div>
+  <input id="gemin" value="${esc(gemQ)}" placeholder="Ask Gemini about ${esc(c.name)}…">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <a class="btn gem-go" target="_blank" rel="noopener" href="${GEM_URL}" data-act="gemgo">${GEM_ICO} Ask in Gemini</a>
+   <button type="button" data-act="gemcopy">📋 Copy prompt</button>
+  </div></div>`;
 }
 
 
@@ -414,9 +481,11 @@ function draw(){
    <div class="acts">
     <a class="btn go" target="_blank" rel="noopener" href="${go}">Go</a>
     <a class="btn" target="_blank" rel="noopener" href="${maps}">Maps</a>
+    <button type="button" class="gem" data-act="gem" data-k="${k}" aria-expanded="${gemOpen===k}">${GEM_ICO} Gemini</button>
     <button type="button" data-act="rs" data-k="${k}" aria-expanded="${rsOpen===k}">🔎 Research</button>
     <button type="button" data-act="skip" data-k="${k}" data-n="${esc(c.name)}">⏭ Skip</button>
    </div>
+   ${gemBlock(c,k,x.k)}
    ${rsBlock(c,k)}
    ${fbBlock(c,k)}
   </div>`;
@@ -447,11 +516,21 @@ document.getElementById("fcard").onclick=e=>{
 
 
 document.getElementById("res").onclick=e=>{
- const b=e.target.closest("button");if(!b)return;
+ const b=e.target.closest("button,a[data-act]");if(!b)return;
  const act=b.dataset.act,k=b.dataset.k;
  if(act==="skip"){skipped.add(k);toast("Skipped "+b.dataset.n);draw()}
  else if(act==="unskip"){skipped.clear();draw()}
- else if(act==="rs"){rsOpen=rsOpen===k?null:k;rsWord="";draw()}
+ else if(act==="gem"){gemOpen=gemOpen===k?null:k;gemQ="";if(gemOpen)rsOpen=null;draw()}
+ else if(act==="gemq"){gemQ=gemQ===b.dataset.q?"":b.dataset.q;draw()}
+ else if(act==="gemgo"||act==="gemcopy"){
+  const box=b.closest(".gembox");
+  if(box){
+   const pr=gemPrompt({name:box.dataset.gname,category:box.dataset.gcat,rating:box.dataset.grat},Number(box.dataset.gdkm),gemQ);
+   copyTxt(pr);
+   toast(act==="gemgo"?"Prompt copied · Paste in Gemini":"Prompt copied");
+  }
+ }
+ else if(act==="rs"){rsOpen=rsOpen===k?null:k;rsWord="";if(rsOpen)gemOpen=null;draw()}
  else if(act==="rsw"){rsWord=rsWord===b.dataset.w?"":b.dataset.w;draw()}
  else if(act==="fbmore"){fbMore=k;draw()}
  else if(act==="fbnote"){fbNote=k;draw()}
@@ -463,7 +542,7 @@ document.getElementById("res").onclick=e=>{
   saveFb();draw();
  }
 };
-document.getElementById("res").oninput=e=>{if(e.target.id==="rsq"){rsWord=e.target.value;const links=e.target.closest(".rs").querySelectorAll("a");const nm=e.target.closest(".pick").querySelector(".nm").textContent;const q=encodeURIComponent(`${nm} Kerala ${rsWord}`.trim());const sites=["","+site:tripadvisor.com","+site:reddit.com","+site:instagram.com"];links.forEach((a,i)=>a.href="https://www.google.com/search?q="+q+sites[i])}};
+document.getElementById("res").oninput=e=>{if(e.target.id==="gemin"){gemQ=e.target.value;return}if(e.target.id==="rsq"){rsWord=e.target.value;const links=e.target.closest(".rs").querySelectorAll("a");const nm=e.target.closest(".pick").querySelector(".nm").textContent;const q=encodeURIComponent(`${nm} Kerala ${rsWord}`.trim());const sites=["","+site:tripadvisor.com","+site:reddit.com","+site:instagram.com"];links.forEach((a,i)=>a.href="https://www.google.com/search?q="+q+sites[i])}};
 document.getElementById("res").onsubmit=e=>{
  const f=e.target.closest("form[data-form=fbnote]");if(!f)return;e.preventDefault();
  const k=f.dataset.k,note=f.note.value.trim();
