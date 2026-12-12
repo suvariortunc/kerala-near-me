@@ -393,7 +393,7 @@ function draw(){
     <a class="nm" target="_blank" rel="noopener" href="${maps}">${esc(c.name)}</a>
     <div class="meta-pills">
      <span class="mp">${dist(x.k)}${x.k<0.05?"":` · ~${tr.min}m ${tr.mode==="walk"?"walk":"auto"}`}</span>
-     ${c.rating?`<span class="mp star">${c.rating}★${revCnt?` · ${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}`:""}</span>`:(revCnt?`<span class="mp">${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}</span>`:""})
+     ${c.rating?`<span class="mp star">${c.rating}★${revCnt?` · ${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}`:""}</span>`:(revCnt?`<span class="mp">${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}</span>`:"")}
      <span class="mp${x.o.st==="open"?" open":""}">${x.o.st==="open"?(x.o.until!=null?`open til ${hh(x.o.until)}`:"open now"):"hours ?"}</span>
     </div>
     ${c.days.length?`<div class="mut" style="margin-top:5px">Plan: ${c.days.length>1?"Days":"Day"} ${c.days.slice(0,3).join(", ")}${c.days.length>3?` +${c.days.length-3}`:""}${x.liked?" · 👍 liked":""}</div>`:(x.liked?`<div class="mut" style="margin-top:5px">👍 you liked it</div>`:"")}
