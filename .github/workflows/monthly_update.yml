@@ -1,13 +1,17 @@
-name: Monthly Free-Tier Photo & Near Me Sync
+name: Daily Free-Tier Photo & Near Me Cloud Sync
 
 on:
   schedule:
-    # Runs on the 1st of every month at 03:00 UTC (08:30 IST) right after Google's free quota resets
-    - cron: '0 3 1 * *'
+    # Runs every day at 02:30 UTC (08:00 IST) — pulls up to 32 photos/day (<= 950/month free cap)
+    - cron: '30 2 * * *'
   workflow_dispatch:
     inputs:
+      daily_limit:
+        description: 'Max photos for this run (0 = full remaining monthly budget, default 32)'
+        required: false
+        default: '32'
       budget:
-        description: 'Monthly free photo budget cap (official free = 1000)'
+        description: 'Monthly free photo cap (official free = 1000)'
         required: false
         default: '950'
       max_places:
@@ -30,11 +34,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run priority-optimized monthly photo sync
+      - name: Run daily free-tier photo sync
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
         run: |
           python3 scripts/monthly_photo_sync.py \
+            --daily-limit "${{ github.event.inputs.daily_limit || '32' }}" \
             --budget "${{ github.event.inputs.budget || '950' }}" \
             --max-places "${{ github.event.inputs.max_places || '300' }}"
 
@@ -46,6 +51,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Auto-sync monthly free photos ($(date -u +%Y-%m-%d))"
+            git commit -m "Auto-sync free photos ($(date -u +%Y-%m-%d))"
             git push
           fi

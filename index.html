@@ -41,6 +41,10 @@ input[type=time]{font:inherit;font-size:13px;background:#222c28;color:var(--tx);
 .fbnote{margin-top:6px;font-size:13px;color:var(--tx);font-style:italic}
 .rs{grid-column:2;margin-top:6px;padding:10px;border-radius:12px;background:#131a17;border:1px solid var(--line)}
 .rs input{width:100%;margin:6px 0;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#1c2522;color:var(--tx);font:inherit;font-size:13px}
+.photos{grid-column:2;display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.photos::-webkit-scrollbar{display:none}
+.photos a{flex:0 0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.photos img{display:block;width:112px;height:78px;object-fit:cover;background:#131a17}
 .editbox{grid-column:2;margin-top:6px;display:grid;gap:6px}
 .editbox textarea{width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:#1c2522;color:var(--tx);font:inherit;font-size:13px}
 .err{color:var(--warn);font-size:13px;margin-top:6px}
@@ -79,7 +83,7 @@ const VERDICTS=[["liked","👍 Liked it","",true],["mixed","🤷 Mixed","",true]
 const RS_KEYS=["menu","must try","reviews","vegetarian","coffee","vibe","prices"];
 const LK=()=>[...new Set(P.flatMap(c=>c.finds||[]))].map(l=>["📚 "+l.split(/ with | in |:| \(/)[0].trim(),l]);
 const TZ="Asia/Kolkata",KEY="nearme_here",FB_KEY="nearme_fb";
-let P=[],here=null,err=null,at=null,watchId=null,liveOn=true;
+let P=[],PH={},here=null,err=null,at=null,watchId=null,liveOn=true;
 let fb={},skipped=new Set(),rsOpen=null,rsWord="",fbMore=null,fbNote=null,toastT=null;
 
 const istNow=()=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"}).formatToParts(new Date());const g=t=>f.find(x=>x.type===t).value;return{min:+g("hour")*60+ +g("minute"),dow:g("weekday")}};
@@ -199,6 +203,7 @@ function draw(){
     ${c.days.length?`<div class="mut">In your plan: ${c.days.length>1?"Days":"Day"} ${c.days.slice(0,3).join(", ")}${c.days.length>3?` +${c.days.length-3}`:""}${x.liked?" · 👍 liked":""}</div>`:(x.liked?`<div class="mut">👍 you liked it</div>`:"")}
     ${(c.finds||[]).length?`<div class="mut">📚 ${esc(c.finds.join(" · "))}</div>`:""}
    </div>
+   ${(PH[k.replace(/^fb-/,"")]||[]).length?`<div class="photos">${PH[k.replace(/^fb-/,"")].map(u=>`<a target="_blank" rel="noopener" href="${esc(u)}"><img src="${esc(u)}" alt="${esc(c.name)}" loading="lazy"></a>`).join("")}</div>`:""}
    <div class="acts">
     <a class="btn go" target="_blank" rel="noopener" href="${go}">Go</a>
     <a class="btn" target="_blank" rel="noopener" href="${maps}">Open in Maps</a>
@@ -248,6 +253,7 @@ try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&Date.now()-v.t<6
 try{const c=JSON.parse(localStorage.getItem("nearme_places")||"null");if(c)P=c.places}catch{}
 try{const s=JSON.parse(localStorage.getItem(FB_KEY)||"null");if(s&&typeof s==="object")fb=s}catch{}
 fetch("places.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{P=d.places;try{localStorage.setItem("nearme_places",JSON.stringify(d))}catch{}draw()}).catch(()=>{if(!P.length){err="Couldn't load the place list.";draw()}});
+fetch("photos_index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.photos){PH=d.photos;draw()}}).catch(()=>{});
 draw();
 startLive();
 </script></body></html>

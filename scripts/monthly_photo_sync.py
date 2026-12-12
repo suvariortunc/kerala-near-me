@@ -194,6 +194,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=int, default=950)
     ap.add_argument("--max-places", type=int, default=300)
+    ap.add_argument("--daily-limit", type=int, default=0, help="Max photos to download in this run (0 = full remaining monthly budget)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -201,22 +202,26 @@ def main() -> int:
     trip = raw.get("trip") or "Kerala"
     q = load_quota()
     eff_budget = min(args.budget, rem(q, "gplaces_photos"))
+    if args.daily_limit > 0:
+        eff_budget = min(eff_budget, args.daily_limit)
     plan = allocate(score_places(raw.get("places") or []), budget=eff_budget, max_places=args.max_places)
     pending = [x for x in plan if x["to_fetch"] > 0]
-    print(f"Monthly Photo Sync ({q['month']}): {len(plan)} places planned, {sum(x['to_fetch'] for x in pending)} photos to fetch (budget={eff_budget}).")
+    print(f"Cloud Photo Sync ({q['month']}): {len(plan)} places planned, {sum(x['to_fetch'] for x in pending)} photos to fetch (run budget={eff_budget}, monthly left={rem(q, 'gplaces_photos')}/950).")
 
     api_key = os.environ.get("GOOGLE_PLACES_API_KEY", "").strip()
     if args.dry_run or not api_key:
         if not api_key and not args.dry_run:
             print("GOOGLE_PLACES_API_KEY secret is not set yet; skipping downloads cleanly.")
+        if not INDEX_FILE.exists():
+            rebuild_index()
         for x in pending[:8]:
             print(f"  [T{x['tier']}] {x['name']} (score={x['priority_score']}) -> {x['to_fetch']} photo(s)")
         return 0
 
     downloaded = 0
     for x in pending:
-        if rem(q, "gplaces") < 1 or rem(q, "gplaces_photos") < 1:
-            print("[quota-stop] Monthly free cap reached; stopping safely.")
+        if rem(q, "gplaces") < 1 or rem(q, "gplaces_photos") < 1 or (args.daily_limit > 0 and downloaded >= args.daily_limit):
+            print("[quota-stop] Daily/monthly free cap reached; stopping safely.")
             break
         try:
             pid = resolve_place_id(x["name"], trip, api_key)
