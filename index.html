@@ -113,7 +113,7 @@ input[type=time]{font:inherit;font-size:12.5px;background:var(--card2);color:var
 
 
 <script>
-const UI_VER="2026-12-12-v3.2";
+const UI_VER="2026-12-12-v3.3";
 const ART="4o2ezjkYzjfzwHUMWJCKHp",ART_URL="https://"+"claude.ai/artifact/"+ART;
 const GEM_URL="https://gemini.google.com/app";
 const GEM_ICO=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="url(#gmi)"/></svg>`;
@@ -230,7 +230,7 @@ const GEM_QS=[
 
 
 let P=[],PH={},here=null,err=null,at=null,watchId=null,liveOn=true;
-let fb={},skipped=new Set(),rsOpen=null,rsWord="",gemOpen=null,gemQ="",fbMore=null,fbNote=null,toastT=null;
+let fb={},fbDrafts={},skipped=new Set(),rsOpen=null,rsWord="",gemOpen=null,gemQ="",fbMore=null,fbNote=null,toastT=null;
 
 
 const istNow=()=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"}).formatToParts(new Date());const g=t=>f.find(x=>x.type===t).value;return{min:+g("hour")*60+ +g("minute"),dow:g("weekday")}};
@@ -253,6 +253,7 @@ const saveFb=()=>{try{localStorage.setItem(FB_KEY,JSON.stringify(fb))}catch{}};
 const allLists=()=>[...new Set(P.flatMap(c=>c.finds||[]))];
 const listLabel=l=>l.split(/ with | in |:| \(/)[0].trim();
 const copyTxt=txt=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(()=>{});return}}catch{}try{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}catch{}};
+const isUiBusy=()=>{const ae=document.activeElement,r=document.getElementById("res");return !!(rsOpen||gemOpen||fbNote||(ae&&r&&r.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)))};
 
 
 function openState(c,dow,t){if((c.closed_days||[]).includes(dow))return{st:"closed"};const oh=(c.open_hours||[]).map(mins).filter(Boolean);if(!oh.length)return{st:"unknown"};
@@ -314,7 +315,7 @@ function rank(){
   const k=pkey(c.name),v=fb[k]?.verdict;
   if(v==="disliked"||v==="skipped"||skipped.has(k))continue;
   const o=openState(c,n.dow,t);if(o.st==="closed"){closed++;continue}
-  const d=km(here,c),r=c.rating??4.5,liked=v==="liked";
+  const d=km(here,c),r=c.rating??4.0,liked=v==="liked";
   const rev=Number(c.reviews??c.review_count??c.user_ratings_total??c.userRatingCount??0)||0;
   const daysN=(c.days||[]).length,findsN=(c.finds||[]).length;
   const pri=(liked?40:0)+(daysN?20+Math.min(daysN,5)*3:0)+(findsN?18+Math.min(findsN,3)*4:0)+((r-4)*18)+Math.min(Math.log10(rev+1),3.5)*4+(o.st==="open"?4:0)+(d<=1.5?10:d<=5?5:0)-(d*0.6);
@@ -335,7 +336,7 @@ function onPos(p,force){
  const moved=!here||km(here,next)>0.015||(next.acc>0&&here.acc>0&&next.acc<here.acc*0.7);
  here=next;err=null;
  try{localStorage.setItem(KEY,JSON.stringify(here))}catch{}
- if(force||moved)draw(); else drawHeader();
+ if((force||moved)&&!(!force&&isUiBusy()))draw(); else drawHeader();
 }
 function onErr(e){
  if(here&&Date.now()-here.t<600e3){drawHeader();return}
@@ -435,16 +436,17 @@ function rsBlock(c,k){
 
 function fbBlock(c,k){
  const f=fb[k],v=f?.verdict,more=fbMore===k||VERDICTS.some(([x,,,m])=>x===v&&!m),noting=fbNote===k;
+ const draftVal=fbDrafts[k]!==undefined?fbDrafts[k]:(f?.note||"");
  return `<div class="fb"><div class="row">
   <span class="mut">${v?"You:":"Been here?"}</span>
   ${VERDICTS.filter(x=>x[3]||more).map(([val,lab,cls])=>`<button type="button" class="fbbtn ${cls}" data-act="fb" data-k="${k}" data-v="${val}" data-n="${esc(c.name)}" aria-pressed="${v===val}">${lab}</button>`).join("")}
   ${more?"":`<button type="button" class="fbbtn" data-act="fbmore" data-k="${k}">More…</button>`}
   ${v&&!noting?`<button type="button" class="fbbtn" data-act="fbnote" data-k="${k}">${f?.note?"Edit note":"Add note"}</button>`:""}
  </div>
- ${f?.note&&!noting?`<div class="fbnote">“${esc(f.note)}”</div>`:""}
+ ${f?.note&&!noting?`<div class="fbnote">&ldquo;${esc(f.note)}&rdquo;</div>`:""}
  ${noting?`<form class="editbox" data-form="fbnote" data-k="${k}">
-  <textarea name="note" rows="2" placeholder="Quick note (dish, vibe, price)…">${esc(f?.note||"")}</textarea>
-  <div style="display:flex;gap:8px"><button type="submit" class="go">Save</button><button type="button" data-act="fbcancel">Cancel</button></div>
+  <textarea name="note" rows="2" placeholder="Quick note (dish, vibe, price)…">${esc(draftVal)}</textarea>
+  <div style="display:flex;gap:8px"><button type="submit" class="go">Save</button><button type="button" data-act="fbcancel" data-k="${k}">Cancel</button></div>
  </form>`:""}</div>`;
 }
 
@@ -460,7 +462,7 @@ function draw(){
  const skipMeta=skipped.size?` · <button type="button" class="linkbtn" data-act="unskip">Show skipped (${skipped.size})</button>`:"";
  const head=`<div class="mut" style="margin-bottom:4px">${total} places · sorted by priority${closed?` · ${closed} closed`:""}${skipMeta}</div>`;
  res.innerHTML=`<div class="card">${head}${list.length?list.map((x,i)=>{
-  const c=x.c,k=pkey(c.name),slug=k.replace(/^fb-/,""),tr=travel(x.k);
+  const c=x.c,k=pkey(c.name),slug=k.replace(/^fb-/,""),tr=travel(x.k),days=c.days||[];
   const go=`https://www.google.com/maps/dir/?api=1&origin=${here.lat},${here.lng}&destination=${c.lat},${c.lng}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
   const maps=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+" Kerala")}`;
   const imgs=PH[slug]||[];
@@ -474,7 +476,7 @@ function draw(){
      ${c.rating?`<span class="mp star">${c.rating}★${revCnt?` · ${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}`:""}</span>`:(revCnt?`<span class="mp">${Number(revCnt).toLocaleString()} ${Number(revCnt)===1?"review":"reviews"}</span>`:"")}
      <span class="mp${x.o.st==="open"?" open":""}">${x.o.st==="open"?(x.o.until!=null?`open til ${hh(x.o.until)}`:"open now"):"hours ?"}</span>
     </div>
-    ${c.days.length?`<div class="mut" style="margin-top:5px">Plan: ${c.days.length>1?"Days":"Day"} ${c.days.slice(0,3).join(", ")}${c.days.length>3?` +${c.days.length-3}`:""}${x.liked?" · 👍 liked":""}</div>`:(x.liked?`<div class="mut" style="margin-top:5px">👍 you liked it</div>`:"")}
+    ${days.length?`<div class="mut" style="margin-top:5px">Plan: ${days.length>1?"Days":"Day"} ${days.slice(0,3).join(", ")}${days.length>3?` +${days.length-3}`:""}${x.liked?" · 👍 liked":""}</div>`:(x.liked?`<div class="mut" style="margin-top:5px">👍 you liked it</div>`:"")}
     ${(c.finds||[]).length?`<div class="mut" style="margin-top:2px">📚 ${esc(c.finds.join(" · "))}</div>`:""}
    </div>
    ${imgs.length?`<div class="photos">${imgs.map(u=>`<a target="_blank" rel="noopener" href="${esc(u)}"><img src="${esc(u)}" alt="${esc(c.name)}" loading="lazy"></a>`).join("")}</div>`:""}
@@ -534,19 +536,20 @@ document.getElementById("res").onclick=e=>{
  else if(act==="rsw"){rsWord=rsWord===b.dataset.w?"":b.dataset.w;draw()}
  else if(act==="fbmore"){fbMore=k;draw()}
  else if(act==="fbnote"){fbNote=k;draw()}
- else if(act==="fbcancel"){fbNote=null;draw()}
+ else if(act==="fbcancel"){if(k)delete fbDrafts[k];fbNote=null;draw()}
  else if(act==="fb"){
   const v=b.dataset.v,cur=fb[k];
-  if(cur?.verdict===v&&!cur.note){delete fb[k];if(fbNote===k)fbNote=null}
-  else{fb[k]={...(cur||{}),place:b.dataset.n,verdict:v,updated_at:new Date().toISOString()};if(v==="disliked"||v==="skipped"){fbNote=null;toast("Hidden: "+b.dataset.n)}}
+  if(cur?.verdict===v&&!cur.note){delete fb[k];delete fbDrafts[k];if(fbNote===k)fbNote=null}
+  else{fb[k]={...(cur||{}),place:b.dataset.n,verdict:v,updated_at:new Date().toISOString()};if(v==="disliked"||v==="skipped"){fbNote=null;delete fbDrafts[k];toast("Hidden: "+b.dataset.n)}}
   saveFb();draw();
  }
 };
-document.getElementById("res").oninput=e=>{if(e.target.id==="gemin"){gemQ=e.target.value;return}if(e.target.id==="rsq"){rsWord=e.target.value;const links=e.target.closest(".rs").querySelectorAll("a");const nm=e.target.closest(".pick").querySelector(".nm").textContent;const q=encodeURIComponent(`${nm} Kerala ${rsWord}`.trim());const sites=["","+site:tripadvisor.com","+site:reddit.com","+site:instagram.com"];links.forEach((a,i)=>a.href="https://www.google.com/search?q="+q+sites[i])}};
+document.getElementById("res").oninput=e=>{if(e.target.name==="note"){const f=e.target.closest("form[data-form=fbnote]");if(f)fbDrafts[f.dataset.k]=e.target.value;return}if(e.target.id==="gemin"){gemQ=e.target.value;return}if(e.target.id==="rsq"){rsWord=e.target.value;const links=e.target.closest(".rs").querySelectorAll("a");const nm=e.target.closest(".pick").querySelector(".nm").textContent;const q=encodeURIComponent(`${nm} Kerala ${rsWord}`.trim());const sites=["","+site:tripadvisor.com","+site:reddit.com","+site:instagram.com"];links.forEach((a,i)=>a.href="https://www.google.com/search?q="+q+sites[i])}};
 document.getElementById("res").onsubmit=e=>{
  const f=e.target.closest("form[data-form=fbnote]");if(!f)return;e.preventDefault();
  const k=f.dataset.k,note=f.note.value.trim();
  if(fb[k]){fb[k].note=note;fb[k].updated_at=new Date().toISOString();saveFb();toast("Saved note")}
+ delete fbDrafts[k];
  fbNote=null;draw();
 };
 
