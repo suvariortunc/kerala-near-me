@@ -63,13 +63,14 @@ const SUBS = {
   ]
 };
 
+const CU_IN = { indian: ["indian", "kerala", "south_indian", "north_indian"], world: ["european", "american", "asian", "thai", "japanese", "middle_eastern", "mexican"], vegetarian: ["vegetarian", "vegan"] };
+const hasCu = (c, id) => (CU_IN[id] || [id]).some((x) => (c.cu || []).includes(x) || (c.cl || []).includes(x));
 const REFINES = {
   eat: [
-    { id: "seafood", rx: /fish|seafood|prawn|crab|karimeen|shrimp|grill|lobster|marine|dolphin/i },
+    { id: "seafood", cu: "seafood" }, { id: "italian", cu: "italian" }, { id: "chinese", cu: "chinese" }, { id: "momo", cu: "tibetan" },
+    { id: "south", cu: "south_indian" }, { id: "north", cu: "north_indian" }, { id: "veg", cu: "vegetarian" }, { id: "kerala", cu: "kerala" }, { id: "world", cu: "world" },
     { id: "coffee",  rx: /coffee|cafe|café|roast|latte|espresso|drifters|baker|mill|kapi|artisan/i },
-    { id: "kerala",  rx: /kerala|dosa|idli|appam|sadya|malabar|pure veg|thali|curry|vinayaka|arya|bhavan|tiffins|onam|abhirami|oonu|kallu|shaap|homely|veg/i },
     { id: "cacao",   rx: /cacao|cocoa|chocolate|brownie|mocha|truffle|cake/i },
-    { id: "world",   rx: /pizza|pasta|italian|momo|bistro|multicuisine|gujrathi|north indian|diner|chips|pizzeria|cheese|smokin|mamma/i },
     { id: "view",    rx: /cliff|sea|beach|ocean|lake|shore|shack|sunset|bay|coral|dolphin/i }
   ],
   wellness: [
@@ -185,7 +186,7 @@ function computeTags(c) {
     if (inDom) {
       domainCount++;
       for (const rObj of REFINES[dId] || []) {
-        if (rObj.rx.test(txt)) tags.add("ref:" + dId + "." + rObj.id);
+        if (rObj.cu ? hasCu(c, rObj.cu) : rObj.rx.test(txt)) tags.add("ref:" + dId + "." + rObj.id);
       }
     }
   }
