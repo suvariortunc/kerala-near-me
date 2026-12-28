@@ -163,7 +163,7 @@ h1{flex:1}#apptitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 
 <script>
-const UI_VER="2026-12-28-v3.20";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
+const UI_VER="2026-12-28-v3.21";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
 // Test copy: own storage keys. Reads fall back to the live value once, writes never touch live keys. Cloud sync is off.
 const wrapStore=(st,fall)=>IS_TEST?{getItem:k=>{if(/sync/.test(k))return null;const v=st.getItem("t1_"+k);return v!==null||!fall?v:st.getItem(k)},setItem:(k,v)=>st.setItem("t1_"+k,v),removeItem:k=>st.removeItem("t1_"+k)}:st;
@@ -367,7 +367,7 @@ async function fetchWx(pos){
 }
 function migrateFb(list){let changed=false;for(const c of list){const ok=pkey(c.name),nk=pid(c);if(fb[ok]&&!fb[nk]){try{if(!LS.getItem(FB_KEY+"_v3_backup"))LS.setItem(FB_KEY+"_v3_backup",JSON.stringify(fb))}catch{}fb[nk]=Object.assign({id:nk,name:c.name},fb[ok]);delete fb[ok];changed=true}}if(changed)saveFb()}
 function indexPlaces(d){if(!d||!Array.isArray(d.places))return;const base=d.places.slice();const map=new Map();for(const c of base)map.set(pid(c),c);for(const c of customP)map.set(pid(c),c);P=[...map.values()];VOCAB=d.vocab||VOCAB;dataMade=d.made||"";if(d.trip_start&&!todayDay){try{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),gp=t=>f.find(x=>x.type===t).value;const ts=new Date(d.trip_start+"T00:00:00+05:30"),now=new Date(`${gp("year")}-${gp("month")}-${gp("day")}T00:00:00+05:30`);const diff=Math.floor((now-ts)/864e5)+1;if(diff>=1&&diff<=18)todayDay=diff}catch{}}const counts=new Map();for(const c of P){const ck=`${Number(c.lat)},${Number(c.lng)}`;counts.set(ck,(counts.get(ck)||0)+1)}approxIds=new Set();for(const c of P){const ck=`${Number(c.lat)},${Number(c.lng)}`;if((counts.get(ck)||0)>1||c.approx_location)approxIds.add(pid(c))}migrateFb(P)}
-const allLists=()=>[...new Set(P.flatMap(c=>c.finds||[]))];
+const isSug=l=>l.startsWith("✨"),allLists=()=>[...new Set(P.flatMap(c=>c.finds||[]))].sort((a,b)=>isSug(b)-isSug(a));
 const listLabel=l=>l.split(/ with | in |:| \(/)[0].trim();
 const copyTxt=txt=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(()=>{});return}}catch{}try{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}catch{}};
 const isUiBusy=()=>{const ae=document.activeElement,r=document.getElementById("res");return !!(cardOpen||rsOpen||gemOpen||fbNote||(ae&&ae.id==="q")||(ae&&r&&r.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)))};
@@ -677,7 +677,7 @@ function draw(){
     </div>
     ${(()=>{const vRec=visits[k],fRec=fb[k];if(vRec&&vRec.date===todayKey()&&!fRec?.verdict){return `<div class="dwell">📍 ${T("dwell_msg").replace("{m}",vRec.mins)}</div>`}return ""})()}
     ${days.length?`<div class="mut ln">${T("plan")}: ${days.length>1?T("days"):T("day")} ${days.slice(0,3).join(", ")}${days.length>3?` +${days.length-3}`:""}${x.liked?` · 👍 ${T("liked_tag")}`:""}</div>`:(x.liked?`<div class="mut" style="margin-top:5px">👍 ${T("you_liked")}</div>`:"")}
-    ${sp?`<div class="mut ln">🌊 ${esc([sp.wave,sp.season].filter(Boolean).join(" · "))}</div>`:""}${also.length>1||asks.length?`<div class="mut ln">✚ ${T("also")}: ${esc(also.join(" · "))}${asks.length?`${also.length?" · ":""}<i>${T("ask_first")}: ${esc(asks.join(" · "))}</i>`:""}</div>`:""}${(c.finds||[]).length?`<div class="mut ln">📚 ${esc(c.finds.join(" · "))}</div>`:""}
+    ${sp?`<div class="mut ln">🌊 ${esc([sp.wave,sp.season].filter(Boolean).join(" · "))}</div>`:""}${also.length>1||asks.length?`<div class="mut ln">✚ ${T("also")}: ${esc(also.join(" · "))}${asks.length?`${also.length?" · ":""}<i>${T("ask_first")}: ${esc(asks.join(" · "))}</i>`:""}</div>`:""}${c.sg?`<div class="mut" style="margin-top:5px">✨ ${esc(c.sg)}</div>`:""}${(c.finds||[]).some(l=>!isSug(l))?`<div class="mut ln">📚 ${esc(c.finds.filter(l=>!isSug(l)).join(" · "))}</div>`:""}
    </div>
    ${!op&&imgs.length?`<img class="thumb" src="${esc(imgs[0])}" alt="" loading="lazy">`:""}
    <div class="acts">
