@@ -228,16 +228,15 @@ const REFINES={
 
 const VERDICTS=[["liked","👍 Liked","",true],["mixed","🤷 Mixed","",true],["disliked","👎 Pass","bad",true],["not_been","🧭 New","",false],["skipped","⏭ Skipped","bad",false]];
 const RS_KEYS=["menu","must try","reviews","vegetarian","coffee","vibe","prices"];
-// Questions that fit the kind of place, in English and Turkish.
-const GEM_QS={
- eat:[["What should I order?","Ne sipariş etmeliyim?"],["Vegetarian, egg and fish dishes?","Vejetaryen, yumurtalı ve balıklı yemekler?"],["Prices?","Fiyatlar?"],["How spicy is it?","Ne kadar acı?"],["When is it quiet?","Ne zaman sakin?"]],
- night:[["What happens here in the evening?","Akşamları ne oluyor?"],["What should I order?","Ne sipariş etmeliyim?"],["Prices?","Fiyatlar?"],["Best time to come?","En iyi saat?"]],
- well:[["Which treatment is best?","En iyi bakım hangisi?"],["Do they do deep tissue?","Derin doku masajı var mı?"],["Prices and length?","Fiyat ve süre?"],["Do I need to book?","Randevu gerekli mi?"],["What do reviews complain about?","Yorumlar neden şikayetçi?"]],
- gym:[["Class times?","Ders saatleri?"],["Can I join one class?","Tek derse katılabilir miyim?"],["Prices?","Fiyatlar?"],["Is it good for beginners?","Yeni başlayana uygun mu?"]],
- surf:[["Which level is it for?","Hangi seviye için?"],["Best time and tide?","En iyi saat ve gelgit?"],["Lesson and board prices?","Ders ve tahta fiyatı?"],["What are the dangers?","Tehlikeler neler?"]],
- shop:[["What should I buy here?","Burada ne almalıyım?"],["What is a fair price?","Uygun fiyat nedir?"],["Can I bargain?","Pazarlık yapılır mı?"],["How do I spot fakes?","Sahtesini nasıl anlarım?"]],
- sight:[["What should I not miss?","Neyi kaçırmamalıyım?"],["Best time to go?","Gitmek için en iyi saat?"],["How long do I need?","Ne kadar zaman gerekir?"],["Entry fee and dress rules?","Giriş ücreti ve kıyafet kuralı?"]]
-};
+const GEM_QS=[ // questions that fit the kind of place, in English and Turkish
+ ["eat",[["What should I order?","Ne sipariş etmeliyim?"],["Vegetarian, egg and fish dishes?","Vejetaryen, yumurtalı ve balıklı yemekler?"],["Prices?","Fiyatlar?"],["How spicy is it?","Ne kadar acı?"],["When is it quiet?","Ne zaman sakin?"]]],
+ ["night",[["What happens here in the evening?","Akşamları ne oluyor?"],["What should I order?","Ne sipariş etmeliyim?"],["Prices?","Fiyatlar?"],["Best time to come?","En iyi saat?"]]],
+ ["well",[["Which treatment is best?","En iyi bakım hangisi?"],["Do they do deep tissue?","Derin doku masajı var mı?"],["Prices and length?","Fiyat ve süre?"],["Do I need to book?","Randevu gerekli mi?"],["What do reviews complain about?","Yorumlar neden şikayetçi?"]]],
+ ["gym",[["Class times?","Ders saatleri?"],["Can I join one class?","Tek derse katılabilir miyim?"],["Prices?","Fiyatlar?"],["Is it good for beginners?","Yeni başlayana uygun mu?"]]],
+ ["surf",[["Which level is it for?","Hangi seviye için?"],["Best time and tide?","En iyi saat ve gelgit?"],["Lesson and board prices?","Ders ve tahta fiyatı?"],["What are the dangers?","Tehlikeler neler?"]]],
+ ["shop",[["What should I buy here?","Burada ne almalıyım?"],["What is a fair price?","Uygun fiyat nedir?"],["Can I bargain?","Pazarlık yapılır mı?"],["How do I spot fakes?","Sahtesini nasıl anlarım?"]]],
+ ["sight",[["What should I not miss?","Neyi kaçırmamalıyım?"],["Best time to go?","Gitmek için en iyi saat?"],["How long do I need?","Ne kadar zaman gerekir?"],["Entry fee and dress rules?","Giriş ücreti ve kıyafet kuralı?"]]]
+];
 
 
 let P=[],PH={},PT=new Set(),here=null,err=null,at=null,watchId=null,liveOn=true,approxIds=new Set(),dataMade="";
@@ -560,7 +559,7 @@ function drawFilters(total){
 }
 
 
-const gemQs=c=>{const i=catIc(c),g=/yoga|breath|boxing|martial/.test(c.category||"")?"gym":i==="cafe"?"eat":i==="boat"||i==="temple"?"sight":i==="music"?"night":i;return GEM_QS[g]||GEM_QS.sight};
+const gemQs=c=>{const i=catIc(c),g=/yoga|breath|boxing|martial/.test(c.category||"")?"gym":i==="cafe"?"eat":i==="boat"||i==="temple"?"sight":i==="music"?"night":i;return(GEM_QS.find(x=>x[0]===g)||GEM_QS[GEM_QS.length-1])[1]};
 // The question carries the place, what this page knows about it, and the rule to stay on it for the whole chat.
 function gemPrompt(c,dKm,q){
  const n=`"${c.name}"`,F=[],A=(t,v)=>{if(v&&v.length)F.push(`- ${t}: ${Array.isArray(v)?v.join(", "):v}`)};
@@ -580,6 +579,8 @@ Rules for the whole chat:
 
 My question: ${(q||"").trim()||"What is this place best known for, what should I choose there, and what should I watch out for?"}`;
 }
+
+
 const okUrl=u=>/^https?:\/\//.test(u||"");function gemBlock(c,k,dKm){
  if(gemOpen!==k)return"";
  const i=lang==="tr"?1:0;
@@ -587,8 +588,9 @@ const okUrl=u=>/^https?:\/\//.test(u||"");function gemBlock(c,k,dKm){
   <b class="gh">${T("gm_only").replace("{n}",()=>esc(c.name))}</b>
   <div class="wrap gq">${gemQs(c).map(x=>`<button type="button" class="sub" data-act="gemq" data-q="${esc(x[i])}" aria-pressed="${gemQ===x[i]}">${esc(x[i])}</button>`).join("")}</div>
   <input id="gemin" value="${esc(gemQ)}" aria-label="${T("gm_ph")}" placeholder="${T("gm_ph")}">
-  <div class="wrap"><a class="btn gem-go" target="_blank" rel="noopener" href="${GEM_URL}" data-act="gemgo">${GEM_ICO} ${T("gm_go")}</a><button type="button" data-act="gemcopy">${T("gm_copy")}</button></div>
-  <p class="mut">${T("gm_how")}</p></div>`;
+  <div><div class="wrap"><a class="btn gem-go" target="_blank" rel="noopener" href="${GEM_URL}" data-act="gemgo">${GEM_ICO} ${T("gm_go")}</a>
+   <button type="button" data-act="gemcopy">${T("gm_copy")}</button></div><p class="mut">${T("gm_how")}</p>
+  </div></div>`;
 }
 
 
