@@ -3,7 +3,8 @@
 
 Runs inside `suvariortunc/kerala-near-me` (even when your Mac is off):
 - Reads `places.json` in the repo root.
-- Ranks up to 300 places by priority (food/drink, rating, reviews, plan days, saved finds).
+- Also reads the other towns in CITY_FILES (Chiang Mai, 28 Dec 2026).
+- Ranks the places by priority (food/drink, rating, reviews, plan days, saved finds).
 - Downloads up to 800 free Place Photos/month
   with a hard monthly quota guard in `data/api_quota.json` (official free cap = 1,000/mo).
 - Fetches one photo for every place first, then a second, and so on (28 Dec 2026).
@@ -28,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLACES_FILE = ROOT / "places.json"
+CITY_FILES = ["places_chiang_mai.json"]  # more towns; every place there carries its own Google id ("g")
 QUOTA_FILE = ROOT / "data" / "api_quota.json"
 PHOTOS_DIR = ROOT / "photos"
 INDEX_FILE = ROOT / "photos_index.json"
@@ -262,7 +264,7 @@ def merge_cloud_finds(raw: dict) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=int, default=950)
-    ap.add_argument("--max-places", type=int, default=300)
+    ap.add_argument("--max-places", type=int, default=1500)
     ap.add_argument("--daily-limit", type=int, default=0, help="Max photos to download in this run (0 = full remaining monthly budget)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -275,7 +277,17 @@ def main() -> int:
     if args.daily_limit > 0:
         eff_budget = min(eff_budget, args.daily_limit)
     ids = json.loads(IDS_FILE.read_text(encoding="utf-8")) if IDS_FILE.exists() else {}
-    cands = score_places(raw.get("places") or [])
+    places = list(raw.get("places") or [])
+    known = {slugify(p.get("name") or "") for p in places}
+    for f in CITY_FILES:
+        extra = json.loads((ROOT / f).read_text(encoding="utf-8")).get("places") or [] if (ROOT / f).exists() else []
+        for p in extra:
+            s = slugify(p.get("name") or "")
+            if p.get("g") and s not in known:  # two towns with a place of the same name: the first town keeps the folder
+                known.add(s)
+                ids[s] = p["g"]
+                places.append(p)
+    cands = score_places(places)
     noid = [x["name"] for x in cands if x["slug"] not in ids]
     print(f"{len(noid)} place(s) without a checked Google id are skipped.")
     plan = allocate([x for x in cands if x["slug"] in ids], budget=eff_budget, max_places=args.max_places)

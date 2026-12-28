@@ -22,7 +22,7 @@ on:
       max_places:
         description: 'Max places to cover per month'
         required: false
-        default: '300'
+        default: '1500'
       test_broken_ui:
         description: 'Gate self-test: break the Drive UI on purpose; the gate must fail, photos must still commit, index.html must not change'
         required: false
@@ -54,7 +54,7 @@ jobs:
           python3 scripts/monthly_photo_sync.py \
             --daily-limit "${{ github.event.inputs.daily_limit || '250' }}" \
             --budget "${{ github.event.inputs.budget || '950' }}" \
-            --max-places "${{ github.event.inputs.max_places || '300' }}"
+            --max-places "${{ github.event.inputs.max_places || '1500' }}"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
