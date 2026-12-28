@@ -1,0 +1,13 @@
+{
+  "slug": "alice-s-restaurant",
+  "name": "Alice's Restaurant",
+  "place_id": "ChIJk1cTGKE62jARnaIwug537c0",
+  "files": [
+    {
+      "file": "photo_01.jpg"
+    }
+  ],
+  "tried": 1,
+  "no_more": false,
+  "updated_at": "2026-12-28T17:47:46+00:00"
+}
