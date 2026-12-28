@@ -40,7 +40,8 @@ const SUBS = {
     { id: "beauty",   cats: ["wellness"], rx: /beauty|hair|facial|keshya|mukha|parlou?r|skin|salon/i }
   ],
   active: [
-    { id: "all_act", cats: ["surf", "boxing", "martial_arts"], extra: (c, b) => c.category === "sightseeing" && WATER_RX.test(b) },
+    { id: "all_act", cats: ["surf", "surf_spot", "boxing", "martial_arts"], extra: (c, b) => c.category === "sightseeing" && WATER_RX.test(b) },
+    { id: "spots",   cats: ["surf_spot"] },
     { id: "surf",    cats: ["surf"] },
     { id: "water",   cats: ["sightseeing", "surf"], rx: WATER_RX },
     { id: "fight",   cats: ["boxing", "martial_arts"], rx: /fight|boxing|martial|mma|karate|kickbox|warrior/i },
