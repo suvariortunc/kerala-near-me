@@ -163,7 +163,7 @@ h1{flex:1}#apptitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 
 <script>
-const UI_VER="2026-12-28-v3.23";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
+const UI_VER="2026-12-28-v3.24";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
 // Test copy: own storage keys. Reads fall back to the live value once, writes never touch live keys. Cloud sync is off.
 const wrapStore=(st,fall)=>IS_TEST?{getItem:k=>{if(/sync/.test(k))return null;const v=st.getItem("t1_"+k);return v!==null||!fall?v:st.getItem(k)},setItem:(k,v)=>st.setItem("t1_"+k,v),removeItem:k=>st.removeItem("t1_"+k)}:st;
@@ -216,9 +216,9 @@ const SUBS={
     {id:"beauty",   label:"Herbal Beauty",   of:["beauty"], cats:["wellness"], rx:/beauty|hair|facial|keshya|mukha|parlou?r|skin|salon/i}
   ],
   active:[
-    {id:"all_act",  label:"All",             cats:["surf","surf_spot","boxing","martial_arts"], of:["surf","kayak","gym","boxing","kalari"], extra:(c,b)=>c.category==="sightseeing"&&WATER_RX.test(b)},
+    {id:"all_act",  label:"All",             cats:["surf","surf_spot","boxing","martial_arts"], of:["surf","kayak","boat_ride","gym","boxing","kalari"], extra:(c,b)=>c.category==="sightseeing"&&WATER_RX.test(b)},
     {id:"spots",    label:"🌊 Surf spots",    cats:["surf_spot"]},{id:"surf",label:"Surf schools",cats:["surf"],of:["surf"]},
-    {id:"water",    label:"Kayak & Mangrove",of:["kayak"], cats:["sightseeing","surf"], rx:WATER_RX},
+    {id:"water",    label:"Kayak & Mangrove",of:["kayak","boat_ride"], cats:["sightseeing","surf"], rx:WATER_RX},
     {id:"fight",    label:"Boxing & Fight",  of:["boxing"], cats:["boxing","martial_arts"], rx:/fight|boxing|martial|mma|karate|kickbox|warrior/i},
     {id:"gym",      label:"Gym (A/C)",       of:["gym"], cats:["boxing","martial_arts"], rx:/gym|fitness|a\/c|protocol|blacksmith|concept|gymshark|swasthiya/i}
   ],
