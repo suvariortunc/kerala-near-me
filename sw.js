@@ -4,7 +4,7 @@
 // - Requests made with cache:"no-store" (checkUpdate) always go to the network and are never cached.
 // - Icons/photos: cache first, at most 200 entries. OSM tiles: cache first, at most 120.
 // - Kill switch: open the app with ?sw=off (the page also unregisters and clears nearme-* caches).
-const SW_VER = "2026-12-12-v3.12";
+const SW_VER = "2026-12-28-v4.0";
 const APP_CACHE = "nearme-app-" + SW_VER;
 const ASSET_CACHE = "nearme-assets-v1";
 const TILE_CACHE = "nearme-tiles-v1";
@@ -12,7 +12,7 @@ const MAX_ASSETS = 200;
 const MAX_TILES = 120;
 const NET_TIMEOUT_MS = 4000;
 
-const CORE_URLS = ["./", "./index.html", "./places.json", "./photos_index.json", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CORE_URLS = ["./", "./index.html", "./places.json", "./photos_index.json", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/anek-latin.woff2", "./fonts/anek-latin-ext.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
