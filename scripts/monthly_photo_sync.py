@@ -20,6 +20,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -34,6 +36,36 @@ IDS_FILE = ROOT / "data" / "place_ids.json"
 
 FOOD_CATS = {"breakfast", "lunch", "dinner", "cafe", "snack", "bar", "restaurant", "bakery"}
 SAFE_CAPS = {"gplaces": 950, "gplaces_photos": 800}  # + 150 for tools/place_photos.py on the Mac = 950 of the free 1,000
+
+
+PACE_S = 2.5  # at most 24 requests a minute
+MAX_MIN = 90  # the rest is done the next day
+_last = [0.0]
+
+
+class DailyCap(Exception):
+    pass
+
+
+def google(req, timeout: int = 45) -> bytes:
+    """One Google request, never faster than PACE_S. "Too many" waits and tries again; a daily cap ends the run."""
+    for attempt in range(6):
+        time.sleep(max(0.0, PACE_S - (time.time() - _last[0])))
+        _last[0] = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            msg = " ".join(e.read().decode("utf-8", "replace").split())
+            if e.code != 429:
+                raise
+            limit = re.search(r'"quota_limit": "([^"]+)"', msg), re.search(r'"quota_limit_value": "([^"]+)"', msg)
+            what = " = ".join(m.group(1) for m in limit if m) or msg[:200]
+            if "perday" in msg.lower() or "per day" in msg.lower():
+                raise DailyCap(what)
+            print(f"  [wait] Google: too many requests ({what})", file=sys.stderr, flush=True)
+            time.sleep(PACE_S and 21 * (attempt + 1))
+    raise RuntimeError("still too many requests after 6 tries")
 
 
 def slugify(text: str) -> str:
@@ -260,10 +292,13 @@ def main() -> int:
             print(f"  {x['name']} (score={x['priority_score']}) -> {x['to_fetch']} photo(s)")
         return 0
 
-    downloaded = 0
+    downloaded, began = 0, time.time()
     for x in pending:
         if rem(q, "gplaces") < 1 or rem(q, "gplaces_photos") < 1 or (args.daily_limit > 0 and downloaded >= args.daily_limit):
             print("[quota-stop] Daily/monthly free cap reached; stopping safely.")
+            break
+        if time.time() - began > MAX_MIN * 60:
+            print(f"[time-stop] {MAX_MIN} minutes; the rest continues in the next run.")
             break
         try:
             pid = ids[x["slug"]]
@@ -271,8 +306,7 @@ def main() -> int:
                 f"https://places.googleapis.com/v1/places/{urllib.parse.quote(pid)}",
                 headers={"X-Goog-Api-Key": api_key, "X-Goog-FieldMask": "id,photos"},
             )
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                details = json.loads(resp.read().decode("utf-8"))
+            details = json.loads(google(req).decode("utf-8"))
             consume(q, "gplaces", 1)
 
             pdir = PHOTOS_DIR / x["slug"]
@@ -291,8 +325,7 @@ def main() -> int:
                 url = f"https://places.googleapis.com/v1/{po['name']}/media?maxWidthPx=800&key={urllib.parse.quote(api_key)}"
                 consume(q, "gplaces_photos", 1)  # counted before the call: a failed one may be charged too
                 downloaded += 1
-                with urllib.request.urlopen(url, timeout=45) as resp:
-                    body = resp.read()
+                body = google(url)
                 h = hashlib.sha1(body).hexdigest()
                 if h in have:
                     continue
@@ -303,6 +336,9 @@ def main() -> int:
             meta["files"] = [{"file": f} for f in on_disk(x["slug"])]
             meta["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             mf.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        except DailyCap as e:
+            print(f"[daily-cap] Google's daily limit is used up ({e}); the rest continues in the next run.")
+            break
         except Exception as e:
             print(f"  [warn] {x['name']}: {e}", file=sys.stderr)
 

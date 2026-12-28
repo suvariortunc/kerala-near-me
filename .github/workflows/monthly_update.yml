@@ -207,6 +207,7 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "Auto-sync free photos ($(date -u +%Y-%m-%d)) [ui:${{ steps.ui_gate.outcome }}]"
+            git pull --rebase --quiet
             git push
           fi
 
