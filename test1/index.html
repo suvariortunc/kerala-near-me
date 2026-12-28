@@ -439,7 +439,8 @@ function onPos(p,force){
 function onErr(e){
  if(here&&(here.man||Date.now()-here.t<600e3)){drawHeader();return}
  err=e.code===1?"deny":"wait";
- if(here||isUiBusy())drawHeader();else draw();
+ if(!here&&!isUiBusy()){draw();return}
+ drawHeader();
 }
 function startLive(){
  if(!navigator.geolocation){err="none";draw();return}
@@ -588,6 +589,7 @@ function rowHtml(x,i){
  if(b)l3.push(`<span class="bn">${beenTxt(k)}</span>`);
  else if(visits[k]&&visits[k].date===todayKey())l3.push(`<span class="bn">${T("b_dwell").replace("{m}",visits[k].mins)}</span>`);
  if(dom==="today"&&!sp){const a=openState(c,istNow().dow,((at??istNow().min)+tr.min)%1440);if(a.st!=="open"&&a.st!=="unknown")l3.push(T("arr_closed"));else if(x.o.st==="open"&&x.o.until!=null)l3.push(`${T("leave_by")} ${hh((x.o.until-tr.min+1440)%1440)}`)}
+ // The sunset time is shown once, in the header.
  const tabO=!W.length&&dom==="wellness"&&sub!=="all_well"&&sub!=="yoga"?(SUBS.wellness.find(y=>y.id===sub)||{}).of||[]:[],ask=tabO.length&&!tabO.some(o=>(c.of||[]).includes(o))?tabO.find(o=>(c.af||[]).includes(o)):null;
  if(ask)l3.push(`<span class="sn1">${lab(ask)}: ${T("ask_first")}</span>`);
  if(W.length&&x.sure===1)l3.push(`<span class="sn1">${cap(T("likely_q"))}</span>`);
