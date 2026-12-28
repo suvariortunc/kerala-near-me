@@ -163,7 +163,7 @@ h1{flex:1}#apptitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 
 <script>
-const UI_VER="2026-12-28-v3.16";
+const UI_VER="2026-12-28-v3.17";
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
 // Test copy: own storage keys. Reads fall back to the live value once, writes never touch live keys. Cloud sync is off.
 const wrapStore=(st,fall)=>IS_TEST?{getItem:k=>{if(/sync/.test(k))return null;const v=st.getItem("t1_"+k);return v!==null||!fall?v:st.getItem(k)},setItem:(k,v)=>st.setItem("t1_"+k,v),removeItem:k=>st.removeItem("t1_"+k)}:st;
@@ -432,12 +432,27 @@ function countNearby(dId,sId,cId,lName){
 }
 
 
+const Q_SYN={coffee:["cafe"],espresso:["cafe"],latte:["cafe"],cappuccino:["cafe"],kahve:["cafe"],"kahvaltı":["breakfast"],ogle:["lunch"],aksam:["dinner"]};
+const Q_FILL=new Set(["is","the","and","of","a","in","at"]);
+const qWords=s=>norm(s).split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!Q_FILL.has(w));
+// True when a and b differ by at most one letter (added, missing, changed or two swapped).
+function near1(a,b){if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))}
+// Search: whole text, then name without spaces/fillers, then every word (coffee = cafe). fz also allows one typo per word.
+function qHit(c,q,fz){
+ const hay=norm(`${c.name||""} ${c.category||""} ${(c.cats||[]).join(" ")} ${(c.finds||[]).join(" ")}`);
+ if(hay.includes(q))return true;
+ const w=qWords(q);if(!w.length)return false;
+ const sq=w.join("");if(sq.length>=4&&qWords(c.name).join("").includes(sq))return true;
+ const hw=fz?qWords(hay):[];
+ return w.every(x=>hay.includes(x)||(Q_SYN[x]||[]).some(s=>hay.includes(s))||(fz&&x.length>=3&&hw.some(h=>near1(x,h))));
+}
 function rank(){
- const n=istNow(),t=at??n.min,rows=[],q=norm(searchQ.trim());let closed=0;const ssMin=here?calcSunsetIst(here.lat,here.lng):18*60+10,toSS=ssMin-t;
+ const n=istNow(),t=at??n.min,rows=[],q=norm(searchQ.trim()),fz=!!q&&!P.some(c=>qHit(c,q,false));let closed=0;const ssMin=here?calcSunsetIst(here.lat,here.lng):18*60+10,toSS=ssMin-t;
  for(const c of P){
   if(q){
-   const hay=norm(`${c.name||""} ${c.category||""} ${(c.cats||[]).join(" ")} ${(c.finds||[]).join(" ")}`);
-   if(!hay.includes(q))continue;
+   if(!qHit(c,q,fz))continue;
+
+
   }else{
    if(!matchesFilter(c,dom,sub,crav,selList))continue;
   }
