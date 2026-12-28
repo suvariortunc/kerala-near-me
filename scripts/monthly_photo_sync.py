@@ -4,15 +4,17 @@
 Runs inside `suvariortunc/kerala-near-me` (even when your Mac is off):
 - Reads `places.json` in the repo root.
 - Ranks up to 300 places by priority (food/drink, rating, reviews, plan days, saved finds).
-- Allocates up to 950 free Place Photos/month (Tier 1: 5, Tier 2: 3-4, Tier 3: 2)
+- Downloads up to 800 free Place Photos/month
   with a hard monthly quota guard in `data/api_quota.json` (official free cap = 1,000/mo).
-- Resolves missing Place IDs via `places:searchText` IDs-only field mask (unlimited free SKU).
+- Fetches one photo for every place first, then a second, and so on (28 Dec 2026).
+- Uses only the checked Place IDs in `data/place_ids.json`; a place without one is skipped, never guessed.
 - Downloads JPEGs to `photos/<slug>/` and updates `photos_index.json`.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import datetime as dt
 import json
 import os
@@ -28,8 +30,10 @@ QUOTA_FILE = ROOT / "data" / "api_quota.json"
 PHOTOS_DIR = ROOT / "photos"
 INDEX_FILE = ROOT / "photos_index.json"
 
+IDS_FILE = ROOT / "data" / "place_ids.json"
+
 FOOD_CATS = {"breakfast", "lunch", "dinner", "cafe", "snack", "bar", "restaurant", "bakery"}
-SAFE_CAPS = {"gplaces": 950, "gplaces_photos": 950}
+SAFE_CAPS = {"gplaces": 950, "gplaces_photos": 800}  # + 150 for tools/place_photos.py on the Mac = 950 of the free 1,000
 
 
 def slugify(text: str) -> str:
@@ -64,6 +68,11 @@ def rem(q: dict, key: str) -> int:
 def consume(q: dict, key: str, n: int = 1) -> None:
     q["used"][key] = int(q["used"].get(key, 0)) + n
     save_quota(q)
+
+
+def on_disk(slug: str) -> list[str]:
+    """Photos really there. Google renames a photo in every answer, so names can't tell what we already have."""
+    return sorted(f.name for f in (PHOTOS_DIR / slug).glob("photo_*.jpg"))
 
 
 def score_places(places: list[dict]) -> list[dict]:
@@ -101,13 +110,9 @@ def score_places(places: list[dict]) -> list[dict]:
         elif reviews >= 100:
             score += 4
 
-        meta_file = PHOTOS_DIR / slug / "meta.json"
-        already = 0
-        if meta_file.exists():
-            try:
-                already = len(json.loads(meta_file.read_text(encoding="utf-8")).get("files") or [])
-            except Exception:
-                already = 0
+        already = len(on_disk(slug))
+        mf = PHOTOS_DIR / slug / "meta.json"
+        done = mf.exists() and json.loads(mf.read_text(encoding="utf-8")).get("no_more", False)
 
         out.append(
             {
@@ -118,74 +123,51 @@ def score_places(places: list[dict]) -> list[dict]:
                 "reviews": reviews,
                 "priority_score": score,
                 "already": already,
+                "done": done,
             }
         )
     out.sort(key=lambda x: (-x["priority_score"], -(x["rating"] or 0.0), -x["reviews"], x["name"]))
     return out
 
 
-def allocate(candidates: list[dict], budget: int, max_places: int) -> list[dict]:
-    pool = candidates[:max_places]
-    n = len(pool)
-    if not n:
-        return []
-    t1 = min(70, max(1, round(n * 0.25)))
-    t2 = min(t1 + 150, max(t1, round(n * 0.75)))
-    plan = []
-    for i, c in enumerate(pool):
-        tier, target = (1, 5) if i < t1 else ((2, 3) if i < t2 else (3, 2))
-        plan.append({**c, "tier": tier, "target": target, "to_fetch": max(0, target - c["already"])})
-    total = sum(x["to_fetch"] for x in plan)
-    if total > budget:
-        for x in reversed(plan):
-            while total > budget and x["to_fetch"] > 1:
-                x["to_fetch"] -= 1
-                x["target"] = x["already"] + x["to_fetch"]
-                total -= 1
-        for x in reversed(plan):
-            if total <= budget:
-                break
-            total -= x["to_fetch"]
-            x["to_fetch"] = 0
-            x["target"] = x["already"]
-    elif total < budget:
+def allocate(candidates: list[dict], budget: int, max_places: int, per_place: int = 3) -> list[dict]:
+    """One photo for every place, best places first; then a second for every place, up to per_place."""
+    plan = [{**c, "target": c["already"], "to_fetch": 0} for c in candidates[:max_places]]
+    for level in range(1, per_place + 1):
         for x in plan:
-            while total < budget and x["target"] < 5:
+            if budget > 0 and x["target"] < level and not x["done"]:
                 x["target"] += 1
                 x["to_fetch"] += 1
-                total += 1
+                budget -= 1
     return plan
 
 
-def resolve_place_id(name: str, trip: str, api_key: str) -> str:
-    req = urllib.request.Request(
-        "https://places.googleapis.com/v1/places:searchText",
-        data=json.dumps({"textQuery": f"{name}, {trip}", "maxResultCount": 1}).encode("utf-8"),
-        method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "X-Goog-Api-Key": api_key,
-            "X-Goog-FieldMask": "places.id",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        places = json.loads(resp.read().decode("utf-8")).get("places") or []
-    return str(places[0].get("id") or "") if places else ""
+def make_thumb(d: Path, first: str) -> bool:
+    """Small copy for the list (a few KB instead of ~180), so the page stays light on mobile data."""
+    t = d / "thumb.jpg"
+    if t.exists():
+        return True
+    try:
+        from PIL import Image, ImageOps
+
+        im = ImageOps.fit(Image.open(d / first).convert("RGB"), (168, 168))
+        im.save(t, "JPEG", quality=78, optimize=True)
+        return True
+    except Exception as e:
+        print(f"  [warn] no thumbnail for {d.name}: {e}", file=sys.stderr)
+        return False
 
 
 def rebuild_index() -> None:
-    idx = {}
-    if PHOTOS_DIR.exists():
-        for mf in sorted(PHOTOS_DIR.glob("*/meta.json")):
-            try:
-                m = json.loads(mf.read_text(encoding="utf-8"))
-                files = [f"photos/{m['slug']}/{f['file']}" for f in (m.get("files") or []) if f.get("file")]
-                if files:
-                    idx[m["slug"]] = files
-            except Exception:
-                continue
+    idx, thumbs = {}, []
+    for d in sorted(PHOTOS_DIR.glob("*")) if PHOTOS_DIR.exists() else []:
+        files = on_disk(d.name)
+        if files:
+            idx[d.name] = [f"photos/{d.name}/{f}" for f in files]
+            if make_thumb(d, files[0]):
+                thumbs.append(d.name)
     INDEX_FILE.write_text(
-        json.dumps({"updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "photos": idx}, separators=(",", ":")) + "\n",
+        json.dumps({"updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "photos": idx, "thumbs": thumbs}, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
 
@@ -256,14 +238,17 @@ def main() -> int:
     raw = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
     if not args.dry_run:
         merge_cloud_finds(raw)
-    trip = raw.get("trip") or "Kerala"
     q = load_quota()
     eff_budget = min(args.budget, rem(q, "gplaces_photos"))
     if args.daily_limit > 0:
         eff_budget = min(eff_budget, args.daily_limit)
-    plan = allocate(score_places(raw.get("places") or []), budget=eff_budget, max_places=args.max_places)
+    ids = json.loads(IDS_FILE.read_text(encoding="utf-8")) if IDS_FILE.exists() else {}
+    cands = score_places(raw.get("places") or [])
+    noid = [x["name"] for x in cands if x["slug"] not in ids]
+    print(f"{len(noid)} place(s) without a checked Google id are skipped.")
+    plan = allocate([x for x in cands if x["slug"] in ids], budget=eff_budget, max_places=args.max_places)
     pending = [x for x in plan if x["to_fetch"] > 0]
-    print(f"Cloud Photo Sync ({q['month']}): {len(plan)} places planned, {sum(x['to_fetch'] for x in pending)} photos to fetch (run budget={eff_budget}, monthly left={rem(q, 'gplaces_photos')}/950).")
+    print(f"Cloud Photo Sync ({q['month']}): {len(plan)} places planned, {sum(x['to_fetch'] for x in pending)} photos to fetch (run budget={eff_budget}, monthly left={rem(q, 'gplaces_photos')}/800).")
 
     api_key = os.environ.get("GOOGLE_PLACES_API_KEY", "").strip()
     if args.dry_run or not api_key:
@@ -272,7 +257,7 @@ def main() -> int:
         if not INDEX_FILE.exists():
             rebuild_index()
         for x in pending[:8]:
-            print(f"  [T{x['tier']}] {x['name']} (score={x['priority_score']}) -> {x['to_fetch']} photo(s)")
+            print(f"  {x['name']} (score={x['priority_score']}) -> {x['to_fetch']} photo(s)")
         return 0
 
     downloaded = 0
@@ -281,9 +266,7 @@ def main() -> int:
             print("[quota-stop] Daily/monthly free cap reached; stopping safely.")
             break
         try:
-            pid = resolve_place_id(x["name"], trip, api_key)
-            if not pid:
-                continue
+            pid = ids[x["slug"]]
             req = urllib.request.Request(
                 f"https://places.googleapis.com/v1/places/{urllib.parse.quote(pid)}",
                 headers={"X-Goog-Api-Key": api_key, "X-Goog-FieldMask": "id,photos"},
@@ -296,29 +279,35 @@ def main() -> int:
             pdir.mkdir(parents=True, exist_ok=True)
             mf = pdir / "meta.json"
             meta = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else {"slug": x["slug"], "name": x["name"], "place_id": pid, "files": []}
-            have = {f.get("photo_name") for f in meta.get("files") or []}
-
-            for idx, po in enumerate((details.get("photos") or [])[: x["target"]], 1):
+            have = {hashlib.sha1((pdir / f).read_bytes()).hexdigest() for f in on_disk(x["slug"])}
+            n = len(have)
+            photos = details.get("photos") or []
+            start = max(n, int(meta.get("tried") or 0))  # a repeated picture is not asked for again
+            for po in photos[start : start + x["to_fetch"]]:
+                start += 1
+                meta["tried"] = start
                 if rem(q, "gplaces_photos") < 1:
                     break
-                pname = po.get("name") or ""
-                if not pname or pname in have:
-                    continue
-                url = f"https://places.googleapis.com/v1/{pname}/media?maxWidthPx=800&key={urllib.parse.quote(api_key)}"
-                out_jpg = pdir / f"photo_{idx:02d}.jpg"
-                with urllib.request.urlopen(url, timeout=45) as resp:
-                    out_jpg.write_bytes(resp.read())
-                consume(q, "gplaces_photos", 1)
-                meta.setdefault("files", []).append({"file": out_jpg.name, "photo_name": pname})
-                have.add(pname)
+                url = f"https://places.googleapis.com/v1/{po['name']}/media?maxWidthPx=800&key={urllib.parse.quote(api_key)}"
+                consume(q, "gplaces_photos", 1)  # counted before the call: a failed one may be charged too
                 downloaded += 1
+                with urllib.request.urlopen(url, timeout=45) as resp:
+                    body = resp.read()
+                h = hashlib.sha1(body).hexdigest()
+                if h in have:
+                    continue
+                have.add(h)
+                n += 1
+                (pdir / f"photo_{n:02d}.jpg").write_bytes(body)
+            meta["no_more"] = start >= len(photos)
+            meta["files"] = [{"file": f} for f in on_disk(x["slug"])]
             meta["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             mf.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         except Exception as e:
             print(f"  [warn] {x['name']}: {e}", file=sys.stderr)
 
     rebuild_index()
-    print(f"Done. Downloaded {downloaded} photo(s). Remaining free photo quota: {rem(q, 'gplaces_photos')}/950.")
+    print(f"Done. Downloaded {downloaded} photo(s). Remaining free photo quota: {rem(q, 'gplaces_photos')}/800.")
     return 0
 
 

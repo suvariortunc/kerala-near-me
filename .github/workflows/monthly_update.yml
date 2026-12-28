@@ -7,14 +7,14 @@ name: Daily Free-Tier Photo & Near Me Cloud Sync
 
 on:
   schedule:
-    # Runs every day at 02:30 UTC (08:00 IST) — pulls up to 32 photos/day (<= 950/month free cap)
+    # Runs every day at 02:30 UTC (08:00 IST) — pulls up to 250 photos/day (<= 800/month; free cap 1,000)
     - cron: '30 2 * * *'
   workflow_dispatch:
     inputs:
       daily_limit:
-        description: 'Max photos for this run (0 = full remaining monthly budget, default 32)'
+        description: 'Max photos for this run (0 = full remaining monthly budget, default 250)'
         required: false
-        default: '32'
+        default: '250'
       budget:
         description: 'Monthly free photo cap (official free = 1000)'
         required: false
@@ -50,8 +50,9 @@ jobs:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
           CLOUD_FINDS_URL: ${{ secrets.CLOUD_FINDS_URL }}
         run: |
+          pip install --quiet pillow || echo "no Pillow: list thumbnails are skipped"
           python3 scripts/monthly_photo_sync.py \
-            --daily-limit "${{ github.event.inputs.daily_limit || '32' }}" \
+            --daily-limit "${{ github.event.inputs.daily_limit || '250' }}" \
             --budget "${{ github.event.inputs.budget || '950' }}" \
             --max-places "${{ github.event.inputs.max_places || '300' }}"
 

@@ -544,6 +544,7 @@ function drawFilters(total){
  const act=[];
  if(crav){const co=(REFINES[dom]||[]).find(x=>x.id===crav);if(co)act.push(["crav",tl(co.label)])}
  if(at!=null)act.push(["at",hh(at)]);
+ // The sort order is not listed here: its buttons are above the list.
  const fbn=$("filtbtn"),af=$("actf");
  fbn.innerHTML=ic("sliders")+(act.length||"");fbn.className=act.length?"on":"";fbn.setAttribute("aria-label",T("filters")+(act.length?` (${act.length})`:""));
  af.hidden=!act.length;af.innerHTML=act.map(([id,l])=>`<button type="button" class="chip" data-clr="${id}" aria-pressed="true" aria-label="${T("reset")}: ${esc(l)}">${esc(l)} ${ic("x")}</button>`).join("");
