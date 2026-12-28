@@ -56,7 +56,7 @@ const SUBS = {
   ],
   explore: [
     { id: "all_exp", cats: ["sightseeing", "ritual", "festival", "market", "shopping", "craft"] },
-    { id: "beaches", cats: ["sightseeing", "market"], rx: /beach|cliff|point|lighthouse|viewpoint|fort|lake|waterfall|park|island|sea|coast/i },
+    { id: "beaches", cats: ["sightseeing", "market"], rx: /beach|cliff|point|light ?house|viewpoint|fort|lake|waterfall|park|island|sea|coast/i },
     { id: "temples", cats: ["sightseeing", "ritual", "festival"], rx: /temple|mandapam|ritual|spouts|theertham|kambavala|chenda|melam|church|mosque|ashram|pilgrim|bhagavathy|mahadeva|devi|swamy/i },
     { id: "culture", cats: ["craft", "festival", "ritual", "culture"] },
     { id: "markets", cats: ["market", "shopping", "craft"], notRx: /kalari|beach/i }
@@ -96,7 +96,7 @@ const REFINES = {
   ],
   explore: [
     { id: "beach_e", rx: /beach|odayam|edava|kappil|aaliyirakkam|vettakada|chethy|kattoor|mararikulam/i },
-    { id: "views",   rx: /cliff|point|lighthouse|view|sunset|lake|island|back\s?waters?|naval/i },
+    { id: "views",   rx: /cliff|point|light ?house|view|sunset|lake|island|back\s?waters?|naval/i },
     { id: "sacred",  rx: /temple|church|basilica|swamy|mahadeva|devi|bhagavathy|krishna|mandapam/i },
     { id: "rituals", rx: /ritual|kambavala|theertham|kathakali|chenda|melam|spouts|dawn|festival/i },
     { id: "spices",  rx: /spice|craft|handicraft|emporium|boutique|textile|silk|gift|bazaar/i },

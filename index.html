@@ -163,7 +163,7 @@ h1{flex:1}#apptitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 
 <script>
-const UI_VER="2026-12-28-v3.21";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
+const UI_VER="2026-12-28-v3.22";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
 // Test copy: own storage keys. Reads fall back to the live value once, writes never touch live keys. Cloud sync is off.
 const wrapStore=(st,fall)=>IS_TEST?{getItem:k=>{if(/sync/.test(k))return null;const v=st.getItem("t1_"+k);return v!==null||!fall?v:st.getItem(k)},setItem:(k,v)=>st.setItem("t1_"+k,v),removeItem:k=>st.removeItem("t1_"+k)}:st;
@@ -231,7 +231,7 @@ const SUBS={
   ],
   explore:[
     {id:"all_exp",  label:"All",               cats:["sightseeing","ritual","festival","market","shopping","craft"]},
-    {id:"beaches",  label:"Beaches & Cliffs",  cats:["sightseeing","market"], rx:/beach|cliff|point|lighthouse|viewpoint|fort|lake|waterfall|park|island|sea|coast/i},
+    {id:"beaches",  label:"Beaches & Cliffs",  cats:["sightseeing","market"], rx:/beach|cliff|point|light ?house|viewpoint|fort|lake|waterfall|park|island|sea|coast/i},
     {id:"temples",  label:"Temples & Rituals", cats:["sightseeing","ritual","festival"], rx:/temple|mandapam|ritual|spouts|theertham|kambavala|chenda|melam|church|mosque|ashram|pilgrim|bhagavathy|mahadeva|devi|swamy/i},
     {id:"culture",  label:"Culture & Craft",   cats:["craft","festival","ritual","culture"]},
     {id:"markets",  label:"Markets & Spices",  cats:["market","shopping","craft"], notRx:/kalari|beach/i}
@@ -272,7 +272,7 @@ const REFINES={
   ],
   explore:[
     {id:"beach_e", label:"🏖 Beaches",            rx:/beach|odayam|edava|kappil|aaliyirakkam|vettakada|chethy|kattoor|mararikulam/i},
-    {id:"views",   label:"🪨 Cliffs & Backwaters",rx:/cliff|point|lighthouse|view|sunset|lake|island|back\s?waters?|naval/i},
+    {id:"views",   label:"🪨 Cliffs & Backwaters",rx:/cliff|point|light ?house|view|sunset|lake|island|back\s?waters?|naval/i},
     {id:"sacred",  label:"🛕 Temples & Churches", rx:/temple|church|basilica|swamy|mahadeva|devi|bhagavathy|krishna|mandapam/i},
     {id:"rituals", label:"🥁 Rituals & Live Art", rx:/ritual|kambavala|theertham|kathakali|chenda|melam|spouts|dawn|festival/i},
     {id:"spices",  label:"🌶 Spices & Craft",     rx:/spice|craft|handicraft|emporium|boutique|textile|silk|gift|bazaar/i},
@@ -328,9 +328,9 @@ function calcSunsetIst(lat,lng,dt=new Date()){
  const utcMin=720-4*(lng-ha)-eq;
  return Math.round((utcMin+330+1440)%1440);
 }
-const SUNSET_RX=/sunset|cliff|beach|lighthouse|lounge|bar|terrace|sea|view/i;
+const SUNSET_RX=/sunset|cliff|beach|light ?house|lounge|bar|terrace|sea|view/i;
 const SURF_RX=/surf|beach|kayak|sup|sea/i;
-const OUTDOOR_RX=/beach|cliff|waterfall|park|walk|trail|back\s?waters?|kayak|surf|temple|fort|lighthouse/i;
+const OUTDOOR_RX=/beach|cliff|waterfall|park|walk|trail|back\s?waters?|kayak|surf|temple|fort|light ?house/i;
 function parseMapsCoords(u){if(!u)return null;const m=/@(-?\d+\.\d+),(-?\d+\.\d+)|[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/.exec(u);if(!m)return null;return{lat:+(m[1]||m[3]),lng:+(m[2]||m[4])}}
 const todayKey=()=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date());
 function checkDwell(pos){
