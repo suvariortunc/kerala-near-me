@@ -109,7 +109,7 @@ input[type=time]{min-height:48px;border-radius:12px;border:1px solid var(--line)
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
-const UI_VER="2026-12-29-v4.8.1";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
+const UI_VER="2026-12-29-v4.8.2";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
 // Test copy: own storage keys. Reads fall back to the live value once, writes never touch live keys. Cloud sync is off.
 const wrapStore=(st,fall)=>IS_TEST?{getItem:k=>{if(/sync/.test(k))return null;const v=st.getItem("t1_"+k);return v!==null||!fall?v:st.getItem(k)},setItem:(k,v)=>st.setItem("t1_"+k,v),removeItem:k=>st.removeItem("t1_"+k)}:st;
@@ -713,7 +713,7 @@ function rsBlock(c,k){
 
 function rowHtml(x,i){
  const c=x.c,k=pid(c),tr=travel(x.k),b=isBeen(k),im=photosOf(c)[0],sp=c.spot,W=x.W||[];
- const l1=[c.rating?`<b>${ic("star","star")}${Number(c.rating).toFixed(1)}</b>`:"",dist(x.k),sp?cap(T("spot_"+sp.level)):stateHtml(c,x.o)].filter(Boolean).join(" · ");
+ const l1=[c.rating?`<b>${ic("star","star")}${Number(c.rating).toFixed(1)}</b>${revOf(c)?` (${revOf(c).toLocaleString("en")})`:""}`:"",dist(x.k).replace(" ","\u00a0"),sp?cap(T("spot_"+sp.level)):stateHtml(c,x.o)].filter(Boolean).join(" · ");
  const l3=[];
  if(b)l3.push(`<span class="bn">${beenTxt(k)}</span>`);
  else if(visits[k]&&visits[k].date===todayKey())l3.push(`<span class="bn">${T("b_dwell").replace("{m}",visits[k].mins)}</span>`);
