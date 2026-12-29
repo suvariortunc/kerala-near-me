@@ -26,6 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 PLACES_FILE = ROOT / "places.json"
@@ -75,7 +76,9 @@ def slugify(text: str) -> str:
 
 
 def month_key() -> str:
-    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m")
+    # Google's free month starts on the 1st at midnight Pacific (13:30 in India), 8 hours after UTC. In UTC the job would
+    # spend the new month's pictures while Google still counts them in the old month (29 Dec 2026).
+    return dt.datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m")
 
 
 def load_quota() -> dict:
