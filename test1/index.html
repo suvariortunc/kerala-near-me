@@ -765,6 +765,7 @@ const addNotes=a=>{if(!Array.isArray(a))return;const have=new Set(notes.map(n=>n
 
 function visitBlock(c,k){
  const f=fb[k],v=f?.verdict,b=isBeen(k),noting=fbNote===k,draftVal=fbDrafts[k]!==undefined?fbDrafts[k]:(f?.note||"");
+ // The stars are drawn by starsHtml, here and in the list.
  // Rating counts as been, so one tap is enough.
  return `<section class="vis${b?" yes":""}"><h3>${T(b?"b_how":"b_q")}</h3>${starsHtml(k,c.name)}${b?"":`<button type="button" class="linkbtn" data-act="been" data-k="${k}" data-n="${esc(c.name)}">${T("b_yes")}</button>`}
  ${v==="disliked"?`<div class="mut" style="margin-top:8px">${T("b_hid")}</div>`:""}${notesBlock(c,k)}${f?.note&&!noting?`<div class="nt"><p>${esc(f.note)}</p><div class="nf"><span class="mut">${noteDate(f.updated_at)}</span><button type="button" data-act="fbnote" data-k="${k}" aria-label="${T("edit_note")}">${ic("pen")}</button></div></div>`:""}
@@ -886,8 +887,11 @@ const onAct=e=>{
   if(BEEN_V.has(fb[k]?.verdict)){toast(T("mark_rated"));return}
   if(been[k])delete been[k];else been[k]={name:b.dataset.n,at:new Date().toISOString()};saveBeen();draw()}
  else if(act==="been"){been[k]={name:b.dataset.n,at:new Date().toISOString()};saveBeen();draw()}
- else if(act==="rateopen"){rateOpen=rateOpen===k?null:k;draw()}
- else if(act==="unrate"){clearVerdict(k);draw()}
+ else if(act==="rateopen"){
+  // The star button on a row opens the stars under it.
+  rateOpen=rateOpen===k?null:k;draw()}
+ else if(act==="unrate"){
+  clearVerdict(k);draw()}
  else if(act==="unbeen"){delete been[k];saveBeen();if(BEEN_V.has(fb[k]?.verdict))clearVerdict(k);fbNote=null;draw()}
  else if(act==="skip"){skipped.add(k);toast(T("b_hidden")+": "+b.dataset.n);closeAll()}
  else if(act==="unhide"){skipped.delete(k);if(fb[k]?.verdict==="skipped")clearVerdict(k);draw()}
