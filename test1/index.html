@@ -109,7 +109,7 @@ input[type=time]{min-height:48px;border-radius:12px;border:1px solid var(--line)
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
-const UI_VER="2026-12-29-v4.8.2";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
+const UI_VER="2026-12-29-v4.8.3";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
 // Test copy: own storage keys. Reads fall back to the live value once, writes never touch live keys. Cloud sync is off.
 const wrapStore=(st,fall)=>IS_TEST?{getItem:k=>{if(/sync/.test(k))return null;const v=st.getItem("t1_"+k);return v!==null||!fall?v:st.getItem(k)},setItem:(k,v)=>st.setItem("t1_"+k,v),removeItem:k=>st.removeItem("t1_"+k)}:st;
@@ -560,7 +560,7 @@ const DOM_IC={eat:"eat",wellness:"well",active:CM?"gym":"surf",night:"night",exp
 const CAT_IC=[[/surf/,"surf"],[/box|martial|gym/,"gym"],[/cafe|breakfast/,"cafe"],[/bar|nightlife/,"night"],[/culture/,"music"],[/ritual|festival|temple/,"temple"],[/market|shop|craft/,"shop"],[/well|yoga|breath|spa/,"well"],[/sight|beach|explore/,"sight"]];
 const CMI={temple:"temple",night_market:"shop",cooking:"eat",water:"boat",climbing:"gym",adventure:"sight",breathwork:"well",meditation:"well"};const catIc=c=>CM?CMI[c.category]||(CAT_IC.find(([r])=>r.test(c.category||""))||[0,/hot_|fall|view|park|garden|lake|hike|eleph/.test(c.category||"")?"sight":"eat"])[1]:/temple|church|mandapam|swamy|mahadeva/i.test(c.name||"")?"temple":WATER_RX.test(c.name||"")&&c.category==="sightseeing"?"boat":(CAT_IC.find(([r])=>r.test(c.category||""))||[0,"eat"])[1];
 const areaName=()=>here?nearestArea(here).split(",")[0]:T("title");
-const goUrl=(c,tr)=>`https://www.google.com/maps/dir/?api=1${here.man?"":`&origin=${here.lat},${here.lng}`}&destination=${c.lat},${c.lng}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
+const goUrl=(c,tr)=>`https://www.google.com/maps/dir/?api=1&destination=${c.g&&!c.spot?encodeURIComponent((c.gn||c.name)+", "+CITY.region)+"&destination_place_id="+c.g:`${c.lat},${c.lng}`}&travelmode=${tr.mode==="walk"?"walking":"driving"}`;
 const mapsUrl=c=>`https://www.google.com/maps/search/?api=1&query=${c.spot?`${c.lat},${c.lng}`:encodeURIComponent(c.name+" "+CITY.region)+(c.g?"&query_place_id="+c.g:"")}`;
 const photosOf=c=>[...new Set(PH[pkey(c.name).replace(/^fb-/,"")]||PH[String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")]||[])].map(u=>/^https?:/.test(u)?u:BASE+u);
 // The list uses a small copy of the photo where there is one.
