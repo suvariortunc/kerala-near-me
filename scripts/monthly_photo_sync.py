@@ -3,7 +3,7 @@
 
 Runs inside `suvariortunc/kerala-near-me` (even when your Mac is off):
 - Reads `places.json` in the repo root.
-- Also reads the other towns in CITY_FILES (Chiang Mai, 28 Dec 2026).
+- Also reads the other towns in CITY_FILES (Chiang Mai: paused by the user, 29 Dec 2026).
 - Ranks the places by priority (food/drink, rating, reviews, plan days, saved finds).
 - Downloads up to 800 free Place Photos/month
   with a hard monthly quota guard in `data/api_quota.json` (official free cap = 1,000/mo).
@@ -30,7 +30,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 PLACES_FILE = ROOT / "places.json"
-CITY_FILES = ["places_chiang_mai.json"]  # more towns; every place there carries its own Google id ("g")
+CITY_FILES: list[str] = []  # paused by the user, 29 Dec 2026 (Varkala first); to resume: ["places_chiang_mai.json"]  (each place there carries its own Google id "g")
 QUOTA_FILE = ROOT / "data" / "api_quota.json"
 PHOTOS_DIR = ROOT / "photos"
 INDEX_FILE = ROOT / "photos_index.json"
