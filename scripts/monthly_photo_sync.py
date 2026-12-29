@@ -290,7 +290,8 @@ def main() -> int:
                 known.add(s)
                 ids[s] = p["g"]
                 places.append(p)
-    cands = score_places(places)
+    # user, 29 Dec 2026: nothing new for places before Varkala (Marari, Alappuzha: a finished trip); their pictures stay
+    cands = score_places([p for p in places if float(p.get("lat") or 0) < 8.9 or p.get("g") and CITY_FILES and p not in (raw.get("places") or [])])
     noid = [x["name"] for x in cands if x["slug"] not in ids]
     print(f"{len(noid)} place(s) without a checked Google id are skipped.")
     plan = allocate([x for x in cands if x["slug"] in ids], budget=eff_budget, max_places=args.max_places)
