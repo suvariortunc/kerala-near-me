@@ -1,0 +1,13 @@
+{
+  "slug": "chai-restaurant",
+  "name": "Chai Restaurant",
+  "place_id": "ChIJdfBnSbo72jARPGx_zsBU-gw",
+  "files": [
+    {
+      "file": "photo_01.jpg"
+    }
+  ],
+  "tried": 1,
+  "no_more": false,
+  "updated_at": "2026-12-29T09:53:37+00:00"
+}
