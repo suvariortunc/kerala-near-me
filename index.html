@@ -64,7 +64,7 @@ button,.btn,input,select,textarea{font:inherit;color:inherit}button{background:n
 .ov{position:fixed;inset:0;z-index:50;background:rgba(4,20,24,.55);display:flex;align-items:flex-end;justify-content:center}.sh{background:var(--bg);width:100%;max-width:720px;max-height:calc(92dvh - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 0 0 1px var(--line);animation:up .24s cubic-bezier(.2,.8,.3,1)}@keyframes up{from{transform:translateY(40px);opacity:.3}}
 .shh{position:sticky;top:0;background:var(--bg);z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -18px;padding:10px 12px 6px 18px}.shh h2{font-size:23px;font-weight:650;margin:4px 0 0;line-height:1.15}.x{width:44px;height:44px;border-radius:50%;background:var(--pan);display:grid;place-items:center;flex:none}
 .sh h3{font-size:17px;font-weight:650;margin:24px 0 9px}.det .nm{font-size:27px;line-height:1.12;font-weight:650;margin:4px 0 0;text-wrap:balance}.det .l2{font-size:16.5px}
-.photos{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:0 18px;scrollbar-width:none}.photos::-webkit-scrollbar{display:none}.photos img{display:block;width:230px;height:154px;object-fit:cover;border-radius:16px;background:var(--pan)}.photos a:only-child{width:100%}.photos a:only-child img{width:100%;height:190px}
+.photos{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:0 18px;scrollbar-width:none}.photos::-webkit-scrollbar{display:none}.pv{position:fixed;inset:0;z-index:60;background:#000}.pvs{display:flex;height:100%;overflow-x:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.pvs::-webkit-scrollbar{display:none}.pvs img{flex:none;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;scroll-snap-stop:always}.pv .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:1;width:48px;height:48px;background:rgba(40,40,40,.85);color:#fff}.pvn{position:absolute;top:calc(24px + env(safe-area-inset-top));left:18px;z-index:1;color:#fff;background:rgba(40,40,40,.85);border-radius:12px;padding:2px 10px;font-size:15px}.photos img{display:block;width:230px;height:154px;object-fit:cover;border-radius:16px;background:var(--pan)}.photos button{flex:none}.photos button:only-child{width:100%}.photos button:only-child img{width:100%;height:190px}
 .cta{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border-radius:16px;background:var(--acc);color:var(--acc-tx);font-size:18px;font-weight:650;text-decoration:none;margin-top:17px;width:100%}.cta:active{opacity:.85}
 .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-top:10px}.quick a,.quick button{min-height:66px;border-radius:14px;background:var(--pan);text-decoration:none;font-size:13.5px;letter-spacing:-.01em;font-weight:550;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;line-height:1.05;text-align:center;padding:4px 2px}.quick:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}.quick:has(>:nth-child(5))>*{grid-column:span 2}.quick:has(>:nth-child(5))>:nth-child(n+4){grid-column:span 3}.quick [aria-expanded=true]{background:var(--tx);color:var(--bg)}
 .why{background:var(--acc-t);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:16px}
@@ -90,7 +90,7 @@ input[type=time]{min-height:48px;border-radius:12px;border:1px solid var(--line)
 <main class="in"><div id="err" class="err" role="alert" hidden></div><div id="actf" class="actf" hidden></div><div id="head"></div><div id="sorts" class="sorts" role="group" hidden></div><div id="mapwrap" hidden></div><div id="res"></div></main>
 <button type="button" id="movebar" class="movebar" hidden></button>
 <nav class="tabs" aria-label="Categories"><div id="doms"></div></nav>
-<div class="ov" id="detail" hidden><div class="sh" role="dialog" aria-modal="true" id="detailin"></div></div>
+<div class="ov" id="detail" hidden><div class="sh" role="dialog" aria-modal="true" id="detailin"></div></div><div class="pv" id="pv" role="dialog" aria-modal="true" hidden><span class="pvn" id="pvn"></span><button type="button" class="x" id="pvx"><svg class="ic"><use href="#i-x"/></svg></button><div class="pvs" id="pvs"></div></div>
 <div class="ov" id="fpanel" hidden><div class="sh" role="dialog" aria-modal="true"><div class="shh"><h2 id="crumbtxt"></h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div><div id="cravwrap"><h3 id="h_type"></h3><div class="wrap" id="cravs"></div></div><h3 id="h_time"></h3><div style="display:flex;align-items:center;gap:14px"><input type="time" id="at" aria-labelledby="h_time"><button type="button" id="now" class="linkbtn" hidden></button></div><button type="button" class="cta" id="showbtn" data-close></button><button type="button" class="linkbtn" id="resetf" style="display:block;margin:10px auto 0"></button></div></div>
 <div class="ov" id="mpanel" hidden><div class="sh" role="dialog" aria-modal="true"><div class="shh"><h2 id="h_menu"></h2><button type="button" class="x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="menu">
 <button type="button" id="notebtn"><svg class="ic"><use href="#i-mic"/></svg><span id="notelbl"></span><span class="v" id="notecnt"></span></button>
@@ -109,7 +109,7 @@ input[type=time]{min-height:48px;border-radius:12px;border:1px solid var(--line)
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
-const UI_VER="2026-12-29-v4.7";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
+const UI_VER="2026-12-29-v4.7.1";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
 // Test copy: own storage keys. Reads fall back to the live value once, writes never touch live keys. Cloud sync is off.
 const wrapStore=(st,fall)=>IS_TEST?{getItem:k=>{if(/sync/.test(k))return null;const v=st.getItem("t1_"+k);return v!==null||!fall?v:st.getItem(k)},setItem:(k,v)=>st.setItem("t1_"+k,v),removeItem:k=>st.removeItem("t1_"+k)}:st;
@@ -795,7 +795,7 @@ function detailHtml(c){
  const v=fb[k]?.verdict;
  return `<div class="det pick" data-pk="${k}"><div class="shh"><span class="mut">${/breakfast|lunch|dinner|snack|food/.test(c.category||"")?T("d_food"):esc(lab(c.category||""))}</span><span class="shb"><button type="button" class="x${rec&&vn?.k===k?" rec":""}" data-act="say" data-k="${k}" data-n="${esc(c.name)}" aria-label="${T(rec&&vn?.k===k?"v_stop":"v_say")}">${ic(rec&&vn?.k===k?"stop":"mic")}</button><button type="button" class="x" data-act="close" aria-label="${T("cancel")}">${ic("x")}</button></span></div>
  <h2 class="nm">${esc(c.name)}</h2><div class="l2">${[c.rating?`<b>${ic("star","star")}${Number(c.rating).toFixed(1)}</b>${rev?` (${rev.toLocaleString("en")} ${T(rev===1?"d_rev1":"d_rev")})`:""}`:"",sp?cap(T("spot_"+sp.level))+(sp.status==="rare"?", "+T("spot_rare"):""):stateHtml(c,o)].filter(Boolean).join(" · ")}</div>
- ${im.length?`<div class="photos">${im.map(u=>`<a target="_blank" rel="noopener" href="${esc(u)}"><img src="${esc(u)}" alt="${esc(c.name)}" loading="lazy"></a>`).join("")}</div>`:""}
+ ${im.length?`<div class="photos">${im.map((u,i)=>`<button type="button" data-act="photo" data-i="${i}"><img src="${esc(u)}" alt="${esc(c.name)}" loading="lazy"></button>`).join("")}</div>`:""}
  <a class="cta" target="_blank" rel="noopener" href="${goUrl(c,tr)}">${ic("go")}${d<0.05&&!here.man?T("you_here"):`${T("go")} · ${tr.min} ${T("min")} ${T(tr.mode)}, ${dist(d)}`}</a>
  <div class="quick">${q.join("")}</div>${c.sg?`<div class="why">${esc(c.sg)}</div>`:""}
  ${visitBlock(c,k)}<dl class="facts">${F.join("")}</dl>
@@ -838,6 +838,13 @@ if(viewMode==="map")hd.innerHTML+=`<div class="leg"><span><i class="a"></i>${T("
  res.innerHTML=h;
 }
 const toTop=()=>{try{window.scrollTo(0,0)}catch{}};
+// Photos open over the page, never as a link: the iPhone home-screen app has no back button.
+function openPv(b){
+ const a=[...b.parentNode.querySelectorAll("img")],s=$("pvs"),i=+b.dataset.i,num=()=>{$("pvn").textContent=`${Math.min(a.length,Math.round(s.scrollLeft/(s.clientWidth||1))+1)} / ${a.length}`};
+ s.innerHTML=a.map(x=>`<img src="${esc(x.getAttribute("src"))}" alt="${esc(x.alt)}">`).join("");
+ $("pvx").setAttribute("aria-label",T("cancel"));$("pvn").hidden=a.length<2;$("pv").hidden=false;s.scrollLeft=i*s.clientWidth;num();s.onscroll=num;$("pvx").focus();
+}
+function closePv(){$("pv").hidden=true;$("pvs").innerHTML=""}
 const closeAll=()=>{endNote(true);noteOpen=false;cardOpen=rsOpen=gemOpen=fbMore=fbNote=null;filtOpen=menuOpen=false;addOpen=false;draw()};
 function nav(b){
  const d=b.dataset;
@@ -856,7 +863,8 @@ $("filtbtn").onclick=()=>{filtOpen=true;drawDetail()};
 $("resetf").onclick=()=>{crav=null;at=null;draw()};
 $("markbtn").onclick=()=>{markMode=true;menuOpen=false;seenF="all";toTop();draw()};
 for(const id of ["detail","fpanel","mpanel","npanel"])$(id).addEventListener("click",e=>{if(e.target.id===id||e.target.closest("[data-close]"))closeAll()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(cardOpen||filtOpen||menuOpen||noteOpen))closeAll()});
+$("pv").addEventListener("click",e=>{e.stopPropagation();closePv()});
+document.addEventListener("keydown",e=>{const s=$("pvs");if(!$("pv").hidden){if(e.key==="Escape")closePv();else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();s.scrollBy({left:e.key==="ArrowRight"?s.clientWidth:-s.clientWidth})}return}if(e.key==="Escape"&&(cardOpen||filtOpen||menuOpen||noteOpen))closeAll()});
 window.addEventListener("scroll",()=>document.body?.classList?.toggle("scr",window.scrollY>8),{passive:true});
 
 $("city").onclick=e=>{const c=e.target.closest("button")?.dataset.c;if(!c||c===CID)return;endNote(true);try{LS.setItem(CITY_KEY,c)}catch{}location.reload()};
@@ -877,7 +885,7 @@ const onAct=e=>{
  const b=e.target.closest("button,a[data-act]");if(!b)return;
  const act=b.dataset.act,k=b.dataset.k;
  if(act==="card"){endNote(true);noteOpen=false;cardOpen=k;rsOpen=gemOpen=fbNote=null;drawDetail()}
- else if(act==="close")closeAll();
+ else if(act==="close")closeAll();else if(act==="photo")openPv(b);
  else if(act==="seen"){seenF=b.dataset.f;try{LS.setItem(SEEN_KEY,seenF)}catch{}draw()}
  else if(act==="day")nav(b);
  else if(act==="everything"){dom="all";sub=crav=selList=null;draw()}
