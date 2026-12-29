@@ -154,6 +154,14 @@ const SUBS=CM?{
   night:[{id:"all_night",label:"All",cats:["bar","night_market"],of:["live_music"]},{id:"music",label:"Live Music",of:["live_music"],cats:[]},{id:"bars",label:"Bars",cats:["bar"]},{id:"nmarket",label:"Night Markets",cats:["night_market"]}],
   explore:[{id:"all_exp",label:"All",cats:["temple","waterfall","hot_spring","viewpoint","park","garden","lake","hike","market","night_market","shopping","craft","cooking","sightseeing","culture","elephants"]},{id:"temples",label:"Temples",cats:["temple"]},{id:"nature",label:"Nature",cats:["waterfall","hot_spring","viewpoint","park","garden","lake","hike"]},{id:"markets",label:"Markets & Shops",cats:["market","night_market","shopping"]},{id:"culture",label:"Crafts & Classes",cats:["craft","cooking"]},{id:"sights",label:"Sights",cats:["sightseeing","culture","elephants"]}]
 }:{
+  eat:[
+    {id:"all_eat",  label:"All",           cats:["breakfast","lunch","dinner","cafe","snack","food"]},
+    {id:"breakfast",label:"Breakfast",     cats:["breakfast","cafe"]},
+    {id:"lunch",    label:"Lunch",         cats:["lunch"]},
+    {id:"dinner",   label:"Dinner",        cats:["dinner"]},
+    {id:"cafe",     label:"Café",          cats:["cafe"]},
+    {id:"local",    label:"Local & Street",cats:["snack","food"]}
+  ],
   sweet:[
     {id:"all_sweet",label:"All",sw:["cake","ice","choc","pan","local","cup"]},
     {id:"sw_cake",label:"Cakes & bakery",sw:["cake"]},
@@ -162,14 +170,6 @@ const SUBS=CM?{
     {id:"sw_local",label:"Kerala sweets",sw:["local"]},
     {id:"sw_pan",label:"Pancakes & waffles",sw:["pan"]},
     {id:"sw_cup",label:"Falooda & desserts",sw:["cup"]}
-  ],
-  eat:[
-    {id:"all_eat",  label:"All",           cats:["breakfast","lunch","dinner","cafe","snack","food"]},
-    {id:"breakfast",label:"Breakfast",     cats:["breakfast","cafe"]},
-    {id:"lunch",    label:"Lunch",         cats:["lunch"]},
-    {id:"dinner",   label:"Dinner",        cats:["dinner"]},
-    {id:"cafe",     label:"Café",          cats:["cafe"]},
-    {id:"local",    label:"Local & Street",cats:["snack","food"]}
   ],
   wellness:[
     {id:"all_well", label:"All",             cats:["wellness","yoga","breathwork"], of:["massage","spa","ayurveda","yoga","breathwork","meditation","cold_plunge"], extra:(c,b)=>KALARI_RX.test(b)},
@@ -1080,7 +1080,7 @@ try{const c=JSON.parse(LS.getItem(CITY.cache)||"null");if(c)indexPlaces(c)}catch
 try{const d=LS.getItem(DAY_KEY);if(d&&CITY.plan)todayDay=+d}catch{}
 try{const cp=JSON.parse(LS.getItem(CUSTOM_KEY)||"null");if(Array.isArray(cp))customP=cp}catch{}
 try{const vt=JSON.parse(LS.getItem(VISIT_KEY)||"null");if(vt&&typeof vt==="object")visits=vt}catch{}
-fetch((CM?BASE:"")+CITY.file,{cache:"no-cache"}).then(r=>r.json()).then(d=>{indexPlaces(d);try{LS.setItem(CITY.cache,JSON.stringify(d))}catch{}draw()}).catch(()=>{if(!P.length){err="Couldn't load the place list.";draw()}});
+fetch(BASE+CITY.file,{cache:"no-cache"}).then(r=>r.json()).then(d=>{indexPlaces(d);try{LS.setItem(CITY.cache,JSON.stringify(d))}catch{}draw()}).catch(()=>{if(!P.length){err="Couldn't load the place list.";draw()}});
 fetch(BASE+CITY.file.replace("places","words"),{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d){indexWords(d);if(searchQ.trim())draw()}}).catch(()=>{});fetch(BASE+"photos_index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.photos){PH=d.photos;PT=new Set(d.thumbs||[]);draw()}}).catch(()=>{});
 draw();
 startLive();
