@@ -29,3 +29,4 @@
 .leaflet-tooltip.lb{font:600 12.5px/1.2 Anek,sans-serif;padding:3px 7px;border-radius:9px;border:0;color:#11211f}
 @media(max-width:360px){.pc{width:150px}.askbar button{width:42px}}
 @media(min-width:900px){.mx .cats>div{max-width:1120px;margin:0 auto}.pc{width:200px}.duo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.aiw{display:flex;gap:6px;align-items:center;animation:aiw 1.4s ease-in-out infinite alternate}@keyframes aiw{to{opacity:.45}}@media (prefers-reduced-motion:reduce){.aiw{animation:none}}
