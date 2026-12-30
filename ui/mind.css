@@ -30,3 +30,6 @@
 @media(max-width:360px){.pc{width:150px}.askbar button{width:42px}}
 @media(min-width:900px){.mx .cats>div{max-width:1120px;margin:0 auto}.pc{width:200px}.duo{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .aiw{display:flex;gap:6px;align-items:center;animation:aiw 1.4s ease-in-out infinite alternate}@keyframes aiw{to{opacity:.45}}@media (prefers-reduced-motion:reduce){.aiw{animation:none}}
+
+.pay{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px}.pay .pl{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.pay .prog{height:10px;border-radius:5px;margin:0 0 8px}.pay .prog i{height:10px;border-radius:5px}.pay.hi .prog i{background:#c2410c}.pay .mut{font-size:14px;line-height:1.4}.sgr>div{text-align:center;font-size:14px;color:var(--mut)}.sgr>div b{display:block;font-size:24px;color:var(--ink,inherit)}
+.lgb{position:relative;display:flex;justify-content:space-between;gap:12px;padding:8px 0 13px}.lgb i{position:absolute;left:0;bottom:4px;height:5px;border-radius:3px;background:var(--acc)}

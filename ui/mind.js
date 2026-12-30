@@ -30,26 +30,25 @@ const unread=()=>news.filter(x=>!x.r).length;
 /* ---- Home ---- */
 function homeHtml(){
  const n=istNow().min,ss=calcSunsetIst(here.lat,here.lng),toSS=ss-n,H=[];
- const ch=[["eat","eat","z_c_eat"],["wellness","well","z_c_well"],["explore","sight","z_c_do"],["active","surf","z_c_sport"],["night","night","z_c_night"]];
+ const ch=[["eat","eat","z_c_eat"],["wellness","well","z_c_well"],["active","surf","z_c_sport"],["night","night","z_c_night"],["explore","sight","z_c_do"]];
  H.push(`<div class="chrow" data-r="chips">${ch.map(([d,i,l])=>`<button type="button" class="chip" data-m="sheet" data-v="${d}">${ic(i)}${T(l)}</button>`).join("")}<button type="button" class="chip" data-m="events">${ic("music")}${T("z_c_ev")}</button><button type="button" class="chip" data-m="stay">${ic("mark")}${T("z_c_stay")}</button><button type="button" class="chip" data-m="fly">${ic("go")}${T("z_c_fly")}</button></div>`);
  const rn=wxData&&wxData.rn&&wxData.rn.p>=60&&watch.rain?wxData.rn:null;
  if(rn)H.push(mcard("cloud",T("z_rain").replace("{t}",hh(rn.h*60%1440)).replace("{p}",rn.p),T("z_rain2"),`data-m="ask" data-v="${esc(T("z_q_rain"))}"`,1));
  else if(watch.sun&&toSS>=15&&toSS<=120)H.push(mcard("sight",T("z_sun").replace("{t}",hh(ss)).replace("{m}",Math.round(toSS/5)*5),T("z_sun2"),`data-m="ask" data-v="${esc(T("z_q_sun"))}"`,1));
- if(!prefs.done)H.push(mcard("spark",T("z_setup"),T("z_setup2"),'data-m="quiz"',!rn));
- H.push(mcard("cal",has()?T("p_yours"):T("z_plan"),has()?`${dayLbl(dayOff(plan.day))}, ${plan.stops.length} ${T("p_stops")}`:T("p_sub0"),has()?'data-act="plan"':'data-m="newplan"'));
- H.push(`<div class="duo">${mcard("up",T("z_bk"),"",'data-m="addbk"')}${mcard("plus",T("z_found"),"",'data-m="found"')}</div>`);
- const meal=n<300||n>=1320?null:n<660?["breakfast","z_r_brk"]:n<960?["lunch","z_r_lun"]:["dinner","z_r_din"];
- if(meal){const L=mFind(c=>inTab(c,"eat")&&matchesFilter(c,"eat",meal[0],null,null),{open:true});H.push(rail("meal",T(meal[1]),L,"eat."+meal[0],T("z_r_open")))}
- if(prefs.t.length)H.push(rail("you",T("z_r_you"),mFind(c=>prefB(c)>0,{n:12}),"","",0));
- const ev=P.filter(c=>c.ev&&okC(c)).sort((a,b)=>a.ev<b.ev?-1:1).map(c=>({c,k:km(here,c),o:{}}));if(ev.length)H.push(rail("ev",T("z_r_ev"),ev,"",""));
- H.push(rail("well",T("z_r_well"),mFind(c=>ofs(c,"massage","ayurveda","yoga")&&["wellness","yoga"].includes(c.category),{open:n>420&&n<1200}),"wellness.all_well"));
- H.push(rail("see",T("z_r_see"),mFind(c=>inTab(c,"explore")&&!c.ev),"explore.all_exp"));
+ // Rows stand in the order of Explore: food, wellness, sports, nightlife, see and shop, lists. Own things and events come last (user, 31 Dec 2026).
+ const meal=n<300||n>=1320?null:n<660?["breakfast","z_r_brk"]:n<960?["lunch","z_r_lun"]:["dinner","z_r_din"],nm=tabName;
+ H.push(rail("meal",nm("eat"),mFind(c=>inTab(c,"eat")&&(!meal||matchesFilter(c,"eat",meal[0],null,null)),{open:true}),meal?"eat."+meal[0]:"eat",meal?`${T(meal[1])}. ${T("z_r_open")}`:T("z_r_open")));
  H.push(rail("sw",T("z_r_sw"),mFind(c=>swOf(c,{sw:SW_ALL})===2||c.category==="cafe",{open:n>540&&n<1290}),"eat.all_sweet"));
- H.push(rail("loc",T("z_r_loc"),mFind(c=>c.sg&&!c.spot,{n:12}),"lists","",c=>c.sg));
- H.push(rail("act",T("z_r_act"),mFind(c=>inTab(c,"active")&&!c.spot),"active.all_act"));
- if(n>840)H.push(rail("nig",T("z_r_nig"),mFind(c=>inTab(c,"night")&&!c.ev,{t:1230}),"night.all_night"));
  H.push(rail("menu",T("z_r_menu"),mFind(c=>!!MENU.menus[c.name],{n:20}),"",T("z_r_menu2")));
+ H.push(rail("well",nm("wellness"),mFind(c=>ofs(c,"massage","ayurveda","yoga")&&["wellness","yoga"].includes(c.category),{open:n>420&&n<1200}),"wellness.all_well",T("z_r_well")));
+ H.push(rail("act",nm("active"),mFind(c=>inTab(c,"active")&&!c.spot),"active.all_act",T("z_r_act")));
+ H.push(rail("nig",nm("night"),mFind(c=>inTab(c,"night")&&!c.ev,{t:1230}),"night.all_night",T("z_r_nig")));
+ H.push(rail("see",nm("explore"),mFind(c=>inTab(c,"explore")&&!c.ev),"explore.all_exp",T("z_r_see")));
+ H.push(rail("loc",T("z_r_loc"),mFind(c=>c.sg&&!c.spot,{n:12}),"lists","",c=>c.sg));
+ if(prefs.t.length)H.push(rail("you",T("z_r_you"),mFind(c=>prefB(c)>0,{n:12}),"","",0));
  H.push(`<div class="rh"><h2>${T("z_guides")}</h2></div>${guidesHtml(4)}`);
+ H.push(`<div class="rh"><h2>${T("z_mine")}</h2></div>`+(prefs.done?"":mcard("spark",T("z_setup"),T("z_setup2"),'data-m="quiz"'))+mcard("cal",has()?T("p_yours"):T("z_plan"),has()?`${dayLbl(dayOff(plan.day))}, ${plan.stops.length} ${T("p_stops")}`:T("p_sub0"),has()?'data-act="plan"':'data-m="newplan"')+`<div class="duo">${mcard("up",T("z_bk"),"",'data-m="addbk"')}${mcard("plus",T("z_found"),"",'data-m="found"')}</div>`);
+ const ev=P.filter(c=>c.ev&&okC(c)).sort((a,b)=>a.ev<b.ev?-1:1).map(c=>({c,k:km(here,c),o:{}}));if(ev.length)H.push(rail("ev",T("z_r_ev"),ev,"",""));
  H.push(`<div class="endc"><b>${T("z_end")}</b><br><button type="button" class="btn" data-m="focus">${ic("spark")}${T("z_end2")}</button></div>`);
  return H.join("");
 }
@@ -121,7 +120,7 @@ function answer(raw,opt){
  const D={};if(r.qq||r.priced>0)for(const x of r.L.slice(0,12)){const h=x.ds||menuHits(x.c,norm(r.qq));if(h.length)D[pid(x.c)]=h.slice(0,3).map(y=>`${y.x[0]} ${rs(y.x)}`.trim()).join(", ")}
  return{x:out.join(" "),k:r.L.slice(0,12).map(x=>pid(x.c)),n,d:D,s:{q:r.qq,dom:r.dm,sub:r.sb,t:r.set&&!r.day?r.t:null}};
 }
-function doAsk(raw,opt,label){
+function doAsk(raw,opt,label){if(String(raw||label||"").trim())logDo("asked "+String(raw||label).trim().slice(0,80));
  raw=String(raw||"").trim().slice(0,200);if(!raw&&!opt)return;if(!here||!P.length){toast(T("loading"));return}
  const a=answer(raw,opt),item={q:label||raw,a};let th=asks.find(x=>x.id===askT);if(!th){th={id:Date.now().toString(36),l:[]};asks.unshift(th);askT=th.id}
  th.l.push(item);th.at=new Date().toISOString();if(th.l.length>30)th.l.shift();asks=[th,...asks.filter(x=>x!==th)].slice(0,20);jset(ASK_KEY,asks);scr="ask";mv=null;draw();if(!opt&&aiReady())aiAsk(item,th,raw);
@@ -130,7 +129,7 @@ function doAsk(raw,opt,label){
 function askHtml(){
  const th=asks.find(x=>x.id===askT);
  const sq=`<div class="sq">${askQs().map(q=>`<button type="button" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`;
- if(!th)return`<h1 class="big">${T("z_ask_h")}</h1><p class="mut" style="margin:0">${T(aiReady()?"z_ask_ai":"z_ask_s")}</p>${sq}${asks.length?`<div class="rh"><h2>${T("z_hist")}</h2></div><div class="menu">${asks.slice(0,12).map(x=>`<div class="bk"><button type="button" class="rowb" data-m="thread" data-v="${x.id}"><span class="tx"><span class="nm">${esc(x.l[0]?.q||"")}</span><span class="l2">${esc(String(x.at||"").slice(0,10))} · ${x.l.length}</span></span></button><button type="button" class="hb" style="border:0;width:44px" data-m="delth" data-v="${x.id}" aria-label="${T("co_del")}">${ic("bin")}</button></div>`).join("")}</div>`:""}`;
+ if(!th)return`<h1 class="big">${T("z_ask_h")}</h1><p class="mut" style="margin:0">${T(aiReady()?"z_ask_ai":"z_ask_s")}</p>${aiCfg()?payHtml():""}${sq}${asks.length?`<div class="rh"><h2>${T("z_hist")}</h2></div><div class="menu">${asks.slice(0,12).map(x=>`<div class="bk"><button type="button" class="rowb" data-m="thread" data-v="${x.id}"><span class="tx"><span class="nm">${esc(x.l[0]?.q||"")}</span><span class="l2">${esc(String(x.at||"").slice(0,10))} · ${x.l.length}</span></span></button><button type="button" class="hb" style="border:0;width:44px" data-m="delth" data-v="${x.id}" aria-label="${T("co_del")}">${ic("bin")}</button></div>`).join("")}</div>`:""}`;
  return`<div class="hl" style="padding-top:10px"><button type="button" class="txb" data-m="newth">${ic("plus")}${T("z_newth")}</button></div>${th.l.map((it,i)=>{const a=it.a||{},R=(a.k||[]).map(k=>P.find(c=>pid(c)===k)).filter(Boolean).map(c=>({c,k:km(here,c),o:openState(c,istNow().dow,istNow().min)}));
   return`<div class="qa"><div class="me">${esc(it.q)}</div><div class="an">${it.w?`<p class="mut aiw" role="status">${ic("spark")}${T("z_ai_w")}</p>`:it.e?`<p class="mut">${T("z_ai_e_"+it.e)}</p>`:""}<p>${esc(a.x||"")}</p>${a.ai?`<p class="mut" style="margin:4px 0 12px">${T("z_ai_by")}</p>`:""}${R.length?`<div class="prl" data-r="q${i}">${R.map(x=>pCard(x,(a.d||{})[pid(x.c)])).join("")}</div>`:""}<div class="mch" style="margin-top:12px">${a.s&&(a.ai?a.loc:a.n)>3?`<button type="button" class="chip" data-m="inx" data-i="${i}">${ic("list")}${T("z_seen").replace("{n}",a.ai?a.loc:a.n)}</button>`:""}${a.b==="newplan"?`<button type="button" class="chip" data-m="newplan">${ic("cal")}${T("z_plan")}</button>`:a.b==="fly"||a.b==="stay"?`<button type="button" class="chip" data-m="${a.b}">${ic("go")}Google</button>`:""}<button type="button" class="chip" data-m="gem" data-v="${esc(it.q)}">${ic("spark")}${T("z_gem")}</button></div></div></div>`}).join("")}${sq}`;
 }
@@ -167,7 +166,7 @@ function youHtml(){
  <div class="rh"><div><h2>${T("z_watch")}</h2><span class="mut">${T("z_watch2")}</span></div></div>${["place","menu","ev","rain","sun"].map(k=>sw("w_"+k,watch[k],T("wt_"+k),T("wt2_"+k))).join("")}
  <div class="rh"><div><h2>${T("z_taste")}</h2><span class="mut">${T("z_taste2")}</span></div><button type="button" class="linkbtn" data-m="quiz">${T(prefs.done?"z_change":"z_start")}</button></div>
  <div class="mch">${prefs.t.map(t=>`<button type="button" class="chip" data-m="untag" data-v="${t}" aria-label="${T("sv_rm")}: ${tagN(t)}">${ic(TAGS[t]?.[0]||"heart")}${tagN(t)} ${ic("x")}</button>`).join("")}${prefs.who?`<button type="button" class="chip" data-m="unwho">${T("wh_"+prefs.who)} ${ic("x")}</button>`:""}${prefs.far===1?`<button type="button" class="chip" data-m="unfar">${T("z_far1")} ${ic("x")}</button>`:""}</div>
- ${aiCfg()?sw("aisw",aiOn,T("z_ai"),T("z_ai2")):mcard("spark",T("z_ai_set"),T("z_ai_set2"),'data-m="aiset"')}${sw("learn",prefs.learn,T("z_learn"),prefs.learn&&lk.length?`${T("z_learn3")}: ${lk.map(([k,n])=>`${T("mk_"+k)} (${n})`).join(", ")}`:T("z_learn2"))}
+ ${aiCfg()?sw("aisw",aiOn,T("z_ai"),T("z_ai2")):mcard("spark",T("z_ai_set"),T("z_ai_set2"),'data-m="aiset"')}${payHtml(1)}${sw("learn",prefs.learn,T("z_learn"),prefs.learn&&lk.length?`${T("z_learn3")}: ${lk.map(([k,n])=>`${T("mk_"+k)} (${n})`).join(", ")}`:T("z_learn2"))}${sw("logsw",ulog.on,T("lg_h"),T("lg_h2"))}${mcard("sliders",T("lg_see"),"",'data-m="logsee"')}
  <div class="rh"><h2>${T("z_guides")}</h2></div>${guidesHtml(99)}
  <div class="rh"><h2>${T("z_sets")}</h2></div><div class="menu"><button type="button" data-m="lang">${ic("globe")}${lang==="tr"?"English":"Türkçe"}</button><button type="button" data-m="offl">${ic("down")}${T("z_off")}<span class="v">${P.length} ${T("places")}</span></button><button type="button" data-m="menu">${ic("sliders")}${T("z_allset")}</button></div><p class="mut" style="margin-top:14px">${T("z_priv")} ${UI_VER.split("-").pop()}</p>`;
 }
@@ -194,6 +193,7 @@ function drawMv(){
  else if(mv.t==="bk"){h=hd(T("z_bk"))+`<p class="mut" style="margin:2px 0 0">${T("z_bkp")}</p><div class="quick"><button type="button" data-m="fcam">${ic("cam")}${T("z_cam")}</button><button type="button" data-m="ffile">${ic("up")}${T("z_file")}</button></div>${mv.file?`<div class="pr">${ic("check")} ${esc(mv.file.name||T("z_photo"))}</div>`:""}<form id="bkform"><input class="fl" name="title" maxlength="80" placeholder="${T("z_bkt")}" value="${esc(mv.title||"")}" autocomplete="off"><div class="mch" style="margin-top:12px">${["stay","food","act","ride","other"].map(k=>chp("bkk",k,mv.kind===k,T("bk_"+k))).join("")}</div><div style="display:flex;gap:10px"><input class="fl" type="date" name="date" aria-label="${T("z_date")}" value="${esc(mv.date||"")}"><input class="fl" type="time" name="time" aria-label="${T("z_time")}" value="${esc(mv.time||"")}"></div><textarea class="fl" name="note" rows="2" maxlength="500" placeholder="${T("z_bkn")}">${esc(mv.note||"")}</textarea><button type="submit" class="cta">${T("z_save")}</button></form>`}
  else if(mv.t==="plus"){h=hd(T("z_plus"))+mcard("cal",T("z_plan"),"",'data-m="newplan"')+mcard("up",T("z_bk"),"",'data-m="addbk"')+mcard("plus",T("z_found"),T("z_found2"),'data-m="found"')+mcard("mic",T("z_note"),"",'data-m="notes"')+mcard("down",T("restore"),"",'data-m="imp"')}
  else if(mv.t==="img"){const b=(bks||[]).find(x=>x.id===mv.id);h=hd(esc(b?.title||""))+(b?`${b.u?`<img src="${b.u}" alt="" style="width:100%;border-radius:14px;margin-top:8px">`:""}<p>${[T("bk_"+b.kind),dtTxt(b.date),b.time].filter(Boolean).map(esc).join(" · ")}</p>${b.note?`<p style="white-space:pre-wrap">${esc(b.note)}</p>`:""}${b.blob?`<button type="button" class="cta" data-m="bkfile" data-v="${b.id}">${ic("share")}${T("z_openf")}</button>`:""}`:"")}
+ else if(mv.t==="log"){h=hd(T("lg_see"))+logHtml()+`<button type="button" class="cta" data-m="logcopy">${ic("share")}${T("lg_copy")}</button><p class="mut">${T("lg_copy2")}</p><button type="button" class="linkbtn" data-m="logdel">${T("lg_del")}</button>`}
  if(el.dataset.h!==h){const s=el.scrollTop,ty=el.dataset.t;el.innerHTML=h;el.dataset.h=h;el.dataset.t=mv.t+(mv.i??"");el.scrollTop=was||ty!==el.dataset.t?0:s}
 }
 const mvKeep=()=>{const q=$("mvq");if(q&&mv)mv.q=q.value;const f=$("bkform");if(f&&mv)for(const n of["title","date","time","note"])mv[n]=f.elements[n].value};
@@ -246,6 +246,11 @@ function mAct(b){
  else if(m==="mapo"){viewMode="map";mapKey="";toTop()}
  else if(m==="fk")mfx[v]=mfx[v]?0:1;else if(m==="fkm")mfx.km=mfx.km===+v?0:+v;else if(m==="fbu")mfx.bud=mfx.bud===+v?0:+v;else if(m==="frate")mfx.rate=mfx.rate===+v?0:+v;
  else if(m==="mic"){askMic();return}
+ else if(m==="logsee")mv={t:"log"};
+ else if(m==="logsw"){ulog.on=ulog.on?0:1;logKeep()}
+ else if(m==="logcopy"){copyTxt(logText());toast(T("lg_copied"));return}
+ else if(m==="logdel"){if(!confirm(T("lg_delq")))return;ulog.e=[];logKeep()}
+ else if(m==="paylim"){const x=parseFloat(String(prompt(T("pay_limq"),paid.lim)||"").replace(",","."));if(!(x>0&&x<1e4))return;paid.lim=Math.round(x*100)/100;jset(PAY_KEY,paid)}
  draw();
 }
 const TQ={south:"south indian",seafood:"seafood",veg:"vegetarian",italian:"italian",momo:"momo",coffee:"coffee",sweet:"cake",massage:"massage",ayur:"ayurveda",yoga:"yoga",breath:"breathwork",surf:"surf",kayak:"kayak",gym:"gym",beach:"beach",temple:"temple",market:"market",music:"live music"};
@@ -282,21 +287,76 @@ function mBoot(){
  $("movin").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mvq"){e.preventDefault();const g=$("movin").querySelector('[data-m="gofind"]');if(g)mAct(g)}});
  for(const id of["fcam","ffile"])$(id).onchange=e=>{const f=e.target.files?.[0];e.target.value="";if(!f||!mv)return;if(f.size>15e6){toast(T("z_bigf"));return}mvKeep();mv.file=f;draw()};
  fetch(BASE+"extra.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d){XT=d.p||{};CARDS=new Set(d.cards||[]);if(!isUiBusy())draw()}}).catch(()=>{});
- loadBk();
+ loadBk();logBoot();
 }
 let mGot=0;const mLoaded=n=>{if(CM)return;mGot|=n;if(mGot===3){mGot=4;checkNews();if(!isUiBusy())draw()}};
 const keepOld=not=>{if(CM||!has())return;oldPlans=[plan,...oldPlans.filter(x=>x!==not&&JSON.stringify(x.stops)!==JSON.stringify(plan.stops))].slice(0,10);jset(PLANS_KEY,oldPlans)};
 const wantAsk=()=>`<div class="rh"><h2>${T("z_wantask")}</h2></div><div class="sq">${askQs().slice(0,3).map(q=>`<button type="button" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`;
+/* ---- v6.2: what the user taps, kept on this phone only, so the page can be arranged around it (user, 31 Dec 2026).
+   One line per action: [seconds, what, where, place]. Never kept: position, notes, booking texts, addresses, passwords. ---- */
+const LOG_KEY="nearme_log",LOG_MAX=4000;
+let ulog=jget(LOG_KEY,{on:1,e:[]});if(!Array.isArray(ulog.e))ulog={on:1,e:[]};
+const logKeep=()=>{try{localStorage.setItem(LOG_KEY,JSON.stringify(ulog))}catch{ulog.e=ulog.e.slice(-1000)}};
+const logAt=()=>mv?"sheet "+mv.t:cardOpen?"card":planOpen?"plan":menuOpen?"menu":scr==="explore"?"explore "+dom+(sub?" "+sub:""):scr;
+function logDo(what,k){if(CM||!ulog.on)return;const c=k&&P.find(x=>pid(x)===k),r=[Math.round(Date.now()/1000),what,logAt()];if(c)r.push(c.name);ulog.e.push(r);if(ulog.e.length>LOG_MAX)ulog.e=ulog.e.slice(-LOG_MAX);logKeep()}
+// The words of a button that may hold the user's own text (a collection, a question, a booking) are left out.
+const LOG_V=new Set(["tab","all","sheet","sav","who","when","far","pick","pday","ppart","plike","tag","pwho","pfar","bkk","fk","fkm","fbu","frate","guide","untag"]);
+function logTap(e){
+ const b=e.target.closest?.("button,a,summary");if(!b||b.disabled)return;const d=b.dataset,h=b.getAttribute("href")||"";let w,k=d.k;
+ if(h){w=/^tel:/.test(h)?"call":/wa\.me|whatsapp/.test(h)?"whatsapp":/google\.[^/]+\/maps|maps\.app|maps\.google/.test(h)?"directions":/instagram/.test(h)?"instagram":"website";k=k||cardOpen}
+ else if(d.m)w=d.m+(LOG_V.has(d.m)&&d.v?" "+d.v:"");else if(d.dom)w="open "+d.dom;else if(d.act)w=d.act;else if(d.sub)w="part "+d.sub;
+ else{const x=Object.entries(d).filter(([n])=>!/^(h|t|s|n|i|k)$/.test(n)).map(([n,v])=>n+" "+String(v).slice(0,20))[0];w=b.id||x||b.className.split(" ")[0]||"button"}
+ if(/^log/.test(w))return;logDo(w,k||(d.act?cardOpen:""));
+}
+const LGK=w=>/^(card|pcard)$/.test(w)?"card":/^(directions)$/.test(w)?"dir":/^(call|whatsapp)$/.test(w)?"call":/^(website|instagram|photo)$/.test(w)?"web":/^(save|psave)$/.test(w)?"save":/^(asked|ask|mic|focus|askmic)\b/.test(w)?"ask":/^search\b/.test(w)?"search":/^(newplan|goplan|plan|pyes|pswap|pnew)$/.test(w)?"plan":/^tab /.test(w)?w.slice(4):/^(open|part|all|sheet|gofind|guide|sav|col|pick)\b/.test(w)?"cat":/^(filtbtn|openbtn|fk|fkm|fbu|frate|markbtn|openoff)\b/.test(w)?"filt":/^(rate|rs|rsw|rateopen|been)$/.test(w)?"rate":w==="opened"?"opened":"oth";
+const lgName=g=>I18N.en["mt_"+g]?T("mt_"+g):T("lg_"+g);
+function logSum(){
+ const V=[];for(const r of ulog.e){const l=V[V.length-1];if(!l||r[1]==="opened"||r[0]-l.z>1800)V.push({z:r[0],t:r[0],r:r[1]==="opened"?[]:[r]});else{l.z=r[0];l.r.push(r)}}
+ const cnt=(L,f)=>{const o={};for(const x of L){const k=f(x);if(k)o[k]=(o[k]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+ const T0=V.flatMap(v=>v.r),path=v=>{const p=[];for(const r of v.r){const g=LGK(r[1]);if(g!=="oth"&&g!==p[p.length-1])p.push(g);if(p.length===4)break}return p.join(">")};
+ const toCard=V.map(v=>v.r.findIndex(r=>LGK(r[1])==="card")+1).filter(Boolean).sort((a,b)=>a-b);
+ return{V,taps:T0.length,visits:V.length,days:new Set(ulog.e.map(r=>new Date(r[0]*1e3).toDateString())).size,by:cnt(T0,r=>LGK(r[1])),raw:cnt(T0,r=>r[1].startsWith("search ")||r[1].startsWith("asked ")?"":r[1]+" @ "+r[2]),paths:cnt(V,path),places:cnt(T0,r=>LGK(r[1])==="card"?r[3]:""),words:cnt(T0,r=>/^(search|asked) /.test(r[1])?r[1]:""),hours:cnt(V,v=>String(new Date(v.t*1e3).getHours()).padStart(2,"0")),mid:toCard.length?toCard[toCard.length>>1]:0};
+}
+const lgBars=L=>{const m=L[0]?.[1]||1;return L.map(([t,n])=>`<div class="lgb"><span>${t}</span><b>${n}</b><i style="width:${Math.max(3,Math.round(n/m*100))}%"></i></div>`).join("")};
+function logHtml(){
+ const s=logSum(),pt=p=>p.split(">").map(lgName).join(" → ");
+ if(!s.taps)return`<p class="mut">${T("lg_none")}</p>`;
+ return`<div class="sgr"><div><b>${s.visits}</b>${T("lg_visits")}</div><div><b>${s.taps}</b>${T("lg_taps")}</div><div><b>${s.mid||"-"}</b>${T("lg_mid")}</div></div><h3>${T("lg_most")}</h3>${lgBars(s.by.slice(0,8).map(([k,n])=>[lgName(k),n]))}${s.paths.length?`<h3>${T("lg_path")}</h3>${lgBars(s.paths.filter(x=>x[0]).slice(0,5).map(([k,n])=>[pt(k),n]))}`:""}${s.places.length?`<h3>${T("lg_places")}</h3>${lgBars(s.places.slice(0,5).map(([k,n])=>[esc(k),n]))}`:""}${s.words.length?`<h3>${T("lg_words")}</h3>${lgBars(s.words.slice(0,5).map(([k,n])=>[esc(k.replace(/^\w+ /,"")),n]))}`:""}`;
+}
+function logText(){
+ const s=logSum(),L=(t,a,n)=>`\n${t}\n`+a.slice(0,n).map(([k,c])=>`${c}  ${k}`).join("\n");
+ return`Near me usage, ${UI_VER}, ${s.days} days, ${s.visits} visits, ${s.taps} taps, ${s.mid} taps to the first place\n`+L("KINDS",s.by,20)+"\n"+L("PATHS",s.paths,25)+"\n"+L("TAPS (what @ where)",s.raw,80)+"\n"+L("PLACES OPENED",s.places,30)+"\n"+L("SEARCHES AND QUESTIONS",s.words,40)+"\n"+L("HOUR OF THE VISIT",s.hours,24)+"\n\nLAST VISITS\n"+s.V.slice(-12).map(v=>new Date(v.t*1e3).toISOString().slice(0,16)+": "+v.r.slice(0,40).map(r=>r[1]+(r[3]?` (${r[3]})`:"")).join(" > ")).join("\n");
+}
+function logBoot(){
+ document.addEventListener("click",logTap,true);
+ $("q").addEventListener("change",e=>{const v=e.target.value.trim();if(v.length>1)logDo("search "+v.slice(0,60))});
+ let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>6e5)logDo("opened")});logDo("opened");
+}
+
+/* ---- What the AI answers cost: counted from the tokens the AI reports, per month, on this phone. ---- */
+const PAY_KEY="nearme_ai_paid";let paid=jget(PAY_KEY,{lim:5,m:{}});if(!paid.m)paid={lim:5,m:{}};
+// Dollars per million tokens: [in, out, in above 100,000 tokens, out above that]. The other keys are free ones: counted, not priced.
+const AI_PRICE={"claude-haiku-5-5":[.1,.5,.5,2.5]};
+function aiPaid(j){
+ const u=j&&j.usage;if(!Array.isArray(u))return 0;const i=+u[0]||0,o=+u[1]||0,md=(AI_CHAIN.find(x=>x[0]===j.by)||[])[1],p=AI_PRICE[md]||[0,0,0,0],big=i>1e5?2:0,usd=(i*p[big]+o*p[big+1])/1e6,mo=todayKey().slice(0,7),r=paid.m[mo]=paid.m[mo]||{u:0,q:0,f:0};
+ r.u+=usd;r.q++;if(!usd)r.f++;jset(PAY_KEY,paid);return usd;
+}
+const usd=n=>"$"+(n&&n<.1?n.toFixed(4):n.toFixed(2)),moName=k=>new Date(k+"-15T12:00:00Z").toLocaleDateString(lang==="tr"?"tr-TR":"en-GB",{month:"long",year:"numeric"});
+function payHtml(full){
+ const mo=todayKey().slice(0,7),r=paid.m[mo]||{u:0,q:0,f:0},pc=Math.min(100,r.u/paid.lim*100),all=Object.values(paid.m).reduce((s,x)=>s+x.u,0),old=Object.keys(paid.m).filter(k=>k!==mo).sort().reverse();
+ return`<div class="pay${pc>=80?" hi":""}"><div class="pl"><b>${T("pay_h")}</b><span>${usd(r.u)} ${T("pay_of")} $${paid.lim}</span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pc)}" aria-label="${T("pay_h")}"><i style="width:${r.u?Math.max(2,pc).toFixed(1):0}%"></i></div><div class="mut">${moName(mo)}: ${r.q} ${T("pay_q")}${r.f?`, ${r.f} ${T("pay_free")}`:""}</div>${full?`${old.length?`<div class="mut">${old.slice(0,6).map(k=>`${moName(k)}: ${usd(paid.m[k].u)}`).join("<br>")}</div>`:""}<div class="mut">${T("pay_all")}: ${usd(all)}. ${T("pay_note")}</div><button type="button" class="linkbtn" data-m="paylim">${T("pay_lim")}</button>`:""}</div>`;
+}
 /* ---- AI answers (v6.1): the list answers at once, then the AI picks from the SAME list. The key stays in the user's own Google script. ----
    Sent: the question, the last questions, facts about places, distances, taste taps, the plan. Never sent: position, notes, bookings, names of people. */
 const AI_KEY="nearme_ai",AI_CHAIN=[["claude","claude-haiku-5-5",130],["gemini","gemini-4-hydrogen",90],["groq","openai/gpt-oss-120b",40]];
 let aiOn=jget(AI_KEY,{on:1}).on!==0,aiBusy=0;
-const aiCfg=()=>{try{const c=JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||"null");return c&&/^https:/.test(c.url)&&c.token?c:null}catch{return null}};
+// The AI has its own address: connecting it must not switch on the rating sync, which needs another script.
+const AI_CFG="nearme_ai_cfg",aiCfg=()=>{for(const k of [AI_CFG,SYNC_CFG_KEY])try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&/^https:/.test(c.url)&&c.token)return c}catch{}return null};
 // Tries the address before keeping it, so a typing mistake shows at once.
 async function aiSet(){
- const u=(prompt(T("sync_url_prompt"),"")||"").trim();if(!u)return;if(!/^https:\/\//.test(u)){toast(T("z_ai_bad"));return}const k=(prompt(T("sync_tok_prompt"),"")||"").trim();if(!k)return;
+ const u=(prompt(T("z_ai_url"),"")||"").trim();if(!u)return;if(!/^https:\/\//.test(u)){toast(T("z_ai_bad"));return}const k=(prompt(T("sync_tok_prompt"),"")||"").trim();if(!k)return;
  toast(T("z_ai_w"));let ok=false;try{const j=await(await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"ask",token:k})})).json();ok=j&&j.error==="Invalid question"}catch{}
- if(!ok){toast(T("z_ai_bad"));return}try{localStorage.setItem(SYNC_CFG_KEY,JSON.stringify({url:u,token:k}))}catch{}toast(T("z_ai_ok"));draw();
+ if(!ok){toast(T("z_ai_bad"));return}try{localStorage.setItem(AI_CFG,JSON.stringify({url:u,token:k}))}catch{}toast(T("z_ai_ok"));draw();
 }
 const aiReady=()=>!CM&&aiOn&&!!aiCfg()&&navigator.onLine!==false;
 const AI_SYS=`You are the travel helper inside a private "near me" app for Varkala, Kerala. You answer from the PLACES list only.
@@ -323,7 +383,7 @@ function aiRow(c,i,q,N,tm){
  const mh=q?menuHits(c,q).slice(0,5):[];if(mh.length)b.push("menu: "+mh.map(m=>`${m.x[0]} ${rs(m.x)}`.trim()).join("; "));else if(MT.has(c.name))b.push("has a menu with prices");
  const di=(c.di||[]).filter(w=>!/chicken|beef|pork|mutton|lamb|duck|bacon|ham\b/i.test(w));if(di.length)b.push("dishes: "+di.slice(0,14).join(", "));
  const t=[x.k&&"children",x.g&&"groups",x.o&&"outdoor seating"].filter(Boolean);if(t.length)b.push("good for: "+t.join(", "));if(x.p)b.push("price level "+x.p+" of 4");
- if(sp)b.push(`surf spot: ${sp.level||""}, ${sp.wave||""}, ${sp.season||""}`);if(c.sg)b.push("note: "+c.sg);else if(c.sb)b.push("known for: "+c.sb);
+ if(sp)b.push(`surf spot: ${sp.level||""}, ${sp.wave||""}, ${sp.season||""}`);if(c.hn)b.push("hours note: "+c.hn);if(c.sg)b.push("note: "+c.sg);else if(c.sb)b.push("known for: "+c.sb);
  if(fb[pid(c)]?.verdict==="liked")b.push("the guest liked it");else if(saved[pid(c)])b.push("saved by the guest");
  return b.filter(Boolean).join(" | ").replace(/\s+/g," ").slice(0,520);
 }
@@ -361,6 +421,7 @@ async function aiAsk(item,th,raw){
  const cfg=aiCfg();if(!cfg)return;const my=++aiBusy;item.w=1;draw();let res=null,err="";
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45e3);
  try{const{L,body}=aiAskBody(raw,item.a,th),r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg.token,...body}),signal:ac.signal}),j=await r.json();
+  aiPaid(j);
   if(j&&j.ok)res=aiRead(j,L,body.rows.slice(0,j.n||999),raw);else err=j&&/Unknown type/.test(j.error||"")?"old":j&&/limit/.test(j.error||"")?"cap":"x"}catch{err="x"}finally{clearTimeout(tm)}
  delete item.w;if(res){item.a={...res,s:item.a.s,loc:item.a.n||0}}else item.e=err||"x";
  jset(ASK_KEY,asks);if(my===aiBusy||scr==="ask")draw();
