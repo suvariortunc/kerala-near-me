@@ -100,6 +100,8 @@ jobs:
               url = f"https://docs.google.com/document/d/{m.group(1)}/export?format=txt"
           req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
           raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig").replace("\r\n", "\n")
+          # Big parts of the page live in ui/ (v6.0): the Doc has one short line for each. A missing file stops here.
+          raw = re.sub(r"/\*@@ui/([\w.]+)@@\*/\n?", lambda m: open("ui/" + m.group(1), encoding="utf-8").read(), raw)
           if os.environ.get("TEST_BROKEN_UI") == "true":
               # Break the FIRST script, where the gate looks (LESSONS #32).
               if "const DOMAINS=" not in raw:
@@ -171,6 +173,7 @@ jobs:
               if (typeof searchQ !== 'undefined') searchQ = '';
               if (typeof sortMode !== 'undefined') sortMode = 'priority';
               const out = {};
+              if (typeof scr !== 'undefined') { for (const s of ['home', 'ask', 'trips', 'you']) { scr = s; draw(); } scr = 'explore'; }  // every v6 screen draws once
               dom = 'all'; sub = null;
               const all = rank(); draw();
               out.all = all.list.length; out.closed = all.closed;

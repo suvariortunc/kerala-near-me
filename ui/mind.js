@@ -1,0 +1,289 @@
+/* ===== v6: the five simple tabs, Varkala only (idea: the Mindtrip app; own words, own look) =====
+   Home = photo rows, Ask = questions answered from our own checked list, Trips = plan and bookings, Explore = the lists as before, You = taste, saved, news. */
+let scr="home",XT={},CARDS=new Set(),mv=null,askT=null,mfx={km:0,bud:0,rate:0,kids:0,grp:0,out:0,menu:0},bks=null,askRec=null;
+const jget=(k,d)=>{try{const v=JSON.parse(LS.getItem(k)||"null");return v&&typeof v==="object"?v:d}catch{return d}},jset=(k,v)=>{try{LS.setItem(k,JSON.stringify(v));return true}catch{toast(T("v_full"));return false}};
+const PR_KEY="nearme_prefs",ASK_KEY="nearme_ask",WT_KEY="nearme_watch",NEWS_KEY="nearme_news",KNOWN_KEY="nearme_known",PLANS_KEY="nearme_plans";
+let prefs=Object.assign({t:[],who:"",far:0,learn:1,done:0},jget(PR_KEY,{})),asks=jget(ASK_KEY,[]),news=jget(NEWS_KEY,[]),watch=Object.assign({place:1,menu:1,rain:1,sun:1,ev:1},jget(WT_KEY,{})),oldPlans=jget(PLANS_KEY,[]);
+if(!Array.isArray(prefs.t))prefs.t=[];if(!Array.isArray(asks))asks=[];if(!Array.isArray(news))news=[];if(!Array.isArray(oldPlans))oldPlans=[];
+const xt=c=>XT[c.g]||{},ofs=(c,...a)=>(c.of||[]).some(o=>a.includes(o));
+// Interests: what the quick questions ask and what a place must have to match. Each test uses checked facts only.
+const TAGS={
+ south:["eat",c=>hasCu(c,"south_indian")||hasCu(c,"kerala")],seafood:["eat",c=>hasCu(c,"seafood")||(c.di||[]).includes("fish")],veg:["eat",c=>hasCu(c,"vegetarian")],italian:["eat",c=>hasCu(c,"italian")],momo:["eat",c=>hasCu(c,"tibetan")],coffee:["cafe",c=>c.category==="cafe"],sweet:["sweet",c=>swOf(c,{sw:SW_ALL})===2],
+ massage:["well",c=>ofs(c,"massage")],ayur:["well",c=>ofs(c,"ayurveda")],yoga:["well",c=>ofs(c,"yoga")],breath:["well",c=>ofs(c,"breathwork","meditation")],surf:["surf",c=>ofs(c,"surf")||c.category==="surf"],kayak:["boat",c=>ofs(c,"kayak","boat_ride")],gym:["gym",c=>ofs(c,"gym","boxing","kalari")],
+ beach:["sight",c=>c.category==="sightseeing"&&/beach|cliff|cove/i.test(c.name)&&!notSight(c)],temple:["temple",c=>matchesFilter(c,"explore","temples",null,null)],market:["shop",c=>matchesFilter(c,"explore","markets",null,null)||matchesFilter(c,"explore","culture",null,null)],music:["music",c=>ofs(c,"live_music")]};
+const prefB=c=>CM||!prefs.t.length?0:prefs.t.some(t=>TAGS[t]&&TAGS[t][1](c))?9:0;
+// Hearts and stars teach too, unless the switch in You is off: the kinds of places kept or rated 4+.
+let lkMemo=null;const likedKinds=()=>{if(!prefs.learn)return{};if(lkMemo)return lkMemo;const n={};for(const c of P){const k=pid(c);if(saved[k]||fb[k]?.verdict==="liked"){const x=kindOf(c);n[x]=(n[x]||0)+1}}return lkMemo=n};
+const likeB=c=>CM?0:Math.min(4,(likedKinds()[kindOf(c)]||0)*1.3),whoB=(c,w)=>{const x=xt(c);return w==="kids"?(x.k?7:0):w==="friends"?(x.g?4:0):0};
+const mScore=(c,d,w)=>((c.rating||4)-4)*18+Math.min(Math.log10(revOf(c)+1),3.5)*4-d*1.6+(photosOf(c).length?3:-6)+prefB(c)+likeB(c)+whoB(c,w??prefs.who)+(prefs.far===1&&d>1?-5:0);
+const okC=c=>{const k=pid(c),v=fb[k]?.verdict;return!(v==="disliked"||v==="skipped"||v==="closed"||skipped.has(k)||c.tmp||(c.ev&&c.ev<todayKey()))};
+const dayMix=k=>{let h=0;for(const ch of k+todayKey())h=(h*31+ch.charCodeAt(0))%997;return h/997*5}; // the rows change a little every day
+const mFind=(f,{n=10,open=false,max=12,mix=true,t,dow}={})=>{const w=istNow(),r=[];for(const c of P){if(!okC(c)||!f(c))continue;const d=km(here,c);if(d>max)continue;const o=openState(c,dow||w.dow,t??w.min);if(open&&o.st!=="open")continue;r.push({c,k:d,o,s:mScore(c,d)+(mix?dayMix(pid(c)):0)-(o.st==="closed"?12:0)})}return r.sort((a,b)=>b.s-a.s).slice(0,n)};
+const kindTxt=c=>c.ev?T("z_ev1"):T("mk_"+(c.spot?"spot":kindOf(c)==="eat"&&hasCat(c,["cafe"])?"cafe":kindOf(c)));
+const cardImg=c=>{const im=photosOf(c)[0];if(!im)return"";const m=/photos\/([^/]+)\//.exec(im);return m&&CARDS.has(m[1])?`${BASE}cards/${m[1]}.jpg`:im};
+const pCard=(x,why)=>{const c=x.c,k=pid(c),im=cardImg(c);return`<div class="pc${why?" w":""}" data-pk="${k}"><button type="button" data-act="card" data-k="${k}"><span class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:ic(catIc(c))}</span><b>${esc(c.name)}</b><span class="l2">${c.rating?`${ic("star","star")}${Number(c.rating).toFixed(1)} · `:""}${kindTxt(c)} · ${dist(x.k).replace(" ","\u00a0")}</span><span class="l2">${why?`<span class="rs2">${esc(why)}</span>`:c.ev?esc(c.ev===todayKey()?T("p_tod"):c.ev):c.spot?"":stateHtml(c,x.o)}</span></button><button type="button" class="hb" data-act="save" data-k="${k}" data-n="${esc(c.name)}" aria-pressed="${!!saved[k]}" aria-label="${T(saved[k]?"sv_is":"sv_do")}: ${esc(c.name)}">${ic("heart")}</button></div>`};
+const rail=(id,t,L,all,sub2,why)=>L.length<(id==="ev"?1:3)?"":`<div class="rh"><div><h2>${t}</h2>${sub2?`<span class="mut">${sub2}</span>`:""}</div>${all?`<button type="button" class="linkbtn" data-m="all" data-v="${all}">${T("z_seeall")}</button>`:""}</div><div class="prl" data-r="${id}">${L.map(x=>pCard(x,why&&why(x.c))).join("")}</div>`;
+const mcard=(i,t,s,a,hot)=>`<button type="button" class="mc${hot?" hot":""}" ${a}>${ic(i)}<span><b>${t}</b>${s?`<span class="mut">${s}</span>`:""}</span>${ic("chev","ic go2")}</button>`;
+const dayPart=()=>{const m=istNow().min;return m<300?"night":m<690?"morning":m<1020?"day":m<1290?"evening":"night"};
+const unread=()=>news.filter(x=>!x.r).length;
+
+/* ---- Home ---- */
+function homeHtml(){
+ const n=istNow().min,ss=calcSunsetIst(here.lat,here.lng),toSS=ss-n,H=[];
+ const ch=[["eat","eat","z_c_eat"],["wellness","well","z_c_well"],["explore","sight","z_c_do"],["active","surf","z_c_sport"],["night","night","z_c_night"]];
+ H.push(`<div class="chrow" data-r="chips">${ch.map(([d,i,l])=>`<button type="button" class="chip" data-m="sheet" data-v="${d}">${ic(i)}${T(l)}</button>`).join("")}<button type="button" class="chip" data-m="events">${ic("music")}${T("z_c_ev")}</button><button type="button" class="chip" data-m="stay">${ic("mark")}${T("z_c_stay")}</button><button type="button" class="chip" data-m="fly">${ic("go")}${T("z_c_fly")}</button></div>`);
+ const rn=wxData&&wxData.rn&&wxData.rn.p>=60&&watch.rain?wxData.rn:null;
+ if(rn)H.push(mcard("cloud",T("z_rain").replace("{t}",hh(rn.h*60%1440)).replace("{p}",rn.p),T("z_rain2"),`data-m="ask" data-v="${esc(T("z_q_rain"))}"`,1));
+ else if(watch.sun&&toSS>=15&&toSS<=120)H.push(mcard("sight",T("z_sun").replace("{t}",hh(ss)).replace("{m}",Math.round(toSS/5)*5),T("z_sun2"),`data-m="ask" data-v="${esc(T("z_q_sun"))}"`,1));
+ if(!prefs.done)H.push(mcard("spark",T("z_setup"),T("z_setup2"),'data-m="quiz"',!rn));
+ H.push(mcard("cal",has()?T("p_yours"):T("z_plan"),has()?`${dayLbl(dayOff(plan.day))}, ${plan.stops.length} ${T("p_stops")}`:T("p_sub0"),has()?'data-act="plan"':'data-m="newplan"'));
+ H.push(`<div class="duo">${mcard("up",T("z_bk"),"",'data-m="addbk"')}${mcard("plus",T("z_found"),"",'data-m="found"')}</div>`);
+ const meal=n<300||n>=1320?null:n<660?["breakfast","z_r_brk"]:n<960?["lunch","z_r_lun"]:["dinner","z_r_din"];
+ if(meal){const L=mFind(c=>inTab(c,"eat")&&matchesFilter(c,"eat",meal[0],null,null),{open:true});H.push(rail("meal",T(meal[1]),L,"eat."+meal[0],T("z_r_open")))}
+ if(prefs.t.length)H.push(rail("you",T("z_r_you"),mFind(c=>prefB(c)>0,{n:12}),"","",0));
+ const ev=P.filter(c=>c.ev&&okC(c)).sort((a,b)=>a.ev<b.ev?-1:1).map(c=>({c,k:km(here,c),o:{}}));if(ev.length)H.push(rail("ev",T("z_r_ev"),ev,"",""));
+ H.push(rail("well",T("z_r_well"),mFind(c=>ofs(c,"massage","ayurveda","yoga")&&["wellness","yoga"].includes(c.category),{open:n>420&&n<1200}),"wellness.all_well"));
+ H.push(rail("see",T("z_r_see"),mFind(c=>inTab(c,"explore")&&!c.ev),"explore.all_exp"));
+ H.push(rail("sw",T("z_r_sw"),mFind(c=>swOf(c,{sw:SW_ALL})===2||c.category==="cafe",{open:n>540&&n<1290}),"eat.all_sweet"));
+ H.push(rail("loc",T("z_r_loc"),mFind(c=>c.sg&&!c.spot,{n:12}),"lists","",c=>c.sg));
+ H.push(rail("act",T("z_r_act"),mFind(c=>inTab(c,"active")&&!c.spot),"active.all_act"));
+ if(n>840)H.push(rail("nig",T("z_r_nig"),mFind(c=>inTab(c,"night")&&!c.ev,{t:1230}),"night.all_night"));
+ H.push(rail("menu",T("z_r_menu"),mFind(c=>!!MENU.menus[c.name],{n:20}),"",T("z_r_menu2")));
+ H.push(`<div class="rh"><h2>${T("z_guides")}</h2></div>${guidesHtml(4)}`);
+ H.push(`<div class="endc"><b>${T("z_end")}</b><br><button type="button" class="btn" data-m="focus">${ic("spark")}${T("z_end2")}</button></div>`);
+ return H.join("");
+}
+const guidesHtml=n=>`<div class="prl" data-r="gd${n}">${allLists().filter(l=>P.some(c=>(c.finds||[]).includes(l))).slice(0,n===4?12:99).map(l=>{const L=P.filter(c=>(c.finds||[]).includes(l)),im=L.map(cardImg).find(Boolean);return`<div class="pc w"><button type="button" data-m="guide" data-v="${esc(l)}"><span class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:ic("mark")}</span><b>${esc(noEmo(listLabel(l)))}</b><span class="l2">${L.length} ${T("places")}</span></button></div>`}).join("")}</div>`;
+
+/* ---- Ask: answers come from the list, the menus and the weather on this phone. No AI, so nothing is made up. ---- */
+const runRank=o=>{const k=[searchQ,dom,sub,crav,selList,seenF,openOnly,at,sortMode,markMode,mfx];try{searchQ=o.q||"";dom=o.dom||"all";sub=o.sub||(SUBS[dom]?SUBS[dom][0].id:null);crav=selList=null;seenF="all";openOnly=markMode=false;at=o.t??null;sortMode="priority";mfx={};const r=rank();return r.list.concat(r.shut)}finally{[searchQ,dom,sub,crav,selList,seenF,openOnly,at,sortMode,markMode,mfx]=k}};
+const hr12=(h,m,p)=>{h=+h;if(/^p|aks|gece|ogleden/.test(p||"")&&h<12)h+=12;if(/^a/.test(p||"")&&!/^aks/.test(p||"")&&h===12)h=0;return h<24?h*60+(+m||0):null};
+// Reads a question: price, time, day, distance, who with, order. What is left is looked for on the list.
+function parseAsk(raw){
+ let q=" "+norm(raw).replace(/ı/g,"i").replace(/[?!,;]/g," ").replace(/\s+/g," ")+" ";const o={};const cut=(rx,f)=>{let hit=false;for(let i=0;i<3;i++){const m=rx.exec(q);if(!m)break;f(m);q=q.replace(m[0]," ").replace(/\s+/g," ");hit=true}return hit};
+ cut(/ (?:under|below|less than|up to|max|maximum|cheaper than|en fazla) (?:₹|rs\.? ?|inr )?(\d{2,5})(?: ?(?:₹|rs\.?|inr|rupees?|rupi))?(?= )/,m=>o.max=+m[1])||cut(/ (?:₹|rs\.? ?)?(\d{2,5}) ?(?:₹|rs|inr|rupi(?:nin|den)?|rupees?)? ?(?:alti|altinda|den ucuz|or less)(?= )/,m=>o.max=+m[1]);
+ cut(/ (?:within|in|less than)? ?(\d+(?:\.\d+)?) ?km(?: icinde)?(?= )/,m=>o.km=+m[1]);
+ cut(/ (?:at|around|after|saat) (\d{1,2})(?:[:.](\d\d))? ?(am|pm|a\.m\.|p\.m\.)?(?= )/,m=>o.t=hr12(m[1],m[2],m[3]))||cut(/ (\d{1,2})(?:[:.](\d\d))? ?(am|pm)(?= )/,m=>o.t=hr12(m[1],m[2],m[3]));
+ cut(/ (?:the day after tomorrow|obur gun|yarindan sonra)(?= )/,()=>o.day=2)||cut(/ (?:tomorrow|yarin)(?= )/,()=>o.day=1)||cut(/ (?:today|bugun)(?= )/,()=>o.day=0);
+ cut(/ (?:tonight|this evening|bu gece|bu aksam)(?= )/,()=>{o.t??=1200});if(o.day>0||o.t==null){if(/ (?:morning|sabah) /.test(q)&&!o.t){o.t=540;q=q.replace(/ (?:in the )?(?:morning|sabah) /," ")}else if(/ (?:evening|aksam) /.test(q)&&!o.t){o.t=1170;q=q.replace(/ (?:in the )?(?:evening|aksam) /," ")}}
+ cut(/ (?:late night|open late|gec saat(?:te)?|gece acik)(?= )/,()=>{o.t=1350;o.open=1});cut(/ (?:open now|open|right now|now|acik|simdi)(?= )/,()=>o.open=1);
+ cut(/ (?:walking distance|walkable|on foot|yuruyerek|yurume mesafesi(?:nde)?)(?= )/,()=>o.km=1);cut(/ (?:near me|nearby|nearest|closest|close to me|near|close|yakinimda(?:ki)?|yakin(?:da)?|en yakin)(?= )/,()=>o.near=1);
+ cut(/ (?:best|top rated|top|highest rated|en iyi)(?= )/,()=>o.best=1);cut(/ (?:cheap(?:est)?|budget|not expensive|ucuz|uygun)(?= )/,()=>o.cheap=1);
+ cut(/ (?:with|for|for the|ile)? ?(?:my )?(?:kids?|children|child|family|cocuk(?:lu|la|lar)?|aile(?:m|yle)?)(?: friendly)?(?= )/,()=>o.who="kids");cut(/ (?:with|for) (?:my )?(?:friends|group|a group)(?= )/,()=>o.who="friends");cut(/ (?:arkadaslar(?:la|imla)?)(?= )/,()=>o.who="friends");
+ cut(/ (?:outdoor(?:s)?(?: seating)?|outside|garden|dis mekan|bahce(?:li)?)(?= )/,()=>o.out=1);cut(/ (?:i have not been(?: to)?|not been yet|new to me|gitmedigim)(?= )/,()=>o.fresh=1);
+ const FW=/ (?:where|what|which|who|can|could|should|would|do|does|did|is|are|be|there|i|we|you|me|us|my|our|want|wants|like|need|find|show|give|tell|get|have|has|some|any|a|an|the|in|on|at|of|and|or|to|go|going|try|please|varkala|kerala|around|here|good|nice|great|place|places|somewhere|something|serves?|serving|sells?|with|for|kids?|children|family|friends|nerede|nerde|hangi|ne|var|mi|mu|bana|bir|icin|goster|bul|istiyorum|yer|yerler|yiyebilirim|icebilirim|yapabilirim|gidebilirim|burada|guzel|iyi|ve|ile|yemek|eat|drink)(?= )/;
+ while(FW.test(q))q=q.replace(FW," ");
+ q=q.trim().replace(/\s+/g," ");for(const [a,b]of TRW)q=q.replace(new RegExp("(^| )"+a+"(?= |$)","g"),"$1"+b);o.q=q;return o;
+}
+const TRW=[["deniz urun(?:u|leri)","seafood"],["canli muzik","live music"],["masaj","massage"],["balik","fish"],["karides","prawns"],["vejetaryen","vegetarian"],["tatli(?:lar)?","cake"],["dondurma","ice cream"],["cikolata","chocolate"],["pasta","cake"],["makarna","pasta"],["kahve","coffee"],["sorf","surf"],["kano","kayak"],["tapinak(?:lar)?","temple"],["plaj(?:lar)?","beach"],["pazar","market"],["kokteyl","cocktail"],["nefes","breathwork"],["dalga","waves"],["tekne","boat"],["dersi?","lesson"]];
+const DOMW={eat:/^(?:food|restaurants?|lunch|dinner|breakfast|meal|snacks?|restoran(?:lar)?|kahvalti|ogle(?: yemegi)?|aksam yemegi)$/,wellness:/^(?:wellness|relax(?:ing)?|spa and massage|rahatlama)$/,explore:/^(?:things? see|things?|see|sights?|visit|gezilecek|gorulecek)$/,night:/^(?:nightlife|night ?life|bars?|party|parties|gece hayati|barlar?)$/};
+const SUBW={breakfast:/breakfast|kahvalti/,lunch:/lunch|ogle/,dinner:/dinner|aksam yemegi/};
+function solve(o){
+ const q=o.q||"",N=istNow();let day=o.day||0,dow=planDow(day),t=o.t??(day?720:N.min);let dm=o.dom||"",sb=o.sub||"",qq=q;
+ // the usual hour of a meal, when no hour was given and that meal is not now
+ const mealT=s=>{if(o.t!=null)return;if(!day&&(s==="breakfast"&&N.min>720||s==="lunch"&&N.min>960)){day=1;dow=planDow(1);o.open=0}if(s==="breakfast"&&(day||N.min<420))o.t=540;else if(s==="lunch"&&(day||N.min<660))o.t=780;else if(s==="dinner"&&(day||N.min<1020))o.t=1170;t=o.t??t};
+ if(o.sub)mealT(o.sub);else for(const [s,r2]of Object.entries(SUBW))if(!o.dom&&new RegExp("(?:^| )(?:"+r2.source+")(?: |$)").test(q)){mealT(s);break}
+ if(!dm)for(const [d,rx]of Object.entries(DOMW))if(rx.test(q)){dm=d;qq="";for(const [s,r2]of Object.entries(SUBW))if(d==="eat"&&r2.test(q)){sb=s;mealT(s)}}
+ let L=runRank({q:qq,dom:dm,sub:sb,t:o.t??t}),dropped="",priced=0;
+ if(!L.length&&qq)for(const [s,r2]of Object.entries(SUBW)){const w=qq.replace(new RegExp("\\b(?:"+r2.source+")\\b","g")," ").replace(/\s+/g," ").trim();if(w===qq||!w)continue;mealT(s);const L2=runRank({q:w,dom:"eat",t:o.t??t});if(L2.length){L=L2;qq=w;dm="eat";sb="";break}}
+ const T1=o.t??t;
+ if(!L.length&&qq.includes(" ")){for(const w of qq.split(" ").sort((a,b)=>b.length-a.length)){if(w.length<4)continue;const V=wants(w);if(V.typo||!(V.out.size||P.some(c=>qHit(c,w,false)||cardHit(c,[w])||menuHits(c,w).length)))continue;const L2=runRank({q:w,dom:dm,sub:sb,t:T1});if(L2.length){L=L2;dropped=w;qq=w;break}}}
+ L=L.filter(x=>okC(x.c)).map(x=>({...x,o:openState(x.c,dow,T1)}));
+ if(o.max&&(qq||!dm||dm==="eat")){const M=L.map(x=>({...x,ds:(qq?menuHits(x.c,norm(qq)):(MT.get(x.c.name)||[])).filter(h=>typeof h.x[1]==="number"?h.x[1]<=o.max:+h.x[1]<=o.max)})).filter(x=>x.ds.length);if(M.length){priced=1;L=M}else priced=-1}
+ if(o.km)L=L.filter(x=>x.k<=o.km);if(o.fresh)L=L.filter(x=>!isBeen(pid(x.c)));if(o.out){const M=L.filter(x=>xt(x.c).o);if(M.length)L=M}
+ let cheapN=0;if(o.cheap){const M=L.filter(x=>xt(x.c).p===1);cheapN=M.length;if(cheapN)L=M}
+ if(o.open||(!qq&&(o.t!=null||day))){const M=L.filter(x=>x.o.st==="open");if(M.length||o.open)L=M}
+ const shut=x=>x.o.st==="closed"?1:0,sc=x=>mScore(x.c,x.k,o.who)+own(x.c),own=c=>{return qq&&qq.split(" ").some(w=>w.length>2&&(norm(c.name+" "+c.category).includes(w)||{massage:"wellness",ayurveda:"wellness",spa:"wellness",coffee:"cafe",dosa:"snack"}[w]===c.category))?8:0},bs=x=>((x.c.rating||4)-4)*20+Math.min(Math.log10(revOf(x.c)+1),3.5)*8+own(x.c);if(o.near&&o.best){const M=L.filter(x=>x.k<=2);if(M.length>2)L=M}
+ L.sort((a,b)=>shut(a)-shut(b)||(qq&&!dropped?b.sure-a.sure:0)||(o.best?bs(b)-bs(a):o.near?a.k-b.k:sc(b)-sc(a))||a.k-b.k);
+ return{L,dm,sb,qq,dropped,priced,cheapN,day,t:T1,set:o.t!=null||day>0,N};
+}
+const askQs=()=>{const p=dayPart();return[...(p==="morning"?["z_q1","z_q2","z_q3"]:p==="day"?["z_q4","z_q5","z_q3"]:p==="evening"?["z_q6","z_q7","z_q8"]:["z_q9","z_q10","z_q1"]),"z_q11","z_q12"].map(T)};
+function answer(raw,opt){
+ const q0=norm(raw).replace(/ı/g,"i"),ss=calcSunsetIst(here.lat,here.lng),A={k:[],n:0};
+ if(!opt){
+  if(/\b(make|create|plan|build)\b.*\b(day|morning|evening|afternoon|plan|trip)\b|\bplan (yap|olustur|hazirla)/.test(q0))return{x:T("z_a_plan"),b:"newplan"};
+  if(/^(hi|hello|hey|merhaba|selam)\b|what can you do|neler yapabil/.test(q0))return{x:T("z_a_help")};
+  if(/\b(flight|flights|fly to|ucus|ucak)\b/.test(q0))return{x:T("z_a_fly"),b:"fly"};
+  if(/\b(hotel|hotels|hostel|where to stay|homestay|otel|konaklama)\b/.test(q0))return{x:T("z_a_stay"),b:"stay"};
+  if(/\b(rain(s|y|ing)?|weather|umbrella|yagmur\w*|hava)\b/.test(q0)){const r=wxData&&wxData.rn;A.x=r?(r.p>=60?T("z_a_rain").replace("{p}",r.p).replace("{t}",hh(r.h*60%1440)):T("z_a_dry").replace("{p}",r.p)):T("z_a_nowx");if(r&&r.p>=60||/rains|yagars/.test(q0)){const L=mFind(c=>(ofs(c,"massage")&&c.category==="wellness")||c.category==="cafe"||c.category==="market"&&!/market|beach/i.test(c.name),{open:true,n:8,mix:false});A.k=L.map(x=>pid(x.c));A.n=L.length}return A}
+  if(/\b(sunset|gun ?batimi)\b/.test(q0)&&!/\b(cafe|restaurant|dinner|bar|bars|restoran|kafe)\b/.test(q0)){const L=mFind(c=>TAGS.beach[1](c)||c.category==="surf_spot"&&/beach|cliff/i.test(c.name),{n:8,mix:false,max:8});return{x:T("z_a_sun").replace("{t}",hh(ss)),k:L.map(x=>pid(x.c)),n:L.length}}
+  if(/\b(waves?|swell|dalga)\b/.test(q0)&&!/school|lesson|okul|ders/.test(q0)){const L=P.filter(c=>c.spot&&okC(c)).sort((a,b)=>km(here,a)-km(here,b)).slice(0,6);return{x:wxData&&wxData.wave!=null?T("z_a_wave").replace("{m}",wxData.wave.toFixed(1)):T("z_a_nowx"),k:L.map(pid),n:L.length}}
+  if(/\b(events?|festival|new year|etkinlik|yilbasi)\b/.test(q0)){const L=P.filter(c=>c.ev&&okC(c));return{x:T(L.length?"z_a_ev":"z_a_noev"),k:L.map(pid),n:L.length,b:L.length?"":"gem"}}
+  if(/\b(my saved|saved places|kaydettik)/.test(q0)){const L=P.filter(c=>saved[pid(c)]).map(c=>({c,k:km(here,c)})).sort((a,b)=>a.k-b.k);return{x:T(L.length?"z_a_saved":"sv_e_saved"),k:L.slice(0,12).map(x=>pid(x.c)),n:L.length}}
+ }
+ const o=opt||parseAsk(raw);if(!o.q&&!o.dom){if(o.max||o.cheap||o.out||o.who||o.best||o.open||o.near||o.t!=null||o.fresh)o.dom="eat";else return{x:T("z_a_none").replace("{q}",()=>raw),b:"gem"}}
+ const r=solve(o),n=r.L.length;if(!n)return{x:T(o.open?"z_a_shut":"z_a_none").replace("{q}",()=>raw),b:"gem"};
+ const op=r.L.filter(x=>x.o.st==="open").length,out=[];
+ if(r.dropped)out.push(T("z_a_drop").replace("{w}",()=>r.dropped));
+ out.push(T(n===1?"z_a_one":"z_a_n").replace("{n}",n)+(r.set?` ${T("z_a_at").replace("{n}",op).replace("{t}",`${dayName(r.day)}, ${hh(r.t%1440)}`)}`:` ${T("z_a_now").replace("{n}",op)}`));
+ if(r.priced>0)out.push(T("z_a_price").replace("{m}",o.max).replace("{n}",Object.keys(MENU.menus).length));if(r.priced<0)out.push(T("z_a_noprice").replace("{m}",o.max));
+ if(o.cheap)out.push(T(r.cheapN?"z_a_cheap":"z_a_nocheap"));if(o.who==="kids"&&r.L.slice(0,8).some(x=>xt(x.c).k))out.push(T("z_a_kids"));if(o.who==="friends"&&r.L.slice(0,8).some(x=>xt(x.c).g))out.push(T("z_a_grp"));if(o.out&&r.L.some(x=>xt(x.c).o))out.push(T("z_a_out"));
+ const D={};if(r.qq||r.priced>0)for(const x of r.L.slice(0,12)){const h=x.ds||menuHits(x.c,norm(r.qq));if(h.length)D[pid(x.c)]=h.slice(0,3).map(y=>`${y.x[0]} ${rs(y.x)}`.trim()).join(", ")}
+ return{x:out.join(" "),k:r.L.slice(0,12).map(x=>pid(x.c)),n,d:D,s:{q:r.qq,dom:r.dm,sub:r.sb,t:r.set&&!r.day?r.t:null}};
+}
+function doAsk(raw,opt,label){
+ raw=String(raw||"").trim().slice(0,200);if(!raw&&!opt)return;if(!here||!P.length){toast(T("loading"));return}
+ const a=answer(raw,opt),item={q:label||raw,a};let th=asks.find(x=>x.id===askT);if(!th){th={id:Date.now().toString(36),l:[]};asks.unshift(th);askT=th.id}
+ th.l.push(item);th.at=new Date().toISOString();if(th.l.length>30)th.l.shift();asks=[th,...asks.filter(x=>x!==th)].slice(0,20);jset(ASK_KEY,asks);scr="ask";mv=null;draw();
+ const L=document.querySelectorAll("#scr .qa"),e=L[L.length-1];try{window.scrollTo(0,e?e.offsetTop-12-(parseInt(getComputedStyle(document.querySelector("main")).paddingTop)||0):0)}catch{}
+}
+function askHtml(){
+ const th=asks.find(x=>x.id===askT);
+ const sq=`<div class="sq">${askQs().map(q=>`<button type="button" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`;
+ if(!th)return`<h1 class="big">${T("z_ask_h")}</h1><p class="mut" style="margin:0">${T("z_ask_s")}</p>${sq}${asks.length?`<div class="rh"><h2>${T("z_hist")}</h2></div><div class="menu">${asks.slice(0,12).map(x=>`<div class="bk"><button type="button" class="rowb" data-m="thread" data-v="${x.id}"><span class="tx"><span class="nm">${esc(x.l[0]?.q||"")}</span><span class="l2">${esc(String(x.at||"").slice(0,10))} · ${x.l.length}</span></span></button><button type="button" class="hb" style="border:0;width:44px" data-m="delth" data-v="${x.id}" aria-label="${T("co_del")}">${ic("bin")}</button></div>`).join("")}</div>`:""}`;
+ return`<div class="hl" style="padding-top:10px"><button type="button" class="txb" data-m="newth">${ic("plus")}${T("z_newth")}</button></div>${th.l.map((it,i)=>{const a=it.a||{},R=(a.k||[]).map(k=>P.find(c=>pid(c)===k)).filter(Boolean).map(c=>({c,k:km(here,c),o:openState(c,istNow().dow,istNow().min)}));
+  return`<div class="qa"><div class="me">${esc(it.q)}</div><div class="an"><p>${esc(a.x||"")}</p>${R.length?`<div class="prl" data-r="q${i}">${R.map(x=>pCard(x,(a.d||{})[pid(x.c)])).join("")}</div>`:""}<div class="mch" style="margin-top:12px">${a.s&&a.n>3?`<button type="button" class="chip" data-m="inx" data-i="${i}">${ic("list")}${T("z_seen").replace("{n}",a.n)}</button>`:""}${a.b==="newplan"?`<button type="button" class="chip" data-m="newplan">${ic("cal")}${T("z_plan")}</button>`:a.b==="fly"||a.b==="stay"?`<button type="button" class="chip" data-m="${a.b}">${ic("go")}Google</button>`:""}<button type="button" class="chip" data-m="gem" data-v="${esc(it.q)}">${ic("spark")}${T("z_gem")}</button></div></div></div>`}).join("")}${sq}`;
+}
+
+/* ---- Trips ---- */
+const BD=()=>new Promise((res,rej)=>{const r=indexedDB.open(IS_TEST?"t1_nearme":"nearme",1);r.onupgradeneeded=()=>r.result.createObjectStore("bk",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const bdo=async(m,f)=>{const db=await BD();try{return await new Promise((res,rej)=>{const tx=db.transaction("bk",m),q=f(tx.objectStore("bk"));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error)})}finally{db.close()}};
+const loadBk=async()=>{try{bks=(await bdo("readonly",s=>s.getAll()))||[]}catch{bks=[]}bks.sort((a,b)=>String(a.date||"9").localeCompare(String(b.date||"9")));for(const b of bks)if(b.blob&&/^image\/(jpe?g|png|webp|gif|heic|heif)$/i.test(b.blob.type))b.u=URL.createObjectURL(b.blob);if(scr==="trips"||mv)draw()};
+const dtTxt=d=>d&&/^\d{4}-\d\d-\d\d$/.test(d)?new Intl.DateTimeFormat(lang==="tr"?"tr":"en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(d+"T00:00Z")):"";
+function tripsHtml(){
+ const H=[`<h1 class="big">${T("z_trips")}</h1>`];
+ if(has()){const f=P.find(c=>pid(c)===plan.stops[0].k);H.push(`<div class="rh" style="margin-top:12px"><div><h2>${T("p_yours")}</h2><span class="mut">${T("p_"+plan.kind)}, ${dayLbl(dayOff(plan.day))}</span></div><button type="button" class="linkbtn" data-act="plan">${T("z_open")}</button></div><div class="prl" data-r="pl">${plan.stops.map(x=>{const c=P.find(p=>pid(p)===x.k);return c?pCard({c,k:km(here,c),o:openState(c,planDow(Math.max(0,dayOff(plan.day))),x.t%1440)},`${hh(x.t%1440)} · ${T(SLOTS[x.s].l)}`):""}).join("")}</div><div class="mch" style="margin-top:12px"><button type="button" class="chip" data-m="ics">${ic("cal")}${T("z_cal")}</button><button type="button" class="chip" data-act="pshare">${ic("share")}${T("p_share")}</button></div>`)}
+ H.push(mcard("plus",T(has()?"z_plan3":"z_plan"),T(has()?"z_plan4":"p_sub0"),'data-m="newplan"',!has()));
+ const O=oldPlans.filter(p=>p&&p.c===CID&&Array.isArray(p.stops)&&KINDS[p.kind]&&dayOff(p.day)>=0);
+ if(O.length)H.push(`<div class="rh"><h2>${T("z_oldp")}</h2></div>${O.map(p=>mcard("cal",`${T("p_"+p.kind)}, ${dayLbl(dayOff(p.day))}`,esc(p.stops.map(x=>P.find(c=>pid(c)===x.k)?.name).filter(Boolean).slice(0,3).join(", ")),`data-m="oldp" data-v="${oldPlans.indexOf(p)}"`)).join("")}`);
+ H.push(`<div class="rh"><div><h2>${T("z_bks")}</h2><span class="mut">${T("z_bks2")}</span></div></div>`);
+ H.push((bks||[]).map(b=>`<div class="bk"><button type="button" class="rowb" data-m="bkopen" data-v="${b.id}"><span class="tile">${b.u?`<img src="${b.u}" alt="">`:ic(b.blob?"mark":"pen")}</span><span class="tx"><span class="nm">${esc(b.title)}</span><span class="l2">${[T("bk_"+b.kind),dtTxt(b.date),b.time].filter(Boolean).map(esc).join(" · ")}</span>${b.note?`<span class="l2 one">${esc(b.note)}</span>`:""}</span></button><button type="button" class="hb" style="border:0;width:44px;height:44px" data-m="bkdel" data-v="${b.id}" aria-label="${T("co_del")}: ${esc(b.title)}">${ic("bin")}</button></div>`).join("")||`<p class="mut" style="margin:4px 0">${T("z_nobk")}</p>`);
+ H.push(mcard("up",T("z_bk"),T("z_bk2"),'data-m="addbk"'));
+ H.push(`<div class="rh"><h2>${T("z_more")}</h2></div>${mcard("list",T("z_18"),T("z_18b"),'data-dom="today"')}`);
+ return H.join("");
+}
+// Calendar file for the plan: opened with the iPhone's own Calendar. Times are Varkala time, written in UTC.
+function icsText(){const z=(d,m)=>new Date(Date.parse(d+"T00:00:00Z")+(m-CITY.utc)*6e4).toISOString().replace(/[-:]|\.\d{3}/g,""),e=s=>String(s).replace(/[\\;,]/g,"\\$&").replace(/\n/g,"\\n");return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Near me//EN",...plan.stops.flatMap(x=>{const c=P.find(p=>pid(p)===x.k);return c?["BEGIN:VEVENT",`UID:${x.k}-${plan.day}@nearme`,`DTSTAMP:${z(todayKey(),0)}`,`DTSTART:${z(plan.day,x.t)}`,`DTEND:${z(plan.day,x.t+SLOTS[x.s].d)}`,`SUMMARY:${e(c.name)}`,`LOCATION:${e((c.gn||c.name)+", "+CITY.name)}`,`GEO:${c.lat};${c.lng}`,`URL:${mapsUrl(c)}`,"END:VEVENT"]:[]}),"END:VCALENDAR"].join("\r\n")+"\r\n"}
+async function giveFile(blob,name){const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&DEV==="ios"){try{await navigator.share({files:[f]})}catch{}return}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}
+
+/* ---- You ---- */
+const tagN=t=>T("tg_"+t);
+function youHtml(){
+ const lk=Object.entries(likedKinds()).sort((a,b)=>b[1]-a[1]).slice(0,3),mine=Object.keys(saved).filter(k=>saved[k]?.c===CID).length,rt=Object.keys(fb).filter(k=>starsOf(k)).length,sw=(id,on,t,s)=>`<button type="button" class="tgl" role="switch" aria-checked="${!!on}" data-m="${id}"><span>${t}<small>${s}</small></span><i></i></button>`;
+ const nw=news.slice(0,8);
+ return`<h1 class="big">${T("z_you")}</h1><div class="sgr"><button type="button" data-m="sav" data-v="sv_saved"><b>${mine}</b>${T("sv_saved")}</button><button type="button" data-m="sav" data-v="sv_rated"><b>${rt}</b>${T("sv_rated")}</button><button type="button" data-m="notes"><b>${notes.length}</b>${T("z_notes")}</button></div>
+ ${allCols().length?`<div class="mch" style="margin-top:12px">${allCols().map(n=>`<button type="button" class="chip" data-m="col" data-v="${esc(n)}">${ic("heart")}${esc(n)}</button>`).join("")}</div>`:""}
+ <div class="rh"><div><h2>${T("z_news")}</h2>${nw.length?"":`<span class="mut">${T("z_nonews")}</span>`}</div></div>${nw.map(x=>`<div class="bk"><button type="button" class="rowb" ${x.k?`data-act="card" data-k="${x.k}"`:'data-m="noop"'}><span class="tx"><span class="nm">${T("nw_"+x.t)}: ${esc(x.n)}</span><span class="l2">${dtTxt(x.d)}</span></span></button></div>`).join("")}
+ <div class="rh"><div><h2>${T("z_watch")}</h2><span class="mut">${T("z_watch2")}</span></div></div>${["place","menu","ev","rain","sun"].map(k=>sw("w_"+k,watch[k],T("wt_"+k),T("wt2_"+k))).join("")}
+ <div class="rh"><div><h2>${T("z_taste")}</h2><span class="mut">${T("z_taste2")}</span></div><button type="button" class="linkbtn" data-m="quiz">${T(prefs.done?"z_change":"z_start")}</button></div>
+ <div class="mch">${prefs.t.map(t=>`<button type="button" class="chip" data-m="untag" data-v="${t}" aria-label="${T("sv_rm")}: ${tagN(t)}">${ic(TAGS[t]?.[0]||"heart")}${tagN(t)} ${ic("x")}</button>`).join("")}${prefs.who?`<button type="button" class="chip" data-m="unwho">${T("wh_"+prefs.who)} ${ic("x")}</button>`:""}${prefs.far===1?`<button type="button" class="chip" data-m="unfar">${T("z_far1")} ${ic("x")}</button>`:""}</div>
+ ${sw("learn",prefs.learn,T("z_learn"),prefs.learn&&lk.length?`${T("z_learn3")}: ${lk.map(([k,n])=>`${T("mk_"+k)} (${n})`).join(", ")}`:T("z_learn2"))}
+ <div class="rh"><h2>${T("z_guides")}</h2></div>${guidesHtml(99)}
+ <div class="rh"><h2>${T("z_sets")}</h2></div><div class="menu"><button type="button" data-m="lang">${ic("globe")}${lang==="tr"?"English":"Türkçe"}</button><button type="button" data-m="offl">${ic("down")}${T("z_off")}<span class="v">${P.length} ${T("places")}</span></button><button type="button" data-m="menu">${ic("sliders")}${T("z_allset")}</button></div><p class="mut" style="margin-top:14px">${T("z_priv")} ${UI_VER.split("-").pop()}</p>`;
+}
+// News is worked out when the page opens: a web page without a server cannot send messages to a closed phone.
+function checkNews(){
+ if(CM||!P.length)return;const K=jget(KNOWN_KEY,null),now=P.filter(c=>!String(c.id||"").startsWith("cp_")).map(c=>c.g||pid(c)),mn=Object.keys(MENU.menus),had=K||{};
+ const add=(t,c)=>news.unshift({t,n:c.name,k:pid(c),d:todayKey(),r:0});let ch=!K;
+ if(Array.isArray(had.p)){const s=new Set(had.p),L=P.filter(c=>!String(c.id||"").startsWith("cp_")&&!s.has(c.g||pid(c)));if(L.length){ch=true;if(watch.place)L.slice(0,20).forEach(c=>add(c.ev?"ev":"place",c))}}
+ if(mn.length&&Array.isArray(had.m)){const s=new Set(had.m),L=mn.filter(n=>!s.has(n));if(L.length){ch=true;if(watch.menu)L.forEach(n=>{const c=P.find(x=>x.name===n);if(c)add("menu",c)})}}
+ if(mn.length&&!Array.isArray(had.m))ch=true;
+ if(ch){news=news.slice(0,40);jset(NEWS_KEY,news);jset(KNOWN_KEY,{p:now,m:mn.length?mn:had.m})}
+}
+
+/* ---- Sheets: one question, a few taps, one button ---- */
+const QZ=[["z_z1",["south","seafood","veg","italian","momo","coffee","sweet"]],["z_z2",["massage","ayur","yoga","breath"]],["z_z3",["surf","kayak","gym","beach","temple","market","music"]]];
+const chp=(m,v,on,t,i)=>`<button type="button" class="chip" data-m="${m}" data-v="${v}" aria-pressed="${!!on}">${i?ic(i):""}${t}</button>`;
+function drawMv(){
+ const ov=$("mov"),el=$("movin"),was=ov.hidden,no=!mv||!here;ov.hidden=no;if(no){el.innerHTML="";if(el.dataset)delete el.dataset.h;return}
+ const hd=t=>`<div class="shh"><h2>${t}</h2><button type="button" class="x" data-m="x" aria-label="${T("cancel")}">${ic("x")}</button></div>`,W=()=>`<h3>${T("z_who")}</h3><div class="mch">${["solo","couple","friends","kids"].map(w=>chp("who",w,mv.who===w,T("wh_"+w))).join("")}</div>`;let h="";
+ if(mv.t==="find"){const eg={eat:["south","seafood","veg","coffee","sweet"],wellness:["massage","ayur","yoga","breath"],explore:["beach","temple","market"],active:["surf","kayak","gym"],night:["music"]}[mv.d]||[];
+  h=hd(T("z_s_"+mv.d))+`<input class="fl" id="mvq" value="${esc(mv.q||"")}" placeholder="${T("z_ph_"+mv.d)}" enterkeyhint="search" autocomplete="off"><div class="mch" style="margin-top:12px">${eg.map(t=>chp("pick",t,mv.tag===t,tagN(t),TAGS[t][0])).join("")}</div><h3>${T("z_when")}</h3><div class="mch">${["now","eve","tom","any"].map(w=>chp("when",w,mv.when===w,T("wn_"+w))).join("")}</div><h3>${T("z_far")}</h3><div class="mch">${[[1,"z_far1"],[5,"z_far5"],[0,"z_far0"]].map(([v,l])=>chp("far",v,mv.km===v,T(l))).join("")}</div>${W()}<button type="button" class="cta" data-m="gofind">${ic("search")}${T("z_go_"+mv.d)}</button>`}
+ else if(mv.t==="plan"){h=hd(T("z_plan"))+(has()?`<p class="mut" style="margin:2px 0 0">${T("z_keepold")}</p>`:"")+`<h3>${T("z_when")}</h3><div class="mch">${[1,2,0].map(n=>chp("pday",n,mv.day===n,dayLbl(n))).join("")}</div><h3>${T("z_part")}</h3><div class="mch">${Object.keys(KINDS).map(k=>chp("ppart",k,mv.kind===k,T("p_"+k))).join("")}</div><h3>${T("z_likes")}</h3><div class="mch">${["south","seafood","veg","coffee","sweet","massage","beach","temple","market"].map(t=>chp("plike",t,mv.like.includes(t),tagN(t))).join("")}</div>${W()}<button type="button" class="cta" data-m="goplan">${ic("spark")}${T("z_make")}</button>`}
+ else if(mv.t==="quiz"){const z=QZ[mv.i],N=QZ.length+1;h=hd(T("z_taste"))+`<div class="prog"><i style="width:${Math.round((mv.i+1)/N*100)}%"></i></div>`+(z?`<h3 style="margin-top:6px">${T(z[0])}</h3><p class="mut" style="margin:0 0 12px">${T("z_multi")}</p><div class="mch">${z[1].map(t=>chp("tag",t,prefs.t.includes(t),tagN(t),TAGS[t][0])).join("")}</div>`:`<h3 style="margin-top:6px">${T("z_who")}</h3><div class="mch">${["solo","couple","friends","kids"].map(w=>chp("pwho",w,prefs.who===w,T("wh_"+w))).join("")}</div><h3>${T("z_far")}</h3><div class="mch">${[[1,"z_far1"],[0,"z_far0"]].map(([v,l])=>chp("pfar",v,prefs.far===v,T(l))).join("")}</div>`)+`<button type="button" class="cta" data-m="qnext">${T(z?"z_next":"z_done")}</button><button type="button" class="linkbtn" data-m="qnext" style="display:block;margin:8px auto 0">${T(z?"z_skip":"z_later")}</button>`}
+ else if(mv.t==="bk"){h=hd(T("z_bk"))+`<p class="mut" style="margin:2px 0 0">${T("z_bkp")}</p><div class="quick"><button type="button" data-m="fcam">${ic("cam")}${T("z_cam")}</button><button type="button" data-m="ffile">${ic("up")}${T("z_file")}</button></div>${mv.file?`<div class="pr">${ic("check")} ${esc(mv.file.name||T("z_photo"))}</div>`:""}<form id="bkform"><input class="fl" name="title" maxlength="80" placeholder="${T("z_bkt")}" value="${esc(mv.title||"")}" autocomplete="off"><div class="mch" style="margin-top:12px">${["stay","food","act","ride","other"].map(k=>chp("bkk",k,mv.kind===k,T("bk_"+k))).join("")}</div><div style="display:flex;gap:10px"><input class="fl" type="date" name="date" aria-label="${T("z_date")}" value="${esc(mv.date||"")}"><input class="fl" type="time" name="time" aria-label="${T("z_time")}" value="${esc(mv.time||"")}"></div><textarea class="fl" name="note" rows="2" maxlength="500" placeholder="${T("z_bkn")}">${esc(mv.note||"")}</textarea><button type="submit" class="cta">${T("z_save")}</button></form>`}
+ else if(mv.t==="plus"){h=hd(T("z_plus"))+mcard("cal",T("z_plan"),"",'data-m="newplan"')+mcard("up",T("z_bk"),"",'data-m="addbk"')+mcard("plus",T("z_found"),T("z_found2"),'data-m="found"')+mcard("mic",T("z_note"),"",'data-m="notes"')+mcard("down",T("restore"),"",'data-m="imp"')}
+ else if(mv.t==="img"){const b=(bks||[]).find(x=>x.id===mv.id);h=hd(esc(b?.title||""))+(b?`${b.u?`<img src="${b.u}" alt="" style="width:100%;border-radius:14px;margin-top:8px">`:""}<p>${[T("bk_"+b.kind),dtTxt(b.date),b.time].filter(Boolean).map(esc).join(" · ")}</p>${b.note?`<p style="white-space:pre-wrap">${esc(b.note)}</p>`:""}${b.blob?`<button type="button" class="cta" data-m="bkfile" data-v="${b.id}">${ic("share")}${T("z_openf")}</button>`:""}`:"")}
+ if(el.dataset.h!==h){const s=el.scrollTop,ty=el.dataset.t;el.innerHTML=h;el.dataset.h=h;el.dataset.t=mv.t+(mv.i??"");el.scrollTop=was||ty!==el.dataset.t?0:s}
+}
+const mvKeep=()=>{const q=$("mvq");if(q&&mv)mv.q=q.value;const f=$("bkform");if(f&&mv)for(const n of["title","date","time","note"])mv[n]=f.elements[n].value};
+const goScr=s=>{scr=s;toTop();draw()};
+function mAct(b){
+ const m=b.dataset.m,v=b.dataset.v;mvKeep();
+ if(m==="x")mv=null;else if(m==="noop")return;
+ else if(m==="tab"){if(v==="ask"&&scr==="ask")askT=null;if(v==="you"&&unread()){setTimeout(()=>{news.forEach(x=>x.r=1);jset(NEWS_KEY,news)},0)}cardOpen=null;goScr(v);return}
+ else if(m==="all"){const [d,s]=v.split(".");dom=d;sub=s||(SUBS[d]?SUBS[d][0].id:null);crav=selList=null;searchQ="";$("q").value="";goScr("explore");return}
+ else if(m==="guide"){dom="lists";selList=v;sub=crav=null;searchQ="";$("q").value="";goScr("explore");return}
+ else if(m==="sav"){dom="saved";sub=v;colF="";searchQ="";$("q").value="";goScr("explore");return}
+ else if(m==="col"){dom="saved";sub="sv_saved";colF=v;searchQ="";$("q").value="";goScr("explore");return}
+ else if(m==="sheet")mv={t:"find",d:v,when:"now",km:prefs.far===1?1:0,who:prefs.who};
+ else if(m==="events"){doAsk(T("z_c_ev"),null);return}
+ else if(m==="stay"){window.open("https://www.google.com/travel/search?q="+encodeURIComponent("hotels in Varkala"),"_blank","noopener");return}
+ else if(m==="fly"){window.open("https://www.google.com/travel/flights?q="+encodeURIComponent("flights to Trivandrum"),"_blank","noopener");return}
+ else if(m==="ask"){doAsk(v);return}
+ else if(m==="focus"||m==="newth"){askT=null;scr="ask";toTop();draw();$("askq").focus();return}
+ else if(m==="thread"){askT=v;goScr("ask");return}
+ else if(m==="delth"){asks=asks.filter(x=>x.id!==v);jset(ASK_KEY,asks)}
+ else if(m==="inx"){const a=asks.find(x=>x.id===askT)?.l[+b.dataset.i]?.a;if(!a?.s)return;dom=a.s.dom||"all";sub=a.s.sub||(SUBS[dom]?SUBS[dom][0].id:null);crav=selList=null;searchQ=a.s.q||"";at=a.s.t??null;seenF="all";$("q").value=searchQ;goScr("explore");return}
+ else if(m==="gem"){copyTxt(`I am in Varkala, Kerala, India. Today is ${todayKey()}. ${v}\nUse Google Maps and recent reviews. Say how sure you are, and give opening hours where they matter.`);toast(T("gm_t1"));window.open(GEM_URL,"_blank","noopener");return}
+ else if(m==="newplan")mv={t:"plan",day:1,kind:"day",like:prefs.t.slice(),who:prefs.who};
+ else if(m==="pday")mv.day=+v;else if(m==="ppart")mv.kind=v;else if(m==="plike")mv.like=mv.like.includes(v)?mv.like.filter(x=>x!==v):[...mv.like,v];
+ else if(m==="who")mv.who=mv.who===v?"":v;else if(m==="when")mv.when=v;else if(m==="far")mv.km=+v;else if(m==="pick")mv.tag=mv.tag===v?"":v;
+ else if(m==="goplan"){const keep=[prefs.t,prefs.who];let ok;try{prefs.t=mv.like;prefs.who=mv.who;planUsed.clear();if(has())plan.stops.forEach(x=>planUsed.add(x.k));ok=makePlan(mv.kind,mv.day)}finally{[prefs.t,prefs.who]=keep}if(!ok){toast(T("p_none"));return}mv=null;pAsk=null;scr="trips";planOpen=true;$("planin").scrollTop=0}
+ else if(m==="gofind"){const o={dom:mv.d,km:mv.km||0,who:mv.who};const w=mv.when,typed=(mv.q||"").trim();let p={};if(typed){p=parseAsk(typed);for(const k of["max","cheap","out","best","near","fresh"])if(p[k])o[k]=p[k];if(p.km)o.km=p.km}
+  o.q=p.q||"";if(mv.tag)o.q=o.q||TQ[mv.tag];if(mv.d==="eat"&&/^(breakfast|lunch|dinner)$/.test(o.q)){o.sub=o.q;o.q=""}if(w==="now")o.open=1;else if(w==="eve"){o.t=1170;o.open=1}else if(w==="tom"){o.day=1;o.t=mv.d==="night"?1230:mv.d==="eat"?780:660;o.open=1}if(p.t!=null)o.t=p.t;if(p.day!=null)o.day=p.day;
+  const lb=[T("z_go_"+mv.d),typed||(mv.tag?tagN(mv.tag):""),T("wn_"+w),mv.km?T("z_far"+mv.km):"",mv.who?T("wh_"+mv.who):""].filter(Boolean).join(", ");doAsk(typed,o,lb);return}
+ else if(m==="quiz")mv={t:"quiz",i:0};
+ else if(m==="tag"){prefs.t=prefs.t.includes(v)?prefs.t.filter(x=>x!==v):[...prefs.t,v];jset(PR_KEY,prefs)}
+ else if(m==="pwho"){prefs.who=prefs.who===v?"":v;jset(PR_KEY,prefs)}else if(m==="pfar"){prefs.far=+v;jset(PR_KEY,prefs)}
+ else if(m==="qnext"){if(mv.i>=QZ.length){prefs.done=1;jset(PR_KEY,prefs);mv=null;toast(T("z_saved"))}else mv.i++}
+ else if(m==="untag"){prefs.t=prefs.t.filter(x=>x!==v);jset(PR_KEY,prefs)}else if(m==="unwho"){prefs.who="";jset(PR_KEY,prefs)}else if(m==="unfar"){prefs.far=0;jset(PR_KEY,prefs)}
+ else if(m==="learn"){prefs.learn=prefs.learn?0:1;jset(PR_KEY,prefs)}else if(m.startsWith("w_")){const k=m.slice(2);watch[k]=watch[k]?0:1;jset(WT_KEY,watch)}
+ else if(m==="oldp"){const p=oldPlans[+v];if(p){planOpen=true;pAsk=null;if(has())pAsk={t:"link",p};else{plan=p;keepPlan()}oldPlans=oldPlans.filter(x=>x!==p||plan!==p);jset(PLANS_KEY,oldPlans)}}
+ else if(m==="ics"){giveFile(new Blob([icsText()],{type:"text/calendar"}),`varkala-${plan.day}.ics`);return}
+ else if(m==="addbk")mv={t:"bk",kind:"stay",title:"",date:"",time:"",note:""};
+ else if(m==="bkk")mv.kind=v;else if(m==="fcam"||m==="ffile"){$(m).click();return}
+ else if(m==="bkopen")mv={t:"img",id:v};
+ else if(m==="bkfile"){const x=bks.find(y=>y.id===v);if(x?.blob)giveFile(x.blob,x.fn||"booking");return}
+ else if(m==="bkdel"){const x=bks.find(y=>y.id===v);if(x&&confirm(T("z_delbk").replace("{n}",()=>x.title)))bdo("readwrite",s=>s.delete(v)).then(loadBk);return}
+ else if(m==="plus")mv={t:"plus"};
+ else if(m==="found"){mv=null;addOpen=true;menuOpen=true}
+ else if(m==="imp"){mv=null;$("impfile").click()}
+ else if(m==="notes"){mv=null;noteOpen=true}
+ else if(m==="menu")menuOpen=true;
+ else if(m==="lang"){$("langbtn").click();return}
+ else if(m==="offl"){toast(T(navigator.serviceWorker?.controller?"z_off1":"z_off2"));return}
+ else if(m==="mapo"){viewMode="map";mapKey="";toTop()}
+ else if(m==="fk")mfx[v]=mfx[v]?0:1;else if(m==="fkm")mfx.km=mfx.km===+v?0:+v;else if(m==="fbu")mfx.bud=mfx.bud===+v?0:+v;else if(m==="frate")mfx.rate=mfx.rate===+v?0:+v;
+ else if(m==="mic"){askMic();return}
+ draw();
+}
+const TQ={south:"south indian",seafood:"seafood",veg:"vegetarian",italian:"italian",momo:"momo",coffee:"coffee",sweet:"cake",massage:"massage",ayur:"ayurveda",yoga:"yoga",breath:"breathwork",surf:"surf",kayak:"kayak",gym:"gym",beach:"beach",temple:"temple",market:"market",music:"live music"};
+// Explore filters. Unknown facts are left out only when a filter asks for them.
+const mfOk=(c,d)=>{const x=xt(c);return(!mfx.km||d<=mfx.km)&&(!mfx.bud||x.p===mfx.bud)&&(!mfx.rate||(c.rating||0)>=mfx.rate)&&(!mfx.kids||!!x.k)&&(!mfx.grp||!!x.g)&&(!mfx.out||!!x.o)&&(!mfx.menu||!!MENU.menus[c.name])};
+const mfActs=()=>CM?[]:[["km",`≤ ${mfx.km} km`],["bud","₹".repeat(mfx.bud||0)],["rate",`★ ${mfx.rate}+`],...["kids","grp","out","menu"].map(k=>[k,T("mf_"+k)])].filter(x=>mfx[x[0]]).map(x=>["mf:"+x[0],x[1]]);
+const mfHtml=()=>`<h3>${T("z_far")}</h3><div class="mch">${[1,2,5,15].map(k=>chp("fkm",k,mfx.km===k,`${k} km`)).join("")}</div><h3>${T("z_bud")}</h3><div class="mch">${[1,2,3].map(k=>chp("fbu",k,mfx.bud===k,"₹".repeat(k))).join("")}</div><h3>${T("z_rate")}</h3><div class="mch">${[4.5,4.8].map(k=>chp("frate",k,mfx.rate===k,"★ "+k+"+")).join("")}</div><h3>${T("z_good")}</h3><div class="mch">${["kids","grp","out","menu"].map(k=>chp("fk",k,mfx[k],T("mf_"+k))).join("")}</div><p class="mut" style="margin:10px 0 0">${T("z_fnote")}</p>`;
+const xFacts=c=>{const x=xt(c);return CM?["",""]:[x.p?"₹".repeat(x.p)+`<small>${T("z_byg")}</small>`:"",[x.k&&T("mf_kids"),x.g&&T("mf_grp"),x.o&&T("mf_out"),x.m&&T("tg_music"),x.r&&T("z_res")].filter(Boolean).join(", ")]};
+function askMic(){
+ if(askRec){try{askRec.stop()}catch{}return}
+ const q=$("askq");if(!canSpeak()){q.focus();toast(T("z_kbmic"));return}
+ try{const r=new SR();askRec=r;r.lang=lang==="tr"?"tr-TR":"en-IN";r.interimResults=true;let last="";r.onresult=e=>{last=[...e.results].map(x=>x[0].transcript).join(" ");q.value=last};r.onerror=()=>{toast(T("z_kbmic"))};r.onend=()=>{askRec=null;$("askmic").classList.remove("rec");if(last.trim()){q.value="";doAsk(last)}};r.start();$("askmic").classList.add("rec")}catch{askRec=null;q.focus();toast(T("z_kbmic"))}
+}
+function mShell(){
+ const B=document.body;B.classList.add("mx");for(const s of["home","ask","trips","explore","you"])B.classList.toggle("s-"+s,scr===s);
+ $("cats").className="cats";$("mnav").innerHTML=`<div>${[["home","home"],["ask","chat"],["trips","cal"],["explore","map"],["you","user"]].map(([s,i])=>`<button type="button" class="dom" data-m="tab" data-v="${s}" aria-pressed="${scr===s}">${ic(i)}${s==="you"&&unread()?"<i></i>":""}${T("mt_"+s)}</button>`).join("")}</div>`;$("mnav").className="tabs";
+ const ab=$("askbar");ab.hidden=scr!=="home"&&scr!=="ask";$("askq").placeholder=T("z_askph");$("scr").hidden=scr==="explore";
+ $("mfbox").innerHTML=mfHtml();
+}
+function mScreen(){
+ const el=$("scr");if(!el.dataset)return;if(el.dataset.s!==scr||!P.length)lkMemo=null;const h=!P.length?`<div class="empty">${T("loading")}</div>`:!here?`<div class="empty">${err?"":T("wait_gps")}</div>`:scr==="home"?homeHtml():scr==="ask"?askHtml():scr==="trips"?tripsHtml():youHtml();
+ if(el.dataset.h===h)return;const same=el.dataset.s===scr,X={};if(same)el.querySelectorAll("[data-r]").forEach(r=>X[r.dataset.r]=r.scrollLeft);
+ el.innerHTML=h;el.dataset.h=h;el.dataset.s=scr;if(same)el.querySelectorAll("[data-r]").forEach(r=>{if(X[r.dataset.r])r.scrollLeft=X[r.dataset.r]});
+}
+function mBoot(){
+ const tap=e=>{const b=e.target.closest("button,a");if(!b)return;if(b.dataset.m)mAct(b);else if(b.dataset.dom)nav(b);else if(b.dataset.act)onAct(e)};
+ for(const id of["scr","mnav","movin","mfbox","mpre"])$(id).onclick=tap;
+ $("mov").addEventListener("click",e=>{if(e.target.id==="mov"){mv=null;draw()}});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mv){mv=null;draw()}});
+ $("askform").onsubmit=e=>{e.preventDefault();const q=$("askq"),v=q.value;q.value="";q.blur();doAsk(v)};$("askplus").onclick=()=>{mv={t:"plus"};draw()};$("askmic").onclick=askMic;
+ $("movin").onsubmit=async e=>{e.preventDefault();if(e.target.id!=="bkform")return;mvKeep();const f=mv.file;if(!mv.title.trim()&&!f){toast(T("z_bkneed"));return}
+  const r={id:Date.now().toString(36),title:mv.title.trim()||f.name||T("z_photo"),kind:mv.kind,date:mv.date,time:mv.time,note:mv.note.trim(),at:new Date().toISOString()};if(f){r.blob=new Blob([await f.arrayBuffer()],{type:f.type});r.fn=f.name}
+  try{await bdo("readwrite",s=>s.put(r));mv=null;scr="trips";toast(T("z_saved"));await loadBk();draw()}catch{toast(T("v_full"))}};
+ $("movin").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mvq"){e.preventDefault();const g=$("movin").querySelector('[data-m="gofind"]');if(g)mAct(g)}});
+ for(const id of["fcam","ffile"])$(id).onchange=e=>{const f=e.target.files?.[0];e.target.value="";if(!f||!mv)return;if(f.size>15e6){toast(T("z_bigf"));return}mvKeep();mv.file=f;draw()};
+ fetch(BASE+"extra.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d){XT=d.p||{};CARDS=new Set(d.cards||[]);if(!isUiBusy())draw()}}).catch(()=>{});
+ loadBk();
+}
+let mGot=0;const mLoaded=n=>{if(CM)return;mGot|=n;if(mGot===3){mGot=4;checkNews();if(!isUiBusy())draw()}};
+const keepOld=not=>{if(CM||!has())return;oldPlans=[plan,...oldPlans.filter(x=>x!==not&&JSON.stringify(x.stops)!==JSON.stringify(plan.stops))].slice(0,10);jset(PLANS_KEY,oldPlans)};
+const wantAsk=()=>`<div class="rh"><h2>${T("z_wantask")}</h2></div><div class="sq">${askQs().slice(0,3).map(q=>`<button type="button" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`;
