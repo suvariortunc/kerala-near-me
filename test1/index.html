@@ -164,7 +164,9 @@ const SUBS=CM?{
     {id:"dinner",   label:"Dinner",        cats:["dinner"]},
     {id:"cafe",     label:"Café",          cats:["cafe"]},
     {id:"all_sweet",label:"Sweets",sw:SW_ALL},
-    {id:"local",    label:"Local & Street",cats:["snack","food"], but:c=>c.category==="snack"&&c.sw&&!c.sw.local&&!(c.cats||[]).length},
+    {id:"local",    label:"Local & Street",cats:["snack","food"], but:c=>c.category==="snack"&&c.sw&&!c.sw.local&&!(c.cats||[]).length}, /* old line, the Google Doc cannot delete it:
+  ],
+  */
     // Sweets has a second row of its own: the parts with "up".
     {id:"sw_cake",up:"all_sweet",label:"Cakes & bakery",sw:["cake"]},
     {id:"sw_ice",up:"all_sweet",label:"Ice cream",sw:["ice"]},
