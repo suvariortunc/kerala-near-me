@@ -508,8 +508,8 @@ const V_FILL=new Set(["near","me","nearby","closest","best","good","place","plac
   }
   const k=pid(c),v=fb[k]?.verdict;
   const bn=isBeen(k),hid=!q&&!sv&&(v==="disliked"||v==="skipped"||skipped.has(k));if(hid&&!bn)continue;
-  const o=openState(c,n.dow,t),here1=!q||inTab(c,dom);
-  if(openOnly&&o.st!=="open"){if(here1&&o.st==="unknown"&&!c.spot&&(q||km(here,c)<=REACH))unk++;continue}
+  const o=openState(c,n.dow,t);
+  const here1=!q||inTab(c,dom);if(openOnly&&o.st!=="open"){if(here1&&o.st==="unknown"&&!c.spot&&(q||km(here,c)<=REACH))unk++;continue}
   if(!here1){if(seenF==="all"||bn===(seenF==="been"))for(const x of Object.keys(SUBS))if(inTab(c,x))oth[x]=(oth[x]||0)+1;continue}
   const isShut=!q&&!sv&&o.st==="closed"&&!isSoon(o);if(isShut&&!hid)closed++;
   const d=km(here,c),r=c.rating??4.0,liked=v==="liked";
