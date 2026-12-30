@@ -1,0 +1,16 @@
+{
+  "slug": "mayura-cake",
+  "name": "Mayura Cake",
+  "place_id": "ChIJ_U8BKwDpBTsRvPMHGijCdN4",
+  "files": [
+    {
+      "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
+    }
+  ],
+  "tried": 2,
+  "no_more": false,
+  "updated_at": "2026-12-30T09:51:21+00:00"
+}

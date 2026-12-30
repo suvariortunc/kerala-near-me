@@ -1,10 +1,15 @@
 {
   "slug": "pause-dining",
   "place_id": "ChIJ2_qQF9nvBTsRuCA6Tn1JdLE",
-  "tried": 1,
+  "tried": 2,
   "files": [
     {
       "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
     }
-  ]
+  ],
+  "no_more": false,
+  "updated_at": "2026-12-30T09:50:44+00:00"
 }

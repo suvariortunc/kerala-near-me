@@ -5,9 +5,12 @@
   "files": [
     {
       "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
     }
   ],
-  "tried": 1,
+  "tried": 2,
   "no_more": false,
-  "updated_at": "2026-12-28T17:51:26+00:00"
+  "updated_at": "2026-12-30T09:48:41+00:00"
 }

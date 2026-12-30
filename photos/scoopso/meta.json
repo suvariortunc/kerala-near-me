@@ -1,0 +1,16 @@
+{
+  "slug": "scoopso",
+  "name": "Scoopso",
+  "place_id": "ChIJN14YHgDpBTsRob4JAIDGbaQ",
+  "files": [
+    {
+      "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
+    }
+  ],
+  "tried": 2,
+  "no_more": false,
+  "updated_at": "2026-12-30T09:51:56+00:00"
+}

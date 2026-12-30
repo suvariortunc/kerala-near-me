@@ -1,10 +1,15 @@
 {
   "slug": "backyard-cafe-varkala-south-cliff",
   "place_id": "ChIJy3heAVbvBTsR4HABbxsATz8",
-  "tried": 1,
+  "tried": 2,
   "files": [
     {
       "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
     }
-  ]
+  ],
+  "no_more": false,
+  "updated_at": "2026-12-30T09:50:39+00:00"
 }

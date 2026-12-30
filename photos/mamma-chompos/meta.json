@@ -4,9 +4,13 @@
   "place_id": "ChIJgXF3LADvBTsR6ctt0v9u8XU",
   "files": [
     {
-      "file": "photo_01.jpg",
-      "photo_name": "places/ChIJgXF3LADvBTsR6ctt0v9u8XU/photos/Af18TIrmxsA6Y6xCe4qsEu_o__WKjrpcE6ibo6DYbeyedH8ezZtOBOn5rzaapVzZzM0Q9naa1EYja8Gm5wvHCemyUhclsnpT8cU6i9M4HRN-Jhtqj4QNRYSpl_xuihcYdF-DY7NgQPNt163_E6cbWE5cEbZMXNFeKKtm6kSXJL__RMPb1Slnsfk9MTeNWxaiEC2g05dvPyJoquUj4GPuxJ_qKl6UOzw8v-6_TgxEVOeHF2vP9BDbGVlcjCCwYkJpEIZi_dQHMoaEOJDCINC1Lg3pR3WjscTQF9Qhi3Yg0nsqCfuIJElZb06ib6eumEUBmYNxfFtyTnCvvYmm0ZeXOfkbuaAv8qEeUFAZTlyfpbiZUPj1_wFnO3dG8E4GSyzwbSTNvtKLfpEyf0b9pEB0kTaF_O6S1n7OCxUq_EnWAHRI5MCk"
+      "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
     }
   ],
-  "updated_at": "2026-12-28T10:05:17+00:00"
+  "updated_at": "2026-12-30T09:41:06+00:00",
+  "tried": 2,
+  "no_more": false
 }

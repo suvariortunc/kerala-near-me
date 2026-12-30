@@ -108,6 +108,7 @@ input[type=time]{min-height:48px;border-radius:12px;border:1px solid var(--line)
 <div class="ov" id="npanel" hidden><div class="sh" role="dialog" aria-modal="true" id="notein"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
 
+
 <script>
 const UI_VER="2026-12-29-v4.8.4";const waTry=ct=>!ct.a&&/^\+91[6-9]\d{9}$/.test(ct.p||"")?"https://wa.me/"+ct.p.slice(1):"";const ASK_TAB=new Set(["massage","spa","ayurveda","yoga","breathwork","meditation","beauty"]);
 const IS_TEST=/\/test1(\/|$)/.test(location.pathname||""),BASE=IS_TEST?"../":"";
@@ -602,6 +603,7 @@ function countAll(dId,sId,cId,lName){
  return n;
 }
 
+
 const DEV=/iPhone|iPad|iPod/.test(navigator.userAgent||"")||(/Macintosh/.test(navigator.userAgent||"")&&navigator.maxTouchPoints>1)?"ios":/Macintosh/.test(navigator.userAgent||"")?"mac":"any";
 // The page still works without a location: distances are then measured from the town centre.
 const useCentre=()=>{here={lat:HUBS[0][1],lng:HUBS[0][2],t:Date.now(),man:true};err=null;mapKey="";fetchWx(here);draw()};
@@ -635,6 +637,7 @@ function drawHeader(){
  const tn=$("topnav");
  if(tn)tn.innerHTML=(CITY.plan?`<button type="button" data-dom="today" aria-pressed="${dom==="today"}" aria-label="${T("t_plan")}">${ic("cal")}<span>${T("t_plan")}</span></button>`:"")+`<button type="button" data-dom="lists" aria-pressed="${dom==="lists"}" aria-label="${T("t_lists")}">${ic("mark")}<span>${T("t_lists")}</span></button><button type="button" id="menubtn" data-menu="1" aria-label="${T("m_title")}">${ic("dots")}</button>`;
 }
+
 
 function drawFilters(total){
  $("doms").innerHTML=DOMAINS.filter(d=>DOM_IC[d.id]).map(d=>`<button type="button" class="dom" data-dom="${d.id}" aria-pressed="${dom===d.id}">${ic(DOM_IC[d.id])}${esc(tl(d.label))}</button>`).join("");
@@ -683,14 +686,17 @@ function gemPrompt(c,dKm,q){
  A("Dishes named in its menu or reviews",c.di);A("Services it offers",c.of);A("Services to ask about first",c.af);A("Website",c.ct&&okUrl(c.ct.w)?c.ct.w:"");
  return `This chat is only about one place: ${n} in ${nearestArea(c)}.
 
+
 What I already know about it:
 ${F.join("\n")}
+
 
 Rules for the whole chat:
 1. Answer only about ${n}. If I ask about anything else, say it is outside this chat and do not answer it.
 2. Look it up on Google Maps and the web. Do not mix it up with another branch or a place with a similar name.
 3. If you cannot find something, say so. Do not guess prices, hours or dishes.
 4. Keep it short${lang==="tr"?" and answer in Turkish":""}.
+
 
 My question: ${(q||"").trim()||"What is this place best known for, what should I choose there, and what should I watch out for?"}`;
 }
@@ -743,6 +749,7 @@ function rowHtml(x,i){
  const clue=clueOf(c,W).replace(/<[^>]+>/g,"").split(T("in_rev")).join(T("in_rev1"))||mClue(x.m),sw=swSub(),l4=clue||(sw&&c.sb?`${T("sw_try")}: ${esc(c.sb)}`:sw?T("sw_menu"):c.sg&&!sp?esc(c.sg):"");
  return `<div class="row pick${b?" been":""}" data-pk="${k}"><button type="button" class="rowb" data-act="${markMode?"tick":"card"}" data-k="${k}" data-n="${esc(c.name)}"><span class="tile${im?"":" t-"+catIc(c)}">${im?`<img src="${esc(thumbOf(im))}" alt="" loading="lazy">`:ic(catIc(c))}${b?`<span class="ck">${ic("check")}</span>`:""}</span><span class="tx"><span class="nm">${viewMode==="map"&&i!=null?`${i+1}. `:""}${esc(c.name)}</span><span class="l2">${l1}</span>${l3.length?`<span class="l2 one">${l3.join(" · ")}</span>`:""}${l4?`<span class="l2${clue?"":" one"}">${cap(l4)}</span>`:""}</span></button>${markMode?`<button type="button" class="chk" data-act="tick" data-k="${k}" data-n="${esc(c.name)}" aria-pressed="${b}" aria-label="${T("b_been")}: ${esc(c.name)}"><i>${ic("check")}</i></button>`:`<button type="button" class="lk" data-act="rateopen" data-k="${k}" data-n="${esc(c.name)}" aria-pressed="${!!starsOf(k)}" aria-expanded="${rateOpen===k}" aria-label="${T("st_rate")}: ${esc(c.name)}">${ic("rate")}${starsOf(k)?`<b>${starsOf(k)}</b>`:""}</button><a class="gob" target="_blank" rel="noopener" href="${goUrl(c,tr)}" aria-label="${T("go")}: ${esc(c.name)}"><i>${ic("go")}</i><span>${tr.min} ${T("min")}</span><small>${T(tr.mode)}</small></a>`}</div>${rateOpen===k&&!markMode?`<div class="strip">${starsHtml(k,c.name)}</div>`:""}`;
 }
+
 
 // Notes per place: say it or type it. Kept in nearme_notes until the user deletes them.
 const NOTES_KEY="nearme_notes",VD_KEY="nearme_vdraft",VL_KEY="nearme_vlang",SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -817,6 +824,7 @@ function loadNotes(){
 }
 const addNotes=a=>{if(!Array.isArray(a))return;const have=new Set(notes.map(n=>n.id));for(const n of a)if(n&&n.id&&n.text&&!have.has(n.id)){n.p=0;notes.push(n);syncNote(n)}notes.sort((x,y)=>String(y.at).localeCompare(String(x.at)));saveNotes()};
 
+
 function visitBlock(c,k){
  const f=fb[k],v=f?.verdict,b=isBeen(k),noting=fbNote===k,draftVal=fbDrafts[k]!==undefined?fbDrafts[k]:(f?.note||"");
  // The stars are drawn by starsHtml, here and in the list.
@@ -825,6 +833,7 @@ function visitBlock(c,k){
  ${v==="disliked"?`<div class="mut" style="margin-top:8px">${T("b_hid")}</div>`:""}${notesBlock(c,k)}${f?.note&&!noting?`<div class="nt"><p>${esc(f.note)}</p><div class="nf"><span class="mut">${noteDate(f.updated_at)}</span><button type="button" data-act="fbnote" data-k="${k}" aria-label="${T("edit_note")}">${ic("pen")}</button></div></div>`:""}
  ${noting?`<form class="editbox" data-form="fbnote" data-k="${k}"><textarea name="note" rows="3" aria-label="${T("add_note")}" placeholder="${T("note_ph")}">${esc(draftVal)}</textarea><div class="wrap"><button type="submit" class="go">${T("save")}</button><button type="button" data-act="fbcancel" data-k="${k}">${T("cancel")}</button></div></form>`:""}${b?`<button type="button" class="linkbtn" data-act="unbeen" data-k="${k}" data-n="${esc(c.name)}">${T("b_undo")}</button>`:""}</section>`;
 }
+
 
 const weekHtml=c=>{const g=[];for(const d of ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]){const v=(c.wh[d]||[]).join(", ").replace(/-/g," – ");if(!v)continue;const l=g[g.length-1];if(l&&l.v===v)l.d.push(d);else g.push({v,d:[d]})}return g.map(x=>`${x.d.length>1?x.d[0]+" – "+x.d[x.d.length-1]:x.d[0]}: ${esc(x.v)}`).join("<br>")+((c.closed_days||[]).length?`<small>${T("d_shut")}: ${esc(c.closed_days.join(", "))}</small>`:"")};
 function detailHtml(c){
@@ -863,6 +872,7 @@ function drawDetail(){
  $("fpanel").hidden=!filtOpen;$("mpanel").hidden=!menuOpen;drawNotes();
  document.body?.classList?.toggle("lock",!!(c||filtOpen||menuOpen||noteOpen));
 }
+
 
 function draw(){
  drawHeader();drawSheet();
@@ -924,6 +934,7 @@ $("pv").addEventListener("click",e=>{e.stopPropagation();closePv()});
 document.addEventListener("keydown",e=>{const s=$("pvs");if(!$("pv").hidden){if(e.key==="Escape")closePv();else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();s.scrollBy({left:e.key==="ArrowRight"?s.clientWidth:-s.clientWidth})}return}if(e.key==="Escape"){if(cardOpen||filtOpen||menuOpen||noteOpen)closeAll();else if(viewMode==="map")$("mapx").click()}});
 window.addEventListener("scroll",()=>document.body?.classList?.toggle("scr",window.scrollY>8),{passive:true});
 
+
 $("city").onclick=e=>{const c=e.target.closest("button")?.dataset.c;if(!c||c===CID)return;endNote(true);try{LS.setItem(CITY_KEY,c)}catch{}location.reload()};
 $("loc").onclick=()=>{startLive();checkUpdate();toast(T("refresh_gps"))};
 $("langbtn").onclick=()=>{lang=lang==="en"?"tr":"en";try{LS.setItem(LANG_KEY,lang)}catch{}draw()};
@@ -935,6 +946,7 @@ $("movebar").onclick=()=>draw();
 $("togglelive").onclick=()=>liveOn?stopLive():startLive();
 $("at").onchange=e=>{const [h,mm]=e.target.value.split(":");if(mm==null)return;at=+h*60+ +mm;draw()};
 $("now").onclick=()=>{at=null;draw()};
+
 
 const setFb=(k,o)=>{const s=starsOf(k);if(o)fb[k]=o;else delete fb[k];saveFb(k);if(s!==starsOf(k))try{queueSync({type:"feedback",items:[starRec(k,fb[k])]})}catch{}};
 const clearVerdict=k=>{const cur=fb[k];if(!cur)return;setFb(k,cur.note?{...cur,stars:undefined,verdict:"",updated_at:new Date().toISOString()}:null)};
@@ -996,6 +1008,7 @@ const onSub=e=>{
  delete fbDrafts[k];saveDrafts();fbNote=null;draw();
 };
 for(const id of ["head","res","mapbox","detailin","notein"]){const el=$(id);el.onclick=onAct;el.oninput=onInp;el.onsubmit=onSub}
+
 
 function drawSheet(){
  const el=document.getElementById("sheetwrap");if(!el)return;

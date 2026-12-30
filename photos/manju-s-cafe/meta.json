@@ -1,10 +1,15 @@
 {
   "slug": "manju-s-cafe",
   "place_id": "ChIJh2GCqlzvBTsR-4ImclQx62I",
-  "tried": 1,
+  "tried": 2,
   "files": [
     {
       "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
     }
-  ]
+  ],
+  "no_more": false,
+  "updated_at": "2026-12-30T09:51:44+00:00"
 }
