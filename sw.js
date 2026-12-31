@@ -4,7 +4,7 @@
 // - Requests made with cache:"no-store" (checkUpdate) always go to the network and are never cached.
 // - Icons/photos: cache first, at most 400 entries. OSM tiles: cache first, at most 120.
 // - Kill switch: open the app with ?sw=off (the page also unregisters and clears nearme-* caches).
-const SW_VER = "2026-12-31-v6.2";
+const SW_VER = "2026-12-31-v6.4";
 const APP_CACHE = "nearme-app-" + SW_VER;
 const ASSET_CACHE = "nearme-assets-v1";
 const TILE_CACHE = "nearme-tiles-v1";
