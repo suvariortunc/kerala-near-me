@@ -21,7 +21,7 @@ const dayMix=k=>{let h=0;for(const ch of k+todayKey())h=(h*31+ch.charCodeAt(0))%
 const mFind=(f,{n=10,open=false,max=12,mix=true,t,dow}={})=>{const w=istNow(),r=[];for(const c of P){if(!okC(c)||!f(c))continue;const d=km(here,c);if(d>max)continue;const o=openState(c,dow||w.dow,t??w.min);if(open&&o.st!=="open")continue;r.push({c,k:d,o,s:mScore(c,d)+(mix?dayMix(pid(c)):0)-(o.st==="closed"?12:0)})}return r.sort((a,b)=>b.s-a.s).slice(0,n)};
 const kindTxt=c=>c.ev?T("z_ev1"):T("mk_"+(c.spot?"spot":kindOf(c)==="eat"&&hasCat(c,["cafe"])?"cafe":kindOf(c)));
 const cardImg=c=>{const im=photosOf(c)[0];if(!im)return"";const m=/photos\/([^/]+)\//.exec(im);return m&&CARDS.has(m[1])?`${BASE}cards/${m[1]}.jpg`:im};
-const pCard=(x,why)=>{const c=x.c,k=pid(c),im=cardImg(c);return`<div class="pc${why?" w":""}" data-pk="${k}"><button type="button" data-act="card" data-k="${k}"><span class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:ic(catIc(c))}</span><b>${esc(c.name)}</b><span class="l2">${c.rating?`${ic("star","star")}${Number(c.rating).toFixed(1)} · `:""}${kindTxt(c)} · ${dist(x.k).replace(" ","\u00a0")}</span><span class="l2">${why?`<span class="rs2">${esc(why)}</span>`:c.ev?esc(c.ev===todayKey()?T("p_tod"):c.ev):c.spot?"":stateHtml(c,x.o)}</span></button><button type="button" class="hb" data-act="save" data-k="${k}" data-n="${esc(c.name)}" aria-pressed="${!!saved[k]}" aria-label="${T(saved[k]?"sv_is":"sv_do")}: ${esc(c.name)}">${ic("heart")}</button><a class="pgo" target="_blank" rel="noopener" href="${esc(goUrl(c,travel(x.k)))}" data-k="${k}" aria-label="${T("hm_go")}: ${esc(c.name)}">${ic("go")}</a></div>`};
+const pCard=(x,why)=>{const c=x.c,k=pid(c),im=cardImg(c);return`<div class="pc${why?" w":""}" data-pk="${k}"><button type="button" data-act="card" data-k="${k}"><span class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:ic(catIc(c))}</span>${evB(c)}<b>${esc(c.name)}</b><span class="l2">${c.rating?`${ic("star","star")}${Number(c.rating).toFixed(1)} · `:""}${kindTxt(c)} · ${dist(x.k).replace(" ","\u00a0")}</span><span class="l2">${why?`<span class="rs2">${esc(why)}</span>`:c.ev?esc(c.ev===todayKey()?T("p_tod"):c.ev):c.spot?"":x.s?esc(x.s):stateHtml(c,x.o)}</span></button><button type="button" class="hb" data-act="save" data-k="${k}" data-n="${esc(c.name)}" aria-pressed="${!!saved[k]}" aria-label="${T(saved[k]?"sv_is":"sv_do")}: ${esc(c.name)}">${ic("heart")}</button>${addB(c)}<a class="pgo" target="_blank" rel="noopener" href="${esc(goUrl(c,travel(x.k)))}" data-k="${k}" aria-label="${T("hm_go")}: ${esc(c.name)}">${ic("go")}</a></div>`};
 const rail=(id,t,L,all,sub2,why,min=3)=>L.length<min?"":`<div class="rh"><div><h2>${t}</h2>${sub2?`<span class="mut">${sub2}</span>`:""}</div>${all?`<button type="button" class="linkbtn" data-m="all" data-v="${all}">${T("z_seeall")}</button>`:""}</div><div class="prl" data-r="${id}">${L.map(x=>pCard(x,why&&why(x.c))).join("")}</div>`;
 const mcard=(i,t,s,a,hot)=>`<button type="button" class="mc${hot?" hot":""}" ${a}>${ic(i)}<span><b>${t}</b>${s?`<span class="mut">${s}</span>`:""}</span>${ic("chev","ic go2")}</button>`;
 const dayPart=()=>{const m=istNow().min;return m<300?"night":m<690?"morning":m<1020?"day":m<1290?"evening":"night"};
@@ -71,11 +71,11 @@ function solve(o){
  L.sort((a,b)=>shut(a)-shut(b)||(qq&&!dropped?b.sure-a.sure:0)||(o.best?bs(b)-bs(a):o.near?a.k-b.k:sc(b)-sc(a))||a.k-b.k);
  return{L,dm,sb,qq,dropped,priced,cheapN,day,t:T1,set:o.t!=null||day>0,N};
 }
-const askQs=()=>{const p=dayPart();return[...(p==="morning"?["z_q1","z_q2","z_q3"]:p==="day"?["z_q4","z_q5","z_q3"]:p==="evening"?["z_q6","z_q7","z_q8"]:["z_q9","z_q10","z_q1"]),"z_q11","z_q12"].map(T)};
+const askQs=pt=>{const p=pt?{early:"early",morn:"morning",lun:"day",aft:"day",sun:"sun",eve:"evening",late:"night"}[pt]:dayPart();return[...(p==="sun"?["z_q7","z_q8","z_q6"]:p==="early"?["z_q1","z_q12","z_q5"]:pt==="eve"?["z_q6","z_q8","z_q9"]:p==="morning"?["z_q1","z_q2","z_q3"]:p==="day"?["z_q4","z_q5","z_q3"]:p==="evening"?["z_q6","z_q7","z_q8"]:["z_q9","z_q10","z_q1"]),"z_q11","z_q12"].filter((x,i,a)=>a.indexOf(x)===i).map(T)};
 function answer(raw,opt){
  const q0=norm(raw).replace(/ı/g,"i"),ss=calcSunsetIst(here.lat,here.lng),A={k:[],n:0};
  if(!opt){
-  if(/\b(make|create|plan|build)\b.*\b(day|morning|evening|afternoon|plan|trip)\b|\bplan (yap|olustur|hazirla)/.test(q0))return{x:T("z_a_plan"),b:"newplan"};
+  if(/\b(make|create|plan|build|suggest)\b.*\b(days?|morning|evening|afternoon|plan|trip|itinerary)\b|\bplan (yap|olustur|hazirla)|\bitinerary\b/.test(q0)&&!wTownIn(raw)){const nd=+(/\b(\d{1,2})[ -]?(?:days?|gun)/.exec(q0)||[])[1];return nd>1&&nd<61?{x:T("tr_ann").replace("{n}",nd),b:"trip",nd}:tpAnswer(raw,parseAsk(raw))}
   if(/^(hi|hello|hey|merhaba|selam)\b|what can you do|neler yapabil/.test(q0))return{x:T("z_a_help")};
   const tn=wTownIn(raw);if(tn)return{x:T("w_a").replace("{t}",()=>tn),b:"world",w:tn};
   if(/\b(flight|flights|fly to|ucus|ucak)\b/.test(q0))return{x:T("z_a_fly"),b:"fly"};
@@ -105,9 +105,9 @@ function doAsk(raw,opt,label){if(String(raw||label||"").trim())logDo("asked "+St
 function askHtml(){
  const th=asks.find(x=>x.id===askT);
  const sq=`<div class="sq">${askQs().map(q=>`<button type="button" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`;
- if(!th)return`<h1 class="big">${T("z_ask_h")}</h1><p class="mut" style="margin:0">${T(aiReady()?"z_ask_ai":"z_ask_s")}</p>${aiCfg()?payHtml():""}${sq}${asks.length?`<div class="rh"><h2>${T("z_hist")}</h2></div><div class="menu">${asks.slice(0,12).map(x=>`<div class="bk"><button type="button" class="rowb" data-m="thread" data-v="${x.id}"><span class="tx"><span class="nm">${esc(x.l[0]?.q||"")}</span><span class="l2">${esc(String(x.at||"").slice(0,10))} · ${x.l.length}</span></span></button><button type="button" class="hb" style="border:0;width:44px" data-m="delth" data-v="${x.id}" aria-label="${T("co_del")}">${ic("bin")}</button></div>`).join("")}</div>`:""}`;
- return`<div class="hl" style="padding-top:10px"><button type="button" class="txb" data-m="newth">${ic("plus")}${T("z_newth")}</button></div>${th.l.map((it,i)=>{const a=it.a||{},R=(a.k||[]).map(k=>P.find(c=>pid(c)===k)).filter(Boolean).map(c=>({c,k:km(here,c),o:openState(c,istNow().dow,istNow().min)}));
-  return`<div class="qa"><div class="me">${esc(it.q)}</div><div class="an">${aiBlock(it,i,th)}<p>${esc(a.x||"")}</p>${a.ai?`<p class="mut" style="margin:4px 0 12px">${T("z_ai_by")}</p>`:""}${R.length?`<div class="prl" data-r="q${i}">${R.map(x=>pCard(x,(a.d||{})[pid(x.c)])).join("")}</div>`:""}<div class="mch" style="margin-top:12px">${a.s&&(a.ai?a.loc:a.n)>3?`<button type="button" class="chip" data-m="inx" data-i="${i}">${ic("list")}${T("z_seen").replace("{n}",a.ai?a.loc:a.n)}</button>`:""}${a.b==="newplan"?`<button type="button" class="chip" data-m="newplan">${ic("cal")}${T("z_plan")}</button>`:a.b==="world"?`<button type="button" class="chip" data-m="wgo" data-v="${esc(a.w)}">${ic("globe")}${T("w_open").replace("{t}",()=>esc(a.w))}</button>`:a.b==="fly"||a.b==="stay"?`<button type="button" class="chip" data-m="${a.b}">${ic("go")}Google</button>`:""}<button type="button" class="chip" data-m="gem" data-v="${esc(it.q)}">${ic("spark")}${T("z_gem")}</button></div></div></div>`}).join("")}${sq}`;
+ if(!th)return`<h1 class="big">${T("z_ask_h")}</h1><p class="mut" style="margin:0">${T(aiReady()?"z_ask_ai":"z_ask_s")}</p>${aiCfg()?payHtml():""}${sq}${asks.length?`<div class="rh"><h2>${T("z_hist")}</h2></div>${asks.length>4?`<input class="fl" id="hq" placeholder="${T("tr_hq")}" aria-label="${T("tr_hq")}" autocomplete="off">`:""}<div class="menu" id="hist">${asks.slice(0,20).map(x=>`<div class="bk"><button type="button" class="rowb" data-m="thread" data-v="${x.id}"><span class="tx"><span class="nm">${esc(x.n||x.l[0]?.q||"")}</span><span class="l2">${esc(String(x.at||"").slice(0,10))} · ${x.l.length}</span></span></button><button type="button" class="hb" style="border:0;width:44px" data-m="delth" data-v="${x.id}" aria-label="${T("co_del")}">${ic("bin")}</button></div>`).join("")}</div>`:""}`;
+ return`<div class="hl" style="padding-top:10px"><button type="button" class="txb" data-m="newth">${ic("plus")}${T("z_newth")}</button></div>${tpThHead(th)}${th.l.map((it,i)=>{const a=it.a||{},R=(a.k||[]).map(k=>P.find(c=>pid(c)===k)).filter(Boolean).map(c=>({c,k:km(here,c),o:openState(c,istNow().dow,istNow().min)}));
+  return`<div class="qa"><div class="me">${esc(it.q)}</div><div class="an">${aiBlock(it,i,th)}<p>${esc(a.x||"")}</p>${a.ai?`<p class="mut" style="margin:4px 0 12px">${T("z_ai_by")}</p>`:""}${R.length?`<div class="prl" data-r="q${i}">${R.map(x=>pCard(x,(a.d||{})[pid(x.c)])).join("")}</div>`:""}${tpAnsHtml(a,i)}<div class="mch" style="margin-top:12px">${R.length?`<button type="button" class="chip" data-m="t_mapq" data-v="${i}">${ic("map")}${T("tr_map").replace("{n}",new Set([...(it.ai?.k||[]),...a.k]).size)}</button>`:""}${a.s&&(a.ai?a.loc:a.n)>3?`<button type="button" class="chip" data-m="inx" data-i="${i}">${ic("list")}${T("z_seen").replace("{n}",a.ai?a.loc:a.n)}</button>`:""}${a.b==="newplan"?`<button type="button" class="chip" data-m="newplan">${ic("cal")}${T("z_plan")}</button>`:a.b==="trip"?`<button type="button" class="chip" data-m="t_newn" data-v="${a.nd}">${ic("cal")}${T("tr_new")}</button>`:a.b==="world"?`<button type="button" class="chip" data-m="wgo" data-v="${esc(a.w)}">${ic("globe")}${T("w_open").replace("{t}",()=>esc(a.w))}</button>`:a.b==="fly"||a.b==="stay"?`<button type="button" class="chip" data-m="${a.b}">${ic("go")}Google</button>`:""}<button type="button" class="chip" data-m="gem" data-v="${esc(it.q)}">${ic("spark")}${T("z_gem")}</button></div></div></div>`}).join("")}${sq}`;
 }
 
 /* ---- Trips ---- */
@@ -116,12 +116,12 @@ const bdo=async(m,f)=>{const db=await BD();try{return await new Promise((res,rej
 const loadBk=async()=>{try{bks=(await bdo("readonly",s=>s.getAll()))||[]}catch{bks=[]}bks.sort((a,b)=>String(a.date||"9").localeCompare(String(b.date||"9")));for(const b of bks)if(b.blob&&/^image\/(jpe?g|png|webp|gif|heic|heif)$/i.test(b.blob.type))b.u=URL.createObjectURL(b.blob);if(scr==="trips"||mv)draw()};
 const dtTxt=d=>d&&/^\d{4}-\d\d-\d\d$/.test(d)?new Intl.DateTimeFormat(lang==="tr"?"tr":"en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(d+"T00:00Z")):"";
 function tripsHtml(){
- const H=[`<h1 class="big">${T("z_trips")}</h1>`];
+ const H=[`<h1 class="big">${T("z_trips")}</h1>`,tpHead()];
  if(has()){const f=P.find(c=>pid(c)===plan.stops[0].k);H.push(`<div class="rh" style="margin-top:12px"><div><h2>${T("p_yours")}</h2><span class="mut">${T("p_"+plan.kind)}, ${dayLbl(dayOff(plan.day))}</span></div><button type="button" class="linkbtn" data-act="plan">${T("z_open")}</button></div><div class="prl" data-r="pl">${plan.stops.map(x=>{const c=P.find(p=>pid(p)===x.k);return c?pCard({c,k:km(here,c),o:openState(c,planDow(Math.max(0,dayOff(plan.day))),x.t%1440)},`${hh(x.t%1440)} · ${T(SLOTS[x.s].l)}`):""}).join("")}</div><div class="mch" style="margin-top:12px"><button type="button" class="chip" data-m="ics">${ic("cal")}${T("z_cal")}</button><button type="button" class="chip" data-act="pshare">${ic("share")}${T("p_share")}</button></div>`)}
- H.push(mcard("plus",T(has()?"z_plan3":"z_plan"),T(has()?"z_plan4":"p_sub0"),'data-m="newplan"',!has()));
+ H.push(mcard("plus",T(has()?"z_plan3":"z_plan"),T(has()?"z_plan4":"p_sub0"),'data-m="newplan"',!has()&&!TPS.length));
  const O=oldPlans.filter(p=>p&&p.c===CID&&Array.isArray(p.stops)&&KINDS[p.kind]&&dayOff(p.day)>=0);
  if(O.length)H.push(`<div class="rh"><h2>${T("z_oldp")}</h2></div>${O.map(p=>mcard("cal",`${T("p_"+p.kind)}, ${dayLbl(dayOff(p.day))}`,esc(p.stops.map(x=>P.find(c=>pid(c)===x.k)?.name).filter(Boolean).slice(0,3).join(", ")),`data-m="oldp" data-v="${oldPlans.indexOf(p)}"`)).join("")}`);
- H.push(mcard("globe",T("w_card"),T("w_card2"),'data-m="world"'));
+ H.push(tpOthers());H.push(mcard("globe",T("w_card"),T("w_card2"),'data-m="world"'));
  H.push(`<div class="rh"><div><h2>${T("z_bks")}</h2><span class="mut">${T("z_bks2")}</span></div></div>`);
  H.push((bks||[]).map(b=>`<div class="bk"><button type="button" class="rowb" data-m="bkopen" data-v="${b.id}"><span class="tile">${b.u?`<img src="${b.u}" alt="">`:ic(b.blob?"mark":"pen")}</span><span class="tx"><span class="nm">${esc(b.title)}</span><span class="l2">${[T("bk_"+b.kind),dtTxt(b.date),b.time].filter(Boolean).map(esc).join(" · ")}</span>${b.note?`<span class="l2 one">${esc(b.note)}</span>`:""}</span></button><button type="button" class="hb" style="border:0;width:44px;height:44px" data-m="bkdel" data-v="${b.id}" aria-label="${T("co_del")}: ${esc(b.title)}">${ic("bin")}</button></div>`).join("")||`<p class="mut" style="margin:4px 0">${T("z_nobk")}</p>`);
  H.push(mcard("up",T("z_bk"),T("z_bk2"),'data-m="addbk"'));
@@ -161,7 +161,7 @@ function checkNews(){
 const QZ=[["z_z1",["south","seafood","veg","italian","momo","coffee","sweet"]],["z_z2",["massage","ayur","yoga","breath"]],["z_z3",["surf","kayak","gym","beach","temple","market","music"]]];
 const chp=(m,v,on,t,i)=>`<button type="button" class="chip" data-m="${m}" data-v="${v}" aria-pressed="${!!on}">${i?ic(i):""}${t}</button>`;
 function drawMv(){
- const ov=$("mov"),el=$("movin"),was=ov.hidden,no=!mv||!here&&mv.t!=="wp";ov.hidden=no;if(no){el.innerHTML="";if(el.dataset)delete el.dataset.h;return}
+ const ov=$("mov"),el=$("movin"),was=ov.hidden,no=!mv||!here&&mv.t!=="wp"&&!TPM[mv.t];ov.hidden=no;if(no){el.innerHTML="";if(el.dataset)delete el.dataset.h;return}
  const hd=t=>`<div class="shh"><h2>${t}</h2><button type="button" class="x" data-m="x" aria-label="${T("cancel")}">${ic("x")}</button></div>`,W=()=>`<h3>${T("z_who")}</h3><div class="mch">${["solo","couple","friends","kids"].map(w=>chp("who",w,mv.who===w,T("wh_"+w))).join("")}</div>`;let h="";
  if(mv.t==="find"){const eg={eat:["south","seafood","veg","coffee","sweet"],wellness:["massage","ayur","yoga","breath"],explore:["beach","temple","market"],active:["surf","kayak","gym"],night:["music"]}[mv.d]||[];
   h=hd(T("z_s_"+mv.d))+`<input class="fl" id="mvq" value="${esc(mv.q||"")}" placeholder="${T("z_ph_"+mv.d)}" enterkeyhint="search" autocomplete="off"><div class="mch" style="margin-top:12px">${eg.map(t=>chp("pick",t,mv.tag===t,tagN(t),TAGS[t][0])).join("")}</div><h3>${T("z_when")}</h3><div class="mch">${["now","eve","tom","any"].map(w=>chp("when",w,mv.when===w,T("wn_"+w))).join("")}</div><h3>${T("z_far")}</h3><div class="mch">${[[1,"z_far1"],[5,"z_far5"],[0,"z_far0"]].map(([v,l])=>chp("far",v,mv.km===v,T(l))).join("")}</div>${W()}<button type="button" class="cta" data-m="gofind">${ic("search")}${T("z_go_"+mv.d)}</button>`}
@@ -171,17 +171,19 @@ function drawMv(){
  else if(mv.t==="plus"){h=hd(T("z_plus"))+mcard("cal",T("z_plan"),"",'data-m="newplan"')+mcard("up",T("z_bk"),"",'data-m="addbk"')+mcard("plus",T("z_found"),T("z_found2"),'data-m="found"')+mcard("mic",T("z_note"),"",'data-m="notes"')+mcard("down",T("restore"),"",'data-m="imp"')}
  else if(mv.t==="img"){const b=(bks||[]).find(x=>x.id===mv.id);h=hd(esc(b?.title||""))+(b?`${b.u?`<img src="${b.u}" alt="" style="width:100%;border-radius:14px;margin-top:8px">`:""}<p>${[T("bk_"+b.kind),dtTxt(b.date),b.time].filter(Boolean).map(esc).join(" · ")}</p>${b.note?`<p style="white-space:pre-wrap">${esc(b.note)}</p>`:""}${b.blob?`<button type="button" class="cta" data-m="bkfile" data-v="${b.id}">${ic("share")}${T("z_openf")}</button>`:""}`:"")}
  else if(mv.t==="log"){h=hd(T("lg_see"))+logHtml()+`<button type="button" class="cta" data-m="logcopy">${ic("share")}${T("lg_copy")}</button><p class="mut">${T("lg_copy2")}</p><button type="button" class="linkbtn" data-m="logdel">${T("lg_del")}</button>`}
- else if(mv.t==="wp")h=wpHtml(hd);
- if(el.dataset.h!==h){const s=el.scrollTop,ty=el.dataset.t;el.innerHTML=h;el.dataset.h=h;el.dataset.t=mv.t+(mv.i??"");el.scrollTop=was||ty!==el.dataset.t?0:s}
+ else if(mv.t==="wp")h=wpHtml(hd);else if(TPM[mv.t])h=TPM[mv.t](hd);
+ if(el.dataset.h!==h){const s=el.scrollTop,ty=el.dataset.t;el.innerHTML=h;el.dataset.h=h;el.dataset.t=mv.t+(TPM[mv.t]?(mv.st??""):mv.i??"");el.scrollTop=was||ty!==el.dataset.t?0:s}
+ if(mv.t==="tmap")tpMap();
 }
-const mvKeep=()=>{const q=$("mvq");if(q&&mv)mv.q=q.value;const f=$("bkform");if(f&&mv)for(const n of["title","date","time","note"])mv[n]=f.elements[n].value};
+const mvKeep=()=>{const q=$("mvq");if(q&&mv)mv.q=q.value;const f=$("bkform");if(f&&mv)for(const n of["title","date","time","note"])mv[n]=f.elements[n].value;if(mv&&TPM[mv.t])for(const e of $("movin").querySelectorAll("[data-f]"))mv[e.dataset.f]=e.value};
 const goScr=s=>{scr=s;toTop();draw()};
 function mAct(b){
  const m=b.dataset.m,v=b.dataset.v;mvKeep();
- if(m==="x")mv=null;else if(m==="noop")return;else if(/^w(?:orld|home|go|town|alt|old|del|again|all|p|save|days|best|more)$/.test(m)){wAct(m,v);return}
+ if(m==="x")mv=null;else if(m.startsWith("t_")){if(b.dataset.go)scr=b.dataset.go;tAct(m.slice(2),v);return}else if(m==="noop")return;else if(/^w(?:orld|home|go|town|alt|old|del|again|all|p|save|days|best|more)$/.test(m)){wAct(m,v);return}
  else if(m==="tab"){if(v==="ask"&&scr==="ask")askT=null;if(v==="you"&&unread()){setTimeout(()=>{news.forEach(x=>x.r=1);jset(NEWS_KEY,news)},0)}cardOpen=null;goScr(v);return}
  else if(m==="hf"){if(v==="x")hf={o:0,w:0,n:0};else hf[v]=hf[v]?0:1}
- else if(m==="all"){const [d,s,x]=v.split(".");mfx={km:hf.w?1:0,menu:x==="menu"?1:0};openOnly=!!hf.o;seenF=hf.n?"not":"all";dom=d;sub=s||(SUBS[d]?SUBS[d][0].id:null);crav=selList=null;searchQ="";$("q").value="";goScr("explore");return}
+ else if(m==="hp"){hp=v==="now"?null:v;hpAt=Date.now();if(hp===null)toTop()}
+ else if(m==="all"){mv=null;const [d,s,x]=v.split(".");mfx={km:hf.w?1:0,menu:x==="menu"?1:0};openOnly=!!hf.o;{const D=hp&&hmParts().find(p=>p[0]===hp);at=D&&D[1]>istNow().min?D[2]:null}seenF=hf.n?"not":"all";dom=d;sub=s||(SUBS[d]?SUBS[d][0].id:null);crav=selList=null;searchQ="";$("q").value="";goScr("explore");return}
  else if(m==="guide"){dom="lists";selList=v;sub=crav=null;searchQ="";$("q").value="";goScr("explore");return}
  else if(m==="sav"){dom="saved";sub=v;colF="";searchQ="";$("q").value="";goScr("explore");return}
  else if(m==="col"){dom="saved";sub="sv_saved";colF=v;searchQ="";$("q").value="";goScr("explore");return}
@@ -257,7 +259,7 @@ function mScreen(){
  el.innerHTML=h;el.dataset.h=h;el.dataset.s=scr;if(same)el.querySelectorAll("[data-r]").forEach(r=>{if(X[r.dataset.r])r.scrollLeft=X[r.dataset.r]});if(scr==="world")wMapDraw();
 }
 function mBoot(){
- const tap=e=>{const b=e.target.closest("button,a");if(!b)return;if(b.dataset.m)mAct(b);else if(b.dataset.dom)nav(b);else if(b.dataset.act)onAct(e)};
+ const tap=e=>{const b=e.target.closest("button,a");if(!b)return;if(b.dataset.m)mAct(b);else if(b.dataset.dom)nav(b);else if(b.dataset.act){if(mv&&b.closest("#movin"))mv=null;onAct(e)}};
  for(const id of["scr","mnav","movin","mfbox","mpre"])$(id).onclick=tap;
  $("mov").addEventListener("click",e=>{if(e.target.id==="mov"){mv=null;draw()}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mv){mv=null;draw()}});
@@ -265,18 +267,19 @@ function mBoot(){
  $("movin").onsubmit=async e=>{e.preventDefault();if(e.target.id!=="bkform")return;mvKeep();const f=mv.file;if(!mv.title.trim()&&!f){toast(T("z_bkneed"));return}
   const r={id:Date.now().toString(36),title:mv.title.trim()||f.name||T("z_photo"),kind:mv.kind,date:mv.date,time:mv.time,note:mv.note.trim(),at:new Date().toISOString()};if(f){r.blob=new Blob([await f.arrayBuffer()],{type:f.type});r.fn=f.name}
   try{await bdo("readwrite",s=>s.put(r));mv=null;scr="trips";toast(T("z_saved"));await loadBk();draw()}catch{toast(T("v_full"))}};
- $("movin").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mvq"){e.preventDefault();const g=$("movin").querySelector('[data-m="gofind"]');if(g)mAct(g)}});
+ $("movin").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mvq"){e.preventDefault();const g=$("movin").querySelector('[data-m="gofind"]');if(g)mAct(g)}else if(e.key==="Enter"&&e.target.dataset.go){e.preventDefault();const g=$("movin").querySelector(`.cta[data-m="${e.target.dataset.go}"]`);if(g)mAct(g)}});$("movin").addEventListener("change",e=>{if(e.target.dataset.re){mvKeep();draw()}});
  for(const id of["fcam","ffile"])$(id).onchange=e=>{const f=e.target.files?.[0];e.target.value="";if(!f||!mv)return;if(f.size>15e6){toast(T("z_bigf"));return}mvKeep();mv.file=f;draw()};
  fetch(BASE+"extra.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{if(d){XT=d.p||{};CARDS=new Set(d.cards||[]);if(!isUiBusy())draw()}}).catch(()=>{});
  $("scr").onsubmit=e=>{e.preventDefault();const i=e.target.querySelector("input"),v=i?.value||"";i?.blur();if(e.target.id==="wform")wGo(v);else if(e.target.id==="wask")wAsk(v,0)};
- $("scr").addEventListener("input",e=>{if(e.target.id==="wq")W.q=e.target.value;else if(e.target.id==="waq")W.ask=e.target.value});
- loadBk();logBoot();
+ $("scr").addEventListener("input",e=>{if(e.target.id==="wq")W.q=e.target.value;else if(e.target.id==="waq")W.ask=e.target.value;else if(e.target.id==="hq"){const q=norm(e.target.value).trim();for(const r of $("hist").children)r.hidden=!norm(r.textContent).includes(q)}});
+ tpRead();loadBk();logBoot();
 }
 let mGot=0;const mLoaded=n=>{if(CM)return;mGot|=n;if(mGot===3){mGot=4;checkNews();if(!isUiBusy())draw()}};
 const keepOld=not=>{if(CM||!has())return;oldPlans=[plan,...oldPlans.filter(x=>x!==not&&JSON.stringify(x.stops)!==JSON.stringify(plan.stops))].slice(0,10);jset(PLANS_KEY,oldPlans)};
 const wantAsk=()=>`<div class="rh"><h2>${T("z_wantask")}</h2></div><div class="sq">${askQs().slice(0,3).map(q=>`<button type="button" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`;
-/* ---- Home (v6.4): what can I do now? Every place stands once, rows mix kinds, and three switches work on all rows.
-   Row order is the user's (31 Dec 2026): food, wellness, sports, nightlife, see and shop, lists; own things and events last. ---- */
+/* ---- Home (v6.5): what can I do now? Every place stands once, rows mix kinds, and three switches work on all rows.
+   The rows follow the day (user, 31 Dec 2026): seven parts, cut where the hours of our own list change; two hang on the sunset.
+   Categories, switches and the search bar never move, and every part keeps food, wellness, sports, nightlife and sights. ---- */
 let hf={o:0,w:0,n:0}; // open now, walking distance, not been yet: until the app is closed
 const HM_BED=1290, hmLate=n=>n>=HM_BED||n<300;
 // One of each kind in turn, so a row is not ten surf schools; "first" names the kind that opens the row.
@@ -285,47 +288,101 @@ const blend=(L,key,first)=>{const g=new Map();if(first)g.set(first,[]);for(const
 const oneBeach=L=>{const r=[];for(const x of L){if(kindOf(x.c)==="beach"&&r.some(y=>kindOf(y.c)==="beach"&&km(y.c,x.c)<.6))continue;r.push(x)}return r};
 const hmKind=c=>{const k=kindOf(c);return k==="eat"&&hasCat(c,["cafe"])?"cafe":k};
 const opensAt=(c,dow)=>{const h=((c.wh||{})[dow]||c.open_hours||[]).map(mins).filter(Boolean).map(x=>x[0]);return(c.closed_days||[]).includes(dow)||!h.length?null:Math.min(...h)};
+// Parts of the day: id, start, and the minute a look ahead is worked out for. [rows for this part, rows for the rest of the day]
+let hp=null,hpAt=0,hpSeen=null; // hp = the part tapped by the user; null = now
+const hmParts=()=>{const ss=calcSunsetIst(here.lat,here.lng);return[["early",300,390],["morn",480,540],["lun",660,780],["aft",900,960],["sun",ss-75,ss-30],["eve",ss+30,1200],["late",HM_BED,1350]]};
+const HM_ROWS={
+ early:[["yoga","only","kb","act","beach"],["cb","mas","shop","nig","menu","loc"]],
+ morn:[["kb","cb","mas","act","only"],["yoga","see","shop","nig","menu","loc"]],
+ lun:[["ql","sl","only","mas","menu"],["sw","shop","act","yoga","see","nig","loc"]],
+ aft:[["sw","mas","act","shop","eat"],["yoga","see","nig","menu","loc"]],
+ sun:[["beach","beer","only","fish","mus"],["sw","yoga","mas","shop","act","menu","loc"]],
+ eve:[["fish","din","mus","beer","sw","only"],["mas","shop","menu","act","see","loc"]],
+ late:[["eat","nig","sw"],["kb","yoga","act","mas","see","menu","nigt","loc"]]};
+const HM_OUT=["beach","act","only"]; // go behind the others when rain is likely
+const hmPart=n=>{const D=hmParts();return n<300?"late":D.filter(p=>p[1]<=n).pop()[0]};
+// The page does not turn over under a reading thumb: a new part waits until the user is back at the top, 15 minutes at most.
+const hmNow=n=>{const p=hmPart(n),t=Date.now();if(hp&&t-hpAt>18e5)hp=null;if(hpSeen&&hpSeen.p!==p&&scrollY>300&&t-hpSeen.t<9e5)return hpSeen.p;hpSeen={p,t};return p};
+setInterval(()=>{if(!CM&&scr==="home"&&here&&P.length&&!mv&&!document.hidden&&hpSeen&&hpSeen.p!==hmPart(istNow().min))draw()},3e4);
+document.addEventListener("visibilitychange",()=>{if(!CM&&!document.hidden&&scr==="home"&&here&&P.length&&!mv)draw()});
+// Open for a short time only: a temple's morning, nets coming in, a lunch house that shuts at four.
+const span=(c,dow,t)=>{const H=((c.wh||{})[dow]||c.open_hours||[]).map(mins).filter(Boolean),r=H.find(x=>x[0]<=t&&t<x[1]);return r?{now:r[1]-r[0],all:H.reduce((a,x)=>a+x[1]-x[0],0)}:null};
+const shortNow=(c,dow,t)=>{const s=span(c,dow,t);return!!s&&(["eat","cafe"].includes(hmKind(c))?s.all<=300:(inTab(c,"explore")&&!notSight(c)||kindOf(c)==="boat")&&!["market","shopping","festival"].includes(c.category)&&s.now<=420)};
+// Nothing but ice cream or cake is no kitchen.
+const onlySweet=c=>c.category==="snack"&&!!c.sw&&!c.sw.local&&!(c.cats||[]).length;
+const dish=(c,...a)=>(c.di||[]).some(d=>a.includes(d));
+const keralaBrk=c=>dish(c,"dosa","idli","appam","idiyappam","puttu")||hasCu(c,"south_indian"),localLunch=c=>c.category==="food"||dish(c,"dosa","idli","thali","chaat","congee")||["south_indian","kerala"].some(k=>hasCu(c,k));
 function todayCards(n){
  const H=[],rn=wxData&&wxData.rn&&wxData.rn.p>=60&&watch.rain?wxData.rn:null,ss=calcSunsetIst(here.lat,here.lng),toSS=ss-n;
  if(has()&&dayOff(plan.day)===0){const x=plan.stops.find(s=>s.t>=n-20),c=x&&P.find(p=>pid(p)===x.k);if(c){const tr=travel(km(here,c));H.push(mcard("cal",T("hm_next").replace("{t}",hh(x.t%1440)).replace("{n}",()=>esc(c.name)),T(tr.mode==="walk"?"hm_walk":"hm_ride").replace("{m}",tr.min),'data-act="plan"',1))}}
  for(const b of(bks||[]).filter(b=>b.date&&(dayOff(b.date)===0&&(!b.time||mins(b.time+"-23:59")?.[0]>=n-60)||dayOff(b.date)===1&&n>=960)).slice(0,2))H.push(mcard("mark",`${T(dayOff(b.date)?"p_tom":"p_tod")}${b.time?" "+esc(b.time):""}: ${esc(b.title)}`,T("bk_"+b.kind),`data-m="bkopen" data-v="${b.id}"`,1));
  if(rn)H.push(mcard("cloud",T("z_rain").replace("{t}",hh(rn.h*60%1440)).replace("{p}",rn.p),T("z_rain2"),`data-m="ask" data-v="${esc(T("z_q_rain"))}"`,1));
- else if(watch.sun&&toSS>=15&&toSS<=120)H.push(mcard("sight",T("z_sun").replace("{t}",hh(ss)).replace("{m}",Math.round(toSS/5)*5),T("z_sun2"),`data-m="ask" data-v="${esc(T("z_q_sun"))}"`,1));
+ else if(watch.sun&&toSS>75&&toSS<=120)H.push(mcard("sight",T("z_sun").replace("{t}",hh(ss)).replace("{m}",Math.round(toSS/5)*5),T("z_sun2"),`data-m="ask" data-v="${esc(T("z_q_sun"))}"`,1));
  const ev=P.filter(c=>c.ev===todayKey()&&okC(c));if(ev.length)H.push(mcard("music",T(ev.length===1?"hm_ev1":"hm_ev").replace("{n}",ev.length),"",'data-m="events"',1));
- return H.slice(0,3).join("");
+ return tpToday3(n)+H.slice(0,3).join("");
 }
 function homeHtml(){
- const N=istNow(),n=N.min,late=hmLate(n),tDow=planDow(n<300?0:1),used=new Set(),H=[],nm=tabName,any=hf.o||hf.w||hf.n;
+ const N=istNow(),rn=N.min,D=hmParts(),cur=hmNow(rn);if(hp===cur)hp=null;
+ // X: the part shown, the minute and weekday every row is worked out for. A part that is over today means tomorrow.
+ const part=hp||cur,pi=D.findIndex(p=>p[0]===part),pre=!!hp,tom=pre&&rn>=300&&D[pi][1]<=rn,n=pre?D[pi][2]:rn,dow=pre?planDow(tom?1:0):N.dow,late=part==="late",dark=late||part==="eve",tDow=pre?planDow(tom?2:1):planDow(n<300?0:1);
+ const used=new Set(),H=[],nm=tabName,any=hf.o||hf.w||hf.n;
  const ok=c=>!c.ev&&!used.has(pid(c))&&(!hf.n||!isBeen(pid(c)));
- // Places for one row, best first. "evening" looks at 20:30; after 21:30 the day rows look at tomorrow morning.
- const get=(f,{open,evening,tmw,mix,first,max=8}={})=>{const t=hf.o?null:evening&&n<1230&&n>=300?1230:tmw&&late?600:null,q=km0=>mFind(c=>ok(c)&&f(c),{n:60,open:!!(open||hf.o),max:km0,t,dow:t===600?tDow:null});let L=q(hf.w?1:6);if(L.length<3&&!hf.w)L=q(12);L=L.sort((a,b)=>(isBeen(pid(a.c))?1:0)-(isBeen(pid(b.c))?1:0));
-  return oneBeach(mix?blend(L,mix,first):L).slice(0,max).map(x=>({...x,o:openState(x.c,N.dow,n)}))};
- const put=(id,t,L,all,s2,why)=>{const h=rail(id,t,L,all,s2,why,any?1:3);if(h){L.forEach(x=>used.add(pid(x.c)));H.push(h)}};
- // At night a closed place says when it opens again, not just "Closed".
- const again=late&&!hf.o?c=>{const o=openState(c,N.dow,n),a=opensAt(c,tDow);return o.st==="closed"&&a!=null?T(n<300?"hm_at":"hm_tat").replace("{h}",hh(a)):""}:0;
+ // What a card says about its hours. Ahead of time it gives the window; at night it says when a closed place opens again.
+ const say=(c,o)=>{if(pre)return o.st==="open"?(o.until!=null?T("s_til").replace("{h}",hh(o.until)):T("hm_then")):o.st==="closed"&&o.opens!=null?T("hm_at").replace("{h}",hh(o.opens)):"";
+  if(dark&&!hf.o&&o.st==="closed"&&o.opens==null){const a=opensAt(c,tDow);return a!=null?T(n<300?"hm_at":"hm_tat").replace("{h}",hh(a)):""}return""};
+ // Places for one row, best first. "eve" looks at 20:30; after dark "tmw" looks at tomorrow 10:00.
+ // "lead": minutes a place must stay open to be worth going to. What shuts within the half hour goes to the end of any row.
+ const get=(f,{open,eve,tmw,mix,first,soon,lead=0,max=8}={})=>{const t=hf.o?n:eve&&n<1230&&n>=300?1230:tmw&&dark?600:n,dw=tmw&&dark&&!hf.o?tDow:dow,q=km0=>mFind(c=>ok(c)&&f(c),{n:60,open:!!(open||hf.o),max:km0,t,dow:dw});let L=q(hf.w?1:6);if(L.length<3&&!hf.w)L=q(12);
+  const op=x=>x.o.st==="open"?0:x.o.opens??2000,left=x=>{const o=openState(x.c,dow,n);return o.st==="open"&&o.until!=null?(o.until-n+1440)%1440:9e3};if(lead)L=L.filter(x=>left(x)>=lead);
+  L=L.sort((a,b)=>(tmw&&dark?0:(left(a)<30?1:0)-(left(b)<30?1:0))||(soon?op(a)-op(b):0)||(isBeen(pid(a.c))?1:0)-(isBeen(pid(b.c))?1:0));
+  return oneBeach(mix?blend(L,mix,first):L).slice(0,max).map(x=>{const o=openState(x.c,dow,n);return{...x,o,s:say(x.c,o)}})};
+ const put=(id,t,L,all,s2,why,min=3)=>{const h=rail(id,t,L,all,s2,why,any?1:min);if(h){L.forEach(x=>used.add(pid(x.c)));H.push(h)}};
+ const at=t=>T(pre?"hm_opat":"z_r_open").replace("{h}",hh(t)),meal=(m,ks,f)=>c=>inTab(c,"eat")&&ks.includes(hmKind(c))&&!onlySweet(c)&&(!m||matchesFilter(c,"eat",m,null,null))&&(!f||f(c));
+ // Restaurants first; cafes, then bars that serve food, step in only when little else is open.
+ const fill=(m,f,o={open:true,lead:30})=>{let L=get(meal(m,["eat"],f),o);for(const k of["cafe","night"])if(L.length<4)L=L.concat(get(meal(m,[k],c=>(!f||f(c))&&(k!=="cafe"||swOf(c,{sw:SW_ALL})!==2)),o).slice(0,8-L.length));return L};
+ const open=!late;
+ const R={
+  kb:()=>put("kb",T("hr_kb"),part==="early"?get(meal("breakfast",["eat","cafe"],keralaBrk),{soon:1}):get(meal("breakfast",["eat","cafe"],keralaBrk),{open,tmw:1}),"eat.breakfast",T("hr_kb2")),
+  cb:()=>put("cb",T("hr_cb"),get(meal("breakfast",["eat","cafe","night"]),part==="early"?{soon:1}:{open:true}),"eat.breakfast",T("hr_cb2")),
+  ql:()=>put("ql",T("hr_ql"),fill("",localLunch),"eat.lunch",T("hr_ql2")),
+  sl:()=>put("sl",T("hr_sl"),fill("lunch"),"eat.lunch",at(n)),
+  fish:()=>put("fish",T("hr_fish"),get(c=>["eat","night"].includes(hmKind(c))&&TAGS.seafood[1](c),{open:true,lead:30}),"eat.dinner",at(n)),
+  din:()=>put("din",T("hr_din"),fill("dinner"),"eat.dinner",at(n)),
+  eat:()=>put("eat",T(late?"hr_late":"hr_eat"),fill(""),"eat",at(n)),
+  sw:()=>put("sw",T(part==="eve"||late?"hr_des":"z_r_sw"),get(part==="eve"||late?c=>swOf(c,{sw:SW_ALL})===2&&hmKind(c)!=="night":c=>hmKind(c)==="cafe"||swOf(c,{sw:SW_ALL})===2&&kindOf(c)!=="night",{open:true}),"eat.all_sweet",at(n)),
+  menu:()=>put("menu",T("z_r_menu"),get(c=>!!MENU.menus[c.name]),"eat..menu",T("z_r_menu2")),
+  // When most are shut for the day the row turns to tomorrow instead of vanishing.
+  mas:()=>{const f=c=>c.category==="wellness"&&ofs(c,"massage","ayurveda"),L=["early","late"].includes(part)?[]:get(f,{open:true,lead:60});if(L.length>2||L.length&&any)put("mas",T("hr_mas"),L,"wellness.massage",part==="lun"?T("hr_mas2"):part==="aft"||part==="sun"?T("hr_mas3"):"");else put("mas",T(part==="eve"?"hr_mas_t":"hr_mas"),get(f,{tmw:1,soon:part==="early"}),"wellness.massage")},
+  yoga:()=>put("yoga",T("hr_yoga"),get(c=>["yoga","breathwork"].includes(c.category),{open:part==="early"||part==="sun",tmw:1,lead:part==="sun"?60:0}),"wellness.yoga",T("hr_yoga2")),
+  act:()=>put("act",T(dark?"hr_act_t":"z_r_act"),get(c=>inTab(c,"active")&&!c.spot&&!["yoga","well","ayur"].includes(kindOf(c)),{tmw:1,mix:c=>{const k=kindOf(c);return["surf","boat"].includes(k)?k:"g"}}),"active.all_act"),
+  beach:()=>put("beach",T(part==="sun"?"hr_sun":"hr_walk"),get(TAGS.beach[1],{}),"explore.beaches",""),
+  only:()=>put("only",T("hr_only"),get(c=>shortNow(c,dow,n),{open:true,lead:30}),"",T(dark||part==="sun"?"hr_only3":"hr_only2"),0,2),
+  shop:()=>put("shop",T("hr_shop"),get(c=>hmKind(c)==="shop",{open:part!=="early"&&part!=="morn",soon:1}),"explore.markets","",0,2),
+  see:()=>put("see",T(dark?"hr_see_t":"z_r_see"),get(c=>inTab(c,"explore")&&c.category!=="festival",{tmw:1,mix:kindOf}),"explore.all_exp"),
+  beer:()=>homeDry(tom,n)||put("beer",T("hr_beer"),get(c=>dish(c,"beer"),{open:true,lead:30}),"night.bars",T("hr_beer2")),
+  mus:()=>put("mus",T("hr_mus"),get(c=>ofs(c,"live_music"),{open:true,lead:30}),"night.music",T("hr_mus2"),0,2),
+  nig:()=>put("nig",nm("night"),get(c=>inTab(c,"night")&&!c.ev,late?{open:true,lead:30}:{eve:1}),"night.all_night",homeDry(tom,n)?T("ho_dry2"):T(late?"hr_nig2":"hm_nig")),
+  nigt:()=>{if(!H.some(x=>x.includes('data-r="nig"')))put("nig",nm("night"),get(c=>inTab(c,"night")),"night.all_night",T("hr_nigt"))},
+  loc:()=>put("loc",T("z_r_loc"),get(c=>c.sg&&!c.spot,{max:10,mix:hmKind}),"lists","",c=>c.sg)};
  const CH=[["eat","eat"],["wellness","well"],["active","surf"],["night","night"],["explore","sight"]];
- H.push(`<div class="hgrid">${CH.map(([d,i])=>`<button type="button" data-m="sheet" data-v="${d}">${ic(i)}<span>${esc(nm(d))}</span></button>`).join("")}</div><div class="hfl" role="group" aria-label="${T("filters")}">${[["o","hm_open"],["w","hm_foot"],["n","hm_new"]].map(([k,l])=>`<button type="button" class="chip" data-m="hf" data-v="${k}" aria-pressed="${!!hf[k]}">${T(l)}</button>`).join("")}</div>`);
- H.push(todayCards(n));const start=H.length;
- const meal=n<300||n>=1320?null:n<660?["breakfast","z_r_brk"]:n<960?["lunch","z_r_lun"]:["dinner","z_r_din"];
- // Food holds restaurants; cafes have their own row and bars theirs, and they step in only when little else is open.
- const food=ks=>c=>inTab(c,"eat")&&ks.includes(hmKind(c))&&(!meal||matchesFilter(c,"eat",meal[0],null,null));let F=get(food(["eat"]),{open:true});for(const k of["cafe","night"])if(F.length<4)F=F.concat(get(food([k]),{open:true}).slice(0,8-F.length));
- put("meal",nm("eat"),F,meal?"eat."+meal[0]:"eat",meal?`${T(meal[1])}. ${T("z_r_open")}`:T("z_r_open"));
- H.push(`<div class="chrow" data-r="hq">${askQs().slice(0,4).map(q=>`<button type="button" class="chip" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`);const ask=H.length-1;
- put("sw",T("z_r_sw"),get(c=>hmKind(c)==="cafe"||swOf(c,{sw:SW_ALL})===2&&kindOf(c)!=="night",{open:n>540&&n<HM_BED}),"eat.all_sweet");
- put("menu",T("z_r_menu"),get(c=>!!MENU.menus[c.name]),"eat..menu",T("z_r_menu2"));
- put("well",nm("wellness"),get(c=>ofs(c,"massage","ayurveda","yoga")&&["wellness","yoga"].includes(c.category),{open:n>420&&n<1200,tmw:1,mix:c=>c.category==="wellness"&&ofs(c,"massage")?"m":"y",first:"m"}),"wellness.all_well",T("z_r_well"),again);
- put("act",nm("active"),get(c=>inTab(c,"active")&&!c.spot,{tmw:1,mix:c=>{const k=kindOf(c);return["surf","boat"].includes(k)?k:"g"}}),"active.all_act",T("z_r_act"),again);
- put("nig",nm("night"),get(c=>inTab(c,"night")&&!c.ev,{evening:1}),"night.all_night",T(late?"z_r_open":"hm_nig"));
- put("see",nm("explore"),get(c=>inTab(c,"explore")&&!c.ev,{tmw:1,mix:kindOf}),"explore.all_exp",T("z_r_see"),again);
- put("loc",T("z_r_loc"),get(c=>c.sg&&!c.spot,{max:10,mix:hmKind}),"lists","",c=>c.sg);
+ H.push(`<div class="hgrid">${CH.map(([d,i])=>`<button type="button" data-m="sheet" data-v="${d}">${ic(i)}<span>${esc(nm(d))}</span></button>`).join("")}</div><div class="hfl" role="group" aria-label="${T("filters")}">${[["o",pre?"hm_then":"hm_open"],["w","hm_foot"],["n","hm_new"]].map(([k,l])=>`<button type="button" class="chip" data-m="hf" data-v="${k}" aria-pressed="${!!hf[k]}">${T(l)}</button>`).join("")}</div>`);
+ // The day from here on: now first, then what comes next, tomorrow's parts last.
+ const ci=D.findIndex(p=>p[0]===cur),seq=D.map((_,i)=>D[(ci+i)%7]),h0=m=>hh(Math.round(m/15)*15%1440),next=D[(pi+1)%7][1];
+ H.push(`<div class="hpt"><div class="hps" role="group" aria-label="${T("hp_h")}">${seq.map((p,i)=>`<button type="button" data-m="hp" data-v="${i?p[0]:"now"}" aria-pressed="${p[0]===part}"><b>${T(i?"hp_"+p[0]:"hp_now")}</b><small>${i?h0(p[1]):T("hp_"+p[0])}</small></button>`).join("")}</div><p>${T(part==="eve"&&homeDry(tom,n)?"hh_evd":"hh_"+part).replace("{t}",hh(D[4][2]+30))}${pre?` <b>${T(tom?"hm_pre_t":"hm_pre").replace("{h}",hh(n))}</b>`:""}</p></div>`);
+ if(!pre)H.push(todayCards(rn));const start=H.length;let ask=-1;
+ const chips=()=>`<div class="chrow" data-r="hq">${askQs(part).slice(0,4).map(q=>`<button type="button" class="chip" data-m="ask" data-v="${esc(q)}">${ic("spark")}${esc(q)}</button>`).join("")}</div>`;
+ let [A,B]=HM_ROWS[part];const wetNow=!pre&&wet(0);if(wetNow)A=[...A.filter(x=>!HM_OUT.includes(x)),...A.filter(x=>HM_OUT.includes(x))];
+ for(const id of A){const l=H.length;R[id]();if(ask<0&&H.length>l){ask=H.length;H.push(chips())}}
+ if(ask<0){if(late&&!any)H.push(`<p class="hno">${T("hm_shut")}</p>`);H.push(chips())}
+ const k=H.length;for(const id of B)R[id]();if(H.length>k)H.splice(k,0,`<p class="hdv"><span>${T(late?"hm_rest_t":"hm_rest")}</span></p>`);
  if(prefs.t.length)put("you",T("hm_you"),get(c=>prefB(c)>0,{max:10}),"");
- if(any&&H.length===start+1){H.splice(ask,1);H.push(`<div class="empty">${T("hm_none")}<br><button type="button" class="btn" data-m="hf" data-v="x">${T("hm_clear")}</button></div>`)}
+ if(any&&!H.slice(start).some(x=>x.includes('class="prl"'))){H.length=start;H.push(`<div class="empty">${T("hm_none")}<br><button type="button" class="btn" data-m="hf" data-v="x">${T("hm_clear")}</button></div>`)}
  H.push(`<div class="rh"><h2>${T("z_guides")}</h2></div>${guidesHtml(4)}`);
- const at=k=>String((recent[k]||{}).at||(saved[k]||{}).at||""),mine=P.filter(c=>{const k=pid(c);return(saved[k]||recent[k])&&okC(c)}).sort((a,b)=>(saved[pid(b)]?1:0)-(saved[pid(a)]?1:0)||at(pid(b)).localeCompare(at(pid(a)))).slice(0,10).map(c=>({c,k:km(here,c),o:openState(c,N.dow,n)}));
+ const seenAt=k=>String((recent[k]||{}).at||(saved[k]||{}).at||""),mine=P.filter(c=>{const k=pid(c);return(saved[k]||recent[k])&&okC(c)}).sort((a,b)=>(saved[pid(b)]?1:0)-(saved[pid(a)]?1:0)||seenAt(pid(b)).localeCompare(seenAt(pid(a)))).slice(0,10).map(c=>({c,k:km(here,c),o:openState(c,N.dow,rn)}));
  H.push(`<div class="rh"><h2>${T("z_mine")}</h2></div>`+(prefs.done?"":mcard("spark",T("z_setup"),T("z_setup2"),'data-m="quiz"'))+mcard("cal",has()?T("p_yours"):T("z_plan"),has()?`${dayLbl(dayOff(plan.day))}, ${plan.stops.length} ${T("p_stops")}`:T("p_sub0"),has()?'data-act="plan"':'data-m="newplan"')+`<div class="duo">${mcard("up",T("z_bk"),"",'data-m="addbk"')}${mcard("plus",T("z_found"),"",'data-m="found"')}</div>`);
  if(mine.length)H.push(rail("mine",T("hm_mine"),mine,"saved.sv_saved","",0,1));
  const ev=P.filter(c=>c.ev&&okC(c)).sort((a,b)=>a.ev<b.ev?-1:1).map(c=>({c,k:km(here,c),o:{}}));if(ev.length)H.push(rail("ev",T("z_r_ev"),ev,"","",0,1));
- H.push(`<div class="rh"><h2>${T("z_more")}</h2></div><div class="mch"><button type="button" class="chip" data-m="world">${ic("globe")}${T("w_h")}</button><button type="button" class="chip" data-m="stay">${ic("mark")}${T("z_c_stay")}</button><button type="button" class="chip" data-m="fly">${ic("go")}${T("z_c_fly")}</button></div>`);
+ H.push(`<div class="rh"><h2>${T("z_more")}</h2></div><div class="mch"><button type="button" class="chip" data-m="t_mapa">${ic("map")}${T("tr_map0")}</button><button type="button" class="chip" data-m="world">${ic("globe")}${T("w_h")}</button><button type="button" class="chip" data-m="stay">${ic("mark")}${T("z_c_stay")}</button><button type="button" class="chip" data-m="fly">${ic("go")}${T("z_c_fly")}</button></div>`);
  return H.join("");
 }
 /* ---- v6.2: what the user taps, kept on this phone only, so the page can be arranged around it (user, 31 Dec 2026).
@@ -336,7 +393,7 @@ const logKeep=()=>{try{localStorage.setItem(LOG_KEY,JSON.stringify(ulog))}catch{
 const logAt=()=>mv?"sheet "+mv.t:cardOpen?"card":planOpen?"plan":menuOpen?"menu":scr==="explore"?"explore "+dom+(sub?" "+sub:""):scr;
 function logDo(what,k){if(CM||!ulog.on)return;const c=k&&P.find(x=>pid(x)===k),r=[Math.round(Date.now()/1000),what,logAt()];if(c)r.push(c.name);ulog.e.push(r);if(ulog.e.length>LOG_MAX)ulog.e=ulog.e.slice(-LOG_MAX);logKeep()}
 // The words of a button that may hold the user's own text (a collection, a question, a booking) are left out.
-const LOG_V=new Set(["tab","all","sheet","sav","who","when","far","pick","pday","ppart","plike","tag","pwho","pfar","bkk","fk","fkm","fbu","frate","guide","untag","hf","aim"]);
+const LOG_V=new Set(["tab","all","sheet","sav","who","when","far","pick","pday","ppart","plike","tag","pwho","pfar","bkk","fk","fkm","fbu","frate","guide","untag","hf","hp","aim"]);
 function logTap(e){
  const b=e.target.closest?.("button,a,summary");if(!b||b.disabled)return;const d=b.dataset,h=b.getAttribute("href")||"";let w,k=d.k;
  if(h){w=/^tel:/.test(h)?"call":/wa\.me|whatsapp/.test(h)?"whatsapp":/google\.[^/]+\/maps|maps\.app|maps\.google/.test(h)?"directions":/instagram/.test(h)?"instagram":"website";k=k||cardOpen}
@@ -452,6 +509,7 @@ function aiAskBody(raw,a,th,item){
  const N=istNow(),tm=planDow(1),q=parseAsk(raw).q||"",L=aiPick(raw,a,130),ss=calcSunsetIst(here.lat,here.lng),w=wxData||{};
  const head=[`NOW: ${N.dow} ${todayKey()} ${hh(N.min)} in Varkala. Sunset ${hh(ss)}.${w.wave!=null?` Waves ${w.wave.toFixed(1)} m.`:""}${w.rn?` Highest rain chance in the next six hours ${w.rn.p}%.`:" Weather unknown."}`];
  const ta=prefs.t.map(t=>I18N.en["tg_"+t]).filter(Boolean);if(ta.length||prefs.who)head.push(`TASTE: likes ${ta.join(", ")||"not said"}${prefs.who?"; travels: "+I18N.en["wh_"+prefs.who]:""}${prefs.far===1?"; prefers walking distance":""}.`);
+ {const t=tp(),i=t&&tpIsHome(t.towns[0])?tpToday(t):-1,L=i<0?[]:[i,i+1].filter(n=>(t.days[n]||[]).some(s=>s.k)).map(n=>`${tpDt(t,n)}: ${t.days[n].filter(s=>s.k).map(s=>hh(s.t)+" "+tpSN(s)).join("; ")}`);if(L.length)head.push(`TRIP DAYS, already chosen: ${L.join(". ")}.`)}
  if(has())head.push(`PLAN for ${plan.day}: ${plan.stops.map(x=>`${hh(x.t%1440)} ${P.find(c=>pid(c)===x.k)?.name||"?"}`).join("; ")}.`);
  const at=(th.l||[]).indexOf(item),hist=(th.l||[]).slice(Math.max(0,at-3),Math.max(0,at)).map(y=>({q:y.q,a:y.ai||y.a})).map(it=>`Guest: ${it.q}\nYou: ${(it.a?.x||"").slice(0,300)}${(it.a?.k||[]).length?` [${it.a.k.slice(0,6).map(k=>P.find(c=>pid(c)===k)?.name).filter(Boolean).join("; ")}]`:""}`);
  if(hist.length)head.push("EARLIER:\n"+hist.join("\n"));
@@ -578,7 +636,7 @@ const W_AREA=/^(country|state|region|province|archipelago|state_district|county|
 async function wFind(q){
  const L=(await wGet(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&extratags=1&accept-language=en&q=${encodeURIComponent(q)}`)).filter(x=>["place","boundary","natural"].includes(x.category)&&!/^(postcode|house|road|neighbourhood|square|plot)$/.test(x.addresstype)),out=[];
  for(const x of L){const la=+x.lat,ln=+x.lon,b=x.boundingbox.map(Number),a=x.address||{},n=x.name||q;if(out.some(o=>norm(o.name)===norm(n)&&wKm(o.la,o.ln,la,ln)<70))continue;
-  out.push({name:n,sub:[...new Set([a.state||a.region||a.county,a.country])].filter(y=>y&&y!==n).join(", "),co:a.country||"",la:+la.toFixed(5),ln:+ln.toFixed(5),wd:x.extratags?.wikidata||"",area:W_AREA.test(x.addresstype)?x.addresstype:"",half:wKm(b[0],b[2],b[1],b[3])/2,imp:x.importance||0})}
+  out.push({name:n,sub:[...new Set([a.state||a.region||a.county,a.country])].filter(y=>y&&y!==n).join(", "),co:a.country||"",cc:a.country_code||"",la:+la.toFixed(5),ln:+ln.toFixed(5),wd:x.extratags?.wikidata||"",area:W_AREA.test(x.addresstype)?x.addresstype:"",half:wKm(b[0],b[2],b[1],b[3])/2,imp:x.importance||0})}
  return out;
 }
 async function wGo(q){
@@ -600,7 +658,7 @@ async function wOpen(t,run=++wRun){
  W.busy=T("w_b_map");draw();const[els]=await Promise.all([wPlaces(t),wWx(t),wWarn(t)]);if(run!==wRun)return;
  let p=wJoin(els?wOsm(els,t):[],g);if(!p.length){W.busy="";W.msg=T(els&&!gErr?"w_e_empty":"w_e_net").replace("{q}",t.name);draw();return}
  W.busy=T("w_b_photo");draw();p=wRank(p,t);await wFacts(p).catch(()=>{});if(run!==wRun)return;p=wRank(p.map(x=>({cu:[],...x})),t);
- const n={id:"w"+Date.now().toString(36),name:t.name,sub:t.sub||"",co:t.co||"",la:t.la,ln:t.ln,wd:t.wd||"",at:Date.now(),p,gt:g?.t||"",x:g?wIntro(g.w):"",no:els?0:1,sv:old?.sv||{},ai:[],wx:t.wx,wa:t.wa||(g?wWarnOf(g.w):"")};
+ const n={id:"w"+Date.now().toString(36),name:t.name,sub:t.sub||"",co:t.co||"",cc:t.cc||"",la:t.la,ln:t.ln,wd:t.wd||"",at:Date.now(),p,gt:g?.t||"",x:g?wIntro(g.w):"",no:els?0:1,sv:old?.sv||{},ai:[],wx:t.wx,wa:t.wa||(g?wWarnOf(g.w):"")};
  wTowns=[n,...wTowns.filter(x=>x!==old)].slice(0,6);wKeep();wShow(n,1);
 }
 function wShow(t,fresh){W.busy="";W.msg="";W.c=null;W.cur=t.id;W.all={};W.ask="";wTowns=[t,...wTowns.filter(x=>x!==t)];wKeep();scr="world";toTop();draw();
@@ -642,7 +700,7 @@ async function wAsk(raw,days){
 
 /* Drawing */
 const wIc=p=>(W_G.find(g=>g[0]===p.g)||W_G[0])[1],wDist=p=>p.k==null?"":p.k<1?`${Math.round(p.k*100)*10} m`:`${p.k.toFixed(1)} km`;
-const wCard=(t,i,why,big)=>{const p=t.p[i];if(!p)return"";const sv=!!t.sv[p.n];return`<div class="pc${big?" w":""}"><button type="button" data-m="wp" data-v="${i}"><span class="im">${p.im?`<img src="${esc(p.im)}" alt="" loading="lazy">`:ic(wIc(p))}</span><b>${esc(p.n)}</b><span class="l2">${wKindT(p)}${p.k!=null?` · ${wDist(p).replace(" ","\u00a0")}`:""}</span>${why?`<span class="l2"><span class="rs2">${esc(why)}</span></span>`:""}</button><button type="button" class="hb" data-m="wsave" data-v="${i}" aria-pressed="${sv}" aria-label="${T(sv?"sv_is":"sv_do")}: ${esc(p.n)}">${ic("heart")}</button></div>`};
+const wCard=(t,i,why,big)=>{const p=t.p[i];if(!p)return"";const sv=!!t.sv[p.n];return`<div class="pc${big?" w":""}"><button type="button" data-m="wp" data-v="${i}"><span class="im">${p.im?`<img src="${esc(p.im)}" alt="" loading="lazy">`:ic(wIc(p))}</span><b>${esc(p.n)}</b><span class="l2">${wKindT(p)}${p.k!=null?` · ${wDist(p).replace(" ","\u00a0")}`:""}</span>${why?`<span class="l2"><span class="rs2">${esc(why)}</span></span>`:""}</button><button type="button" class="hb" data-m="wsave" data-v="${i}" aria-pressed="${sv}" aria-label="${T(sv?"sv_is":"sv_do")}: ${esc(p.n)}">${ic("heart")}</button><button type="button" class="adb" data-m="t_wadd" data-v="${t.id}.${i}" aria-label="${T("tr_addh").replace("{n}",()=>esc(p.n))}">${ic("plus")}</button></div>`};
 const wLine=(t,i,pre)=>{const p=t.p[i];if(!p)return"";const l=[wKindT(p),p.cu&&p.cu.slice(0,2).join(", ").replace(/_/g," "),wDist(p)].filter(Boolean).join(" · ");return`<div class="bk"><button type="button" class="rowb" data-m="wp" data-v="${i}"><span class="tile">${p.im?`<img src="${esc(p.im)}" alt="" loading="lazy">`:ic(wIc(p))}</span><span class="tx"><span class="nm">${esc(p.n)}</span><span class="l2">${pre?`<b>${esc(pre[0])}</b>${pre[0]?" · ":""}`:""}${esc(l)}</span>${pre&&pre[1]?`<span class="l2">${esc(pre[1])}</span>`:p.gd&&p.d&&!pre?`<span class="l2 one">${esc(p.d)}</span>`:""}</span></button></div>`};
 const wAns=(t,a,i)=>`<div class="qa">${a.q?`<div class="me">${esc(a.q)}</div>`:""}<div class="an">${a.w?`<p class="mut aiw" role="status">${ic("spark")}${T("w_ai_w")}</p>`:a.e?`<p class="mut">${T("w_ai_e")}</p>`:`${a.x?`<p>${esc(a.x)}</p>`:""}${(a.k||[]).length?`<div class="prl" data-r="wa${i}">${a.k.map(x=>wCard(t,x.i,x.y,1)).join("")}</div>`:""}${(a.d||[]).map((d,n)=>`<h3>${T("w_day").replace("{n}",n+1)}${d.h?`: ${esc(d.h.replace(/^(?:day|g\u00fcn) ?\d+ ?[:.-]? ?/i,""))}`:""}</h3>${d.s.map(x=>wLine(t,x.i,[x.a?T("w_at_"+x.a):"",x.y])).join("")}<a class="chip wrt" target="_blank" rel="noopener" href="${esc(wRoute(t,d.s))}">${ic("go")}${T("w_route")}</a>`).join("")}<p class="mut">${T("w_ai_by")}</p>`}</div></div>`;
 const wRoute=(t,S)=>{const p=S.map(x=>t.p[x.i]).map(x=>`${x.n}, ${t.name}`);return`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(p[0])}&destination=${encodeURIComponent(p[p.length-1])}${p.length>2?`&waypoints=${encodeURIComponent(p.slice(1,-1).join("|"))}`:""}`};
@@ -651,16 +709,16 @@ function worldHtml(){
  const t=wT(),bk=`<div class="hl" style="padding-top:10px"><button type="button" class="txb" data-m="${t||W.c||W.busy?"whome":"tab"}" data-v="home">${ic("chev","ic wbk")}${T(t||W.c||W.busy?"w_new":"mt_home")}</button></div>`;
  if(W.busy)return`${bk}<div class="empty aiw" role="status">${ic("globe")}<p>${esc(W.busy)}</p></div>`;
  if(W.c){const c=W.c;return`${bk}<h1 class="big">${esc(c.name)}</h1>${wWarnBox(c.wa,c.gt)}${c.x&&c.x.slice(0,40)!==(c.wa||"").slice(0,40)?`<p>${esc(c.x)}</p>`:""}<div class="rh"><div><h2>${T("w_c_h")}</h2><span class="mut">${T("w_c_s")}</span></div></div>${c.l.map((x,i)=>`<div class="bk"><button type="button" class="rowb" data-m="wtown" data-v="${i}"><span class="tile">${x.im?`<img src="${esc(x.im)}" alt="" loading="lazy">`:ic("pin")}</span><span class="tx"><span class="nm">${esc(x.n)}</span><span class="l2">${esc(x.d||"")}</span></span></button></div>`).join("")}${wSrc(c.gt)}`}
- if(!t)return`${bk}<h1 class="big">${T("w_h")}</h1><p class="mut" style="margin:0">${T("w_s")}</p>${wForm()}${W.msg?`<p class="wmsg" role="alert">${esc(W.msg)}</p>`:""}${wTowns.length?`<div class="rh"><div><h2>${T("w_last")}</h2><span class="mut">${T("w_last2")}</span></div></div>${wTowns.map(x=>`<div class="bk"><button type="button" class="rowb" data-m="wold" data-v="${x.id}"><span class="tx"><span class="nm">${esc(x.name)}</span><span class="l2">${esc(x.sub)} · ${x.p.length} ${T("places")}</span></span></button><button type="button" class="hb" style="border:0;width:44px" data-m="wdel" data-v="${x.id}" aria-label="${T("co_del")}: ${esc(x.name)}">${ic("bin")}</button></div>`).join("")}`:""}<p class="mut" style="margin-top:20px">${T("w_priv")}</p>`;
+ if(!t)return`${bk}<h1 class="big">${T("w_h")}</h1><p class="mut" style="margin:0">${T("w_s")}</p>${wForm()}${here&&!here.man?`<button type="button" class="chip" style="margin-top:12px" data-m="t_where">${ic("pin")}${T("tr_where")}</button><p class="mut" style="margin:6px 0 0">${T("tr_where2")}</p>`:""}${W.msg?`<p class="wmsg" role="alert">${esc(W.msg)}</p>`:""}${wTowns.length?`<div class="rh"><div><h2>${T("w_last")}</h2><span class="mut">${T("w_last2")}</span></div></div>${wTowns.map(x=>`<div class="bk"><button type="button" class="rowb" data-m="wold" data-v="${x.id}"><span class="tx"><span class="nm">${esc(x.name)}</span><span class="l2">${esc(x.sub)} · ${x.p.length} ${T("places")}</span></span></button><button type="button" class="hb" style="border:0;width:44px" data-m="wdel" data-v="${x.id}" aria-label="${T("co_del")}: ${esc(x.name)}">${ic("bin")}</button></div>`).join("")}`:""}<p class="mut" style="margin-top:20px">${T("w_priv")}</p>`;
  const w=t.wx,H=[`${bk}<h1 class="big">${esc(t.name)}</h1><p class="mut" style="margin:0">${esc(t.sub)}${w?`<br>${wNow(w)} · ${w.lo}\u2013${w.hi}\u00b0 · ${T("w_rain")} ${w.r??"?"}% · ${T("w_sun")} ${w.s}`:""}</p>${wWarnBox(t.wa,t.co)}${t.x?`<p>${esc(t.x)}</p>`:""}<div class="wnote">${T("w_note")}${t.no?` ${T("w_nomap")}`:t.p.length<12?` ${T("w_few")}`:""}${t.no?` <button type="button" class="linkbtn" data-m="wagain">${T("w_again")}</button>`:""}</div>`];
  if(W.alts.length)H.push(`<p class="mut" style="margin:12px 0 6px">${T("w_alt")}</p><div class="mch">${W.alts.map((a,i)=>`<button type="button" class="chip" data-m="walt" data-v="${i}">${esc(a.name)}${a.sub?`, ${esc(a.sub.split(", ").pop())}`:""}</button>`).join("")}</div>`);
- H.push(`<div class="wmp" id="wmp"></div>`);
+ H.push(`<div class="mch" style="margin-top:12px"><button type="button" class="chip" data-m="t_wtrip" data-v="${t.id}">${ic("cal")}${T("tr_wh").replace("{t}",()=>esc(t.name))}</button></div><div class="wmp" id="wmp"></div><div class="chrow" data-r="wgr">${W_G.filter(g=>t.p.some(p=>p.g===g[0])).map(([g,i,l])=>`<button type="button" class="chip" data-m="t_wg" data-v="${g}">${ic(i)}${T(l)}</button>`).join("")}</div>`);
  H.push(aiCfg()?`<form id="wask" class="wf"><input class="fl" id="waq" value="${esc(W.ask)}" placeholder="${esc(T("w_askph").replace("{t}",t.name))}" enterkeyhint="send" autocomplete="off" maxlength="200"></form><div class="mch" style="margin-top:10px">${[1,2,3].map(n=>`<button type="button" class="chip" data-m="wdays" data-v="${n}">${ic("cal")}${T("w_d"+n)}</button>`).join("")}<button type="button" class="chip" data-m="wbest">${ic("spark")}${T("w_best")}</button></div>`:mcard("spark",T("w_ai_c"),T("w_ai_c2"),'data-m="tab" data-v="you"'));
  (t.ai||[]).forEach((a,i)=>H.push(wAns(t,a,i)));
  const ix=t.p.map((p,i)=>i),sv=ix.filter(i=>t.sv[t.p[i].n]);if(sv.length)H.push(`<div class="rh"><h2>${T("w_saved")}</h2></div><div class="prl" data-r="wsv">${sv.map(i=>wCard(t,i)).join("")}</div>`);
  for(const[g,,l]of W_G){const L=ix.filter(i=>t.p[i].g===g);if(!L.length)continue;const im=L.filter(i=>t.p[i].im).length,all=W.all[g];
-  H.push(`<div class="rh"><h2>${T(l)}</h2>${L.length>(im>2?3:5)?`<button type="button" class="linkbtn" data-m="wall" data-v="${g}">${all?T("w_less"):`${T("z_seeall")} (${L.length})`}</button>`:""}</div>`+(all||im<3?L.slice(0,all?99:5).map(i=>wLine(t,i)).join(""):`<div class="prl" data-r="w${g}">${L.slice(0,14).map(i=>wCard(t,i)).join("")}</div>`))}
- H.push(`<div class="mch" style="margin-top:26px">${t.gt?`<a class="chip" target="_blank" rel="noopener" href="${wvUrl(t.gt)}">${ic("mark")}${T("w_guide")}</a><a class="chip" target="_blank" rel="noopener" href="${wvUrl(t.gt)}#Stay_safe">${ic("ok")}${T("w_safe")}</a>`:""}<button type="button" class="chip" data-m="wmore">${ic("share")}${T("w_more")}</button></div><p class="mut">${T("w_more2")}</p>${wSrc(t.gt)}`);
+  H.push(`<div class="rh" id="wg-${g}"><h2>${T(l)}</h2>${L.length>(im>2?3:5)?`<button type="button" class="linkbtn" data-m="wall" data-v="${g}">${all?T("w_less"):`${T("z_seeall")} (${L.length})`}</button>`:""}</div>`+(all||im<3?L.slice(0,all?99:5).map(i=>wLine(t,i)).join(""):`<div class="prl" data-r="w${g}">${L.slice(0,14).map(i=>wCard(t,i)).join("")}</div>`))}
+ H.push(`<div class="mch" style="margin-top:26px">${t.gt?`<a class="chip" target="_blank" rel="noopener" href="${wvUrl(t.gt)}">${ic("mark")}${T("w_guide")}</a><a class="chip" target="_blank" rel="noopener" href="${wvUrl(t.gt)}#Stay_safe">${ic("ok")}${T("w_safe")}</a>`:""}<button type="button" class="chip" data-m="wmore">${ic("share")}${T("w_more")}</button>${[["GetYourGuide","https://www.getyourguide.com/s/?q="],["Viator","https://www.viator.com/searchResults/all?text="]].map(([n,u])=>`<a class="chip" target="_blank" rel="noopener" href="${u}${encodeURIComponent(t.name)}">${ic("go")}${T("tr_tours").replace("{s}",n)}</a>`).join("")}</div><p class="mut">${T("w_more2")}</p>${wSrc(t.gt)}`);
  return H.join("");
 }
 const wWarnBox=(x,g)=>x?`<div class="wnote wwarn" role="note"><b>${T("w_warn")}</b> ${esc(x)} <a target="_blank" rel="noopener" href="${wvUrl(g)}#Stay_safe">Wikivoyage</a></div>`:"";
@@ -668,7 +726,7 @@ const wvUrl=t=>"https://en.wikivoyage.org/wiki/"+encodeURIComponent(t.replace(/ 
 const wSrc=g=>`<p class="mut wsrc">${T("w_src")} <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors (ODbL)</a>${g?`, <a target="_blank" rel="noopener" href="${wvUrl(g)}">Wikivoyage (CC BY-SA)</a>`:""}, Wikidata, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/">Wikimedia Commons</a>, Open-Meteo.</p>`;
 function wpHtml(hd){
  const t=wT(),p=t&&t.p[mv.i];if(!p)return hd("");const R=(l,v)=>v?`<div class="wr"><span class="mut">${l}</span><span>${v}</span></div>`:"",old=p.y&&p.y<new Date().getFullYear()-2;
- return hd(esc(p.n))+`${p.im?`<img class="wim" src="${esc(p.im)}" alt="">`:""}<p class="mut" style="margin:8px 0">${wKindT(p)}${p.k!=null?` · ${T("w_from").replace("{d}",wDist(p))}`:""}</p>${p.d?`<p>${esc(p.d)}</p>`:""}${old?`<p class="mut">${T("w_old").replace("{y}",p.y)}</p>`:""}${R(T("w_hours"),p.h?esc(p.h):T("s_unk"))}${R(T("w_cu"),p.cu?esc(p.cu.join(", ").replace(/_/g," ")):"")}${R(T("w_veg"),p.v?T("w_yes"):"")}${R(T("w_price"),p.pr?esc(p.pr):"")}<a class="cta" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n}, ${t.name}, ${t.co}`)}">${ic("map")}${T("w_gm")}</a><p class="mut">${T("w_gm2")}</p><div class="mch"><button type="button" class="chip" data-m="wsave" data-v="${mv.i}" aria-pressed="${!!t.sv[p.n]}">${ic("heart")}${T(t.sv[p.n]?"sv_is":"sv_do")}</button>${p.w?`<a class="chip" target="_blank" rel="noopener" href="${esc(p.w)}">${ic("globe")}${T("w_web")}</a>`:""}${p.p?`<a class="chip" href="tel:${esc(p.p.replace(/[^+\d]/g,""))}">${ic("phone")}${T("w_call")}</a>`:""}${p.q?`<a class="chip" target="_blank" rel="noopener" href="https://www.wikidata.org/wiki/Special:GoToLinkedPage/${lang==="tr"?"trwiki,enwiki":"enwiki"}/${p.q}">${ic("mark")}Wikipedia</a>`:""}</div>`;
+ return hd(esc(p.n))+`${p.im?`<img class="wim" src="${esc(p.im)}" alt="">`:""}<p class="mut" style="margin:8px 0">${wKindT(p)}${p.k!=null?` · ${T("w_from").replace("{d}",wDist(p))}`:""}</p>${p.d?`<p>${esc(p.d)}</p>`:""}${old?`<p class="mut">${T("w_old").replace("{y}",p.y)}</p>`:""}${R(T("w_hours"),p.h?esc(p.h):T("s_unk"))}${R(T("w_cu"),p.cu?esc(p.cu.join(", ").replace(/_/g," ")):"")}${R(T("w_veg"),p.v?T("w_yes"):"")}${R(T("w_price"),p.pr?esc(p.pr):"")}<a class="cta" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n}, ${t.name}, ${t.co}`)}">${ic("map")}${T("w_gm")}</a><p class="mut">${T("w_gm2")}</p><div class="mch"><button type="button" class="chip" data-m="t_wadd" data-v="${t.id}.${mv.i}">${ic("plus")}${T("tr_add")}</button><button type="button" class="chip" data-m="wsave" data-v="${mv.i}" aria-pressed="${!!t.sv[p.n]}">${ic("heart")}${T(t.sv[p.n]?"sv_is":"sv_do")}</button>${p.w?`<a class="chip" target="_blank" rel="noopener" href="${esc(p.w)}">${ic("globe")}${T("w_web")}</a>`:""}${p.p?`<a class="chip" href="tel:${esc(p.p.replace(/[^+\d]/g,""))}">${ic("phone")}${T("w_call")}</a>`:""}${p.q?`<a class="chip" target="_blank" rel="noopener" href="https://www.wikidata.org/wiki/Special:GoToLinkedPage/${lang==="tr"?"trwiki,enwiki":"enwiki"}/${p.q}">${ic("mark")}Wikipedia</a>`:""}</div>`;
 }
 // The map lives outside the redrawn page, so it is not built again with every tap.
 async function wMapDraw(){
@@ -698,3 +756,316 @@ function wAct(m,v){
 }
 // "3 days in Merida", "things to do in Lisbon": a town that is not on our list opens here.
 const wTownIn=raw=>{const r=String(raw).trim().replace(/[?!.]+$/,""),m=/\b(?:days?|weekend|holiday|trip|things|what|places|restaurants?|travel|visit|go|going)\b(?:.*?)\b(?:in|to|for)\s+([^\s?!.][^?!.]{1,50})$/i.exec(r.replace(/\bto (?:do|see|eat|go|visit)\b/gi,"2 $&").replace(/2 to/g,"2"))||/^(?:visit|explore)\s+([^?!.]{2,50})$/i.exec(r);if(!m||!/^[A-Z\u00c0-\u00de]/.test(m[1]))return"";const n=m[1].trim(),k=norm(n);return/varkala|kerala|chiang mai|^(?:january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|christmas|new year)/.test(k)||P.some(c=>norm(c.name).includes(k))?"":n};
+/* ---- v6.6: trips of several days (user, 31 Dec 2026, from the Tripomatic app and a second look at Mindtrip; own words, own look).
+   Everything is kept on this phone. Nothing is added, moved or removed without a tap on it; suggestions stay apart until "Add".
+   Outside sources, free and without a key: Open-Meteo (forecast of the town), GOV.UK (travel advice), Frankfurter (exchange rates), Nager.Date (holidays outside India), Nominatim (only the name typed). ---- */
+const TP_KEY="nearme_trips",SP_KEY="nearme_spots",CUR_KEY="nearme_cur",TX_KEY="nearme_tinfo";
+const tpNum=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b,tpDate=s=>typeof s==="string"&&/^20\d\d-\d\d-\d\d$/.test(s)&&!isNaN(Date.parse(s)),tpStr=(s,n)=>typeof s==="string"?s.slice(0,n):"",tpId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TP_HOME={n:"Varkala",la:8.7379,ln:76.7163,cc:"in",co:"India"},tpIsHome=t=>!t||wKm(t.la,t.ln,TP_HOME.la,TP_HOME.ln)<15;
+// Whatever comes from storage, a backup or a link is read field by field; what does not fit is dropped.
+function tpClean(t){
+ if(!t||typeof t!=="object")return null;const pt=x=>x&&tpNum(x.la,-90,90)&&tpNum(x.ln,-180,180),towns=(Array.isArray(t.towns)?t.towns:[]).filter(x=>pt(x)&&tpStr(x.n,1)).slice(0,8).map(x=>({n:tpStr(x.n,60),la:x.la,ln:x.ln,co:tpStr(x.co,60),cc:/^[a-z]{2}$/.test(x.cc||"")?x.cc:"",nt:tpNum(x.nt,0,60)?Math.round(x.nt):1}));if(!towns.length)return null;
+ const N=towns.reduce((a,x)=>a+x.nt,0)+1,days={};for(let i=0;i<N;i++){const L=(Array.isArray(t.days?.[i])?t.days[i]:[]).slice(0,25).map(s=>{if(!s||typeof s!=="object"||!tpStr(s.n,1))return null;const o={i:/^[\w-]{1,24}$/.test(s.i||"")?s.i:tpId(),n:tpStr(s.n,90),t:tpNum(s.t,0,1439)?Math.round(s.t):720,d:tpNum(s.d,5,720)?Math.round(s.d):60};if(typeof s.k==="string"&&/^[\w-]{1,80}$/.test(s.k))o.k=s.k;if(pt(s)){o.la=s.la;o.ln=s.ln}if(tpStr(s.no,1))o.no=tpStr(s.no,400);if(tpNum(s.c,0,1e8)&&s.c)o.c=s.c;if(TP_CUR[s.cu])o.cu=s.cu;return o}).filter(Boolean);if(L.length)days[i]=L.sort((a,b)=>a.t-b.t)}
+ const st=t.stay&&pt(t.stay)&&tpStr(t.stay.n,1)?{n:tpStr(t.stay.n,90),la:t.stay.la,ln:t.stay.ln,a:/^\d\d:\d\d$/.test(t.stay.a||"")?t.stay.a:"",b:/^\d\d:\d\d$/.test(t.stay.b||"")?t.stay.b:""}:null;
+ return{id:/^[\w-]{1,24}$/.test(t.id||"")?t.id:tpId(),nm:tpStr(t.nm,60),towns,from:tpDate(t.from)?t.from:"",stay:st,wish:tpStr(t.wish,200),road:t.road?1:0,days};
+}
+const TP_CUR={INR:"\u20b9",TRY:"\u20ba",EUR:"\u20ac",USD:"$",GBP:"\u00a3"};
+let TPS=(()=>{const x=jget(TP_KEY,{});return(Array.isArray(x.l)?x.l:[]).map(tpClean).filter(Boolean)})(),tpCur=jget(TP_KEY,{}).cur||"",tpDay=null,tpWeek=0,tpDr=null,spots=(Array.isArray(jget(SP_KEY,[]))?jget(SP_KEY,[]):[]).filter(s=>s&&tpStr(s.n,1)&&tpNum(s.la,-90,90)&&tpNum(s.ln,-180,180)).slice(0,30),tInfo=Object.assign({wx:{},adv:{},fx:null,hol:{}},jget(TX_KEY,{})),homeCur=(()=>{const c=jget(CUR_KEY,{}).c;return c===""||TP_CUR[c]?c:"TRY"})();
+const tpKeep=()=>jset(TP_KEY,{cur:tpCur,l:TPS}),tpInfoKeep=()=>{try{LS.setItem(TX_KEY,JSON.stringify(tInfo))}catch{}};
+const tp=()=>TPS.find(t=>t.id===tpCur)||null,tpN=t=>t.towns.reduce((a,x)=>a+x.nt,0)+1,isoAdd=(d,n)=>new Date(Date.parse(d+"T00:00:00Z")+n*864e5).toISOString().slice(0,10),tpDt=(t,i)=>t.from?isoAdd(t.from,i):"",isoDow=d=>DOW[new Date(d+"T00:00:00Z").getUTCDay()],isoDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const tpTown=(t,i)=>{let n=0;for(const x of t.towns){n+=x.nt;if(i<n)return x}return t.towns[t.towns.length-1]},tpName=t=>t.nm||t.towns.map(x=>x.n).join(", "),tpToday=t=>{if(!t.from)return-1;const i=isoDiff(t.from,todayKey());return i>=0&&i<tpN(t)?i:-1},tpEnd=t=>t.from?isoAdd(t.from,tpN(t)-1):"";
+const tpDTxt=(d,o)=>new Intl.DateTimeFormat(lang==="tr"?"tr":"en-GB",{timeZone:"UTC",...(o||{weekday:"long",day:"numeric",month:"long"})}).format(new Date(d+"T00:00:00Z")),tpShort=d=>tpDTxt(d,{day:"numeric",month:"short"});
+const tpDLbl=(t,i)=>{const d=tpDt(t,i);if(!d)return T("tr_day").replace("{n}",i+1);const o=dayOff(d);return(o===0?T("p_tod")+", ":o===1?T("p_tom")+", ":"")+tpDTxt(d,{weekday:"short",day:"numeric",month:"short"})};
+const tpC=s=>s.k?P.find(c=>pid(c)===s.k)||null:null,tpPos=s=>{const c=tpC(s);return c?{lat:c.lat,lng:c.lng}:s.la!=null?{lat:s.la,lng:s.ln}:null},tpSN=s=>tpC(s)?.name||s.n;
+const tpI=t=>{const n=tpN(t);if(tpDay==null||tpDay>=n){const x=tpToday(t);tpDay=x>=0?x:0}return tpDay};
+
+/* What a place needs: the usual hour and a guess at the length. The guest can change both. */
+const tpSlot=c=>{const k=hmKind(c);if(c.ev)return[1200,150];if(k==="yoga")return[450,75];if(k==="well"||k==="ayur")return[675,75];if(k==="beach")return[Math.round((sunMin()-40)/5)*5,50];if(k==="temple")return[1035,40];if(k==="cafe")return[960,40];if(k==="surf"||k==="spot")return[480,90];if(k==="boat")return[930,90];if(k==="shop")return[990,45];if(k==="gym")return[480,60];if(k==="night"||k==="music")return[1200,90];if(k==="eat"){if(onlySweet(c))return[1230,30];const d=hasCat(c,["dinner"]),l=hasCat(c,["lunch","snack","food"]);return d&&!l?[1140,75]:l?[780,45]:hasCat(c,["breakfast"])?[510,45]:[1140,75]}return[585,60]};
+// The free time nearest to the usual hour: open from start to end, nothing else then, not in the past.
+function tpFree(t,i,c,pref,dur){
+ const L=t.days[i]||[],d=tpDt(t,i),dow=d?isoDow(d):null,min0=d===todayKey()?istNow().min+10:420,O=[];for(let m=Math.ceil(min0/15)*15;m<=1320;m+=15)O.push(m);if(pref>=min0)O.push(pref);O.sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));
+ const clear=m=>L.every(s=>m+dur+10<=s.t||m>=s.t+s.d+10),op=m=>!c||!dow||c.ev||openState(c,dow,m).st!=="closed"&&openState(c,dow,Math.min(1439,m+dur-5)).st!=="closed";
+ return O.find(m=>clear(m)&&op(m))??O.find(op)??O[0]??pref;
+}
+const tpStop=(c,t,d)=>({i:tpId(),k:pid(c),n:c.name,la:c.lat,ln:c.lng,t,d});
+const tpAdd=(t,i,s)=>{(t.days[i]=t.days[i]||[]).push(s);t.days[i].sort((a,b)=>a.t-b.t);tpKeep()};
+const tpNew=(towns,from,o={})=>tpClean({id:tpId(),nm:"",towns,from,days:{},...o});
+// The Varkala trip that holds a date. A date just after its end makes it one day longer; else a new trip of one day.
+function tpFor(date){
+ const H=TPS.filter(t=>t.from&&t.towns.every(tpIsHome)),a=H.find(t=>date>=t.from&&date<=tpEnd(t));if(a)return[a,isoDiff(a.from,date)];
+ const b=H.find(t=>isoAdd(tpEnd(t),1)===date);if(b&&tpN(b)<61){b.towns[b.towns.length-1].nt++;return[b,tpN(b)-1]}
+ const n=tpNew([{...TP_HOME,nt:0}],date);TPS.unshift(n);return[n,0];
+}
+
+/* One day as a list: stay, stops, bookings of that date, the way between them, and what does not work */
+function tpRows(t,i){
+ const d=tpDt(t,i),dow=d?isoDow(d):null,R=[],last=tpN(t)-1,home=tpIsHome(tpTown(t,i));
+ for(const s of t.days[i]||[])R.push({s,t:s.t,d:s.d,p:tpPos(s),n:tpSN(s),c:tpC(s)});
+ if(d)for(const b of bks||[])if(b.date===d)R.push({b,t:b.time?mins(b.time+"-23:59")?.[0]??0:-1,d:b.kind==="stay"?0:60,p:null,n:b.title});
+ if(t.stay&&home){if(i===0&&t.stay.a)R.push({st:"a",t:mins(t.stay.a+"-23:59")[0],d:15,p:{lat:t.stay.la,lng:t.stay.ln},n:t.stay.n});if(i===last&&t.stay.b&&last)R.push({st:"b",t:mins(t.stay.b+"-23:59")[0],d:15,p:{lat:t.stay.la,lng:t.stay.ln},n:t.stay.n})}
+ R.sort((a,b)=>a.t-b.t);
+ let from=t.stay&&home&&!R.some(r=>r.st==="a")?{lat:t.stay.la,lng:t.stay.ln}:null,end=null;
+ for(const r of R){if(r.p){if(from){const k=km(from,r.p);if(k<400)r.leg={k,...travel(k)}}from=r.p}
+  if(r.t>=0){if(end!=null&&r.s){const need=end+(r.leg?r.leg.min:0)-r.t;if(need>4)r.late=need}if(r.d)end=Math.max(end??0,r.t+r.d)}
+  if(r.c&&dow&&!r.c.ev){const o=openState(r.c,dow,r.t),e=openState(r.c,dow,Math.min(1439,r.t+r.d-5));r.o=o;const h=((r.c.wh||{})[dow]||r.c.open_hours||[]).join(", ");if(kindOf(r.c)!=="beach"&&(o.st==="closed"||e.st==="closed"))r.shut=(r.c.closed_days||[]).includes(dow)||!h?T("tr_shutd"):T(o.st==="closed"?"tr_shut":"tr_shute").replace("{h}",h);else if(o.st==="unknown"&&!r.c.spot&&kindOf(r.c)!=="beach")r.unk=1}
+  if(r.c&&r.c.ev&&d&&r.c.ev!==d)r.shut=T("tr_evd").replace("{d}",tpShort(r.c.ev))}
+ return R;
+}
+function tpSum(t,i){
+ const R=tpRows(t,i),L=R.filter(r=>r.s),walk=R.filter(r=>r.leg?.mode==="walk"),ride=R.filter(r=>r.leg&&r.leg.mode!=="walk"),wk=walk.reduce((a,r)=>a+r.leg.k*1.25,0),rm=ride.reduce((a,r)=>a+r.leg.min,0),busy=L.reduce((a,r)=>a+r.d,0)+R.reduce((a,r)=>a+(r.leg?r.leg.min:0),0);
+ return{n:L.length,wk,wm:walk.reduce((a,r)=>a+r.leg.min,0),rm,rk:ride.reduce((a,r)=>a+r.leg.k,0),busy,lv:busy<=300?"easy":busy<=510?"mid":"full",cost:tpCost(L.map(r=>r.s)),bad:R.filter(r=>r.shut||r.late).length};
+}
+const tpCost=L=>{const o={};for(const s of L)if(s.c){const c=s.cu||"INR";o[c]=(o[c]||0)+s.c}return o};
+const fxTo=(v,a,b)=>{const r=tInfo.fx?.r;if(a===b)return v;if(!r)return null;const x=a==="INR"?1:r[a],y=b==="INR"?1:r[b];return x&&y?v/x*y:null},money=(v,c)=>TP_CUR[c]+Math.round(v).toLocaleString("en"),costTxt=o=>{const E=Object.entries(o);if(!E.length)return"";let s=0,ok=!!homeCur;for(const[c,v]of E){const x=homeCur?fxTo(v,c,homeCur):null;if(x==null)ok=false;else s+=x}return E.map(([c,v])=>money(v,c)).join(" + ")+(ok&&!(E.length===1&&E[0][0]===homeCur)?` (\u2248\u00a0${money(s,homeCur)})`:"")};
+
+/* Outside facts, each kept with its time and shown with its source */
+const tpBusy={},tpGet=async(k,f)=>{if(tpBusy[k]||navigator.onLine===false||tpBusy["x"+k]>Date.now()-6e5)return;tpBusy[k]=1;try{await f();tpInfoKeep();if(!isUiBusy())draw()}catch{tpBusy["x"+k]=Date.now()}finally{tpBusy[k]=0}};
+const wxK=x=>x.la.toFixed(1)+","+x.ln.toFixed(1),advK=c=>norm(c).replace(/[^a-z ]/g,"").trim().replace(/ +/g,"-");
+function tpFetch(t,i){
+ const x=tpTown(t,i),k=wxK(x),w=tInfo.wx[k],d=tpDt(t,i);
+ if(d&&dayOff(d)>=-1&&dayOff(d)<=15&&(!w||Date.now()-w.at>6*36e5))tpGet("wx"+k,async()=>{const j=await wGet(`https://api.open-meteo.com/v1/forecast?latitude=${x.la.toFixed(2)}&longitude=${x.ln.toFixed(2)}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunset&timezone=auto&forecast_days=16`,9e3),q=j.daily,D={};q.time.forEach((y,n)=>{if(q.temperature_2m_max[n]!=null)D[y]=[Math.round(q.temperature_2m_min[n]),Math.round(q.temperature_2m_max[n]),q.precipitation_probability_max[n],String(q.sunset[n]).slice(11,16)]});tInfo.wx[k]={at:Date.now(),D};const K=Object.keys(tInfo.wx);if(K.length>8)delete tInfo.wx[K[0]]});
+ const a=advK(x.co||"");if(a&&(!tInfo.adv[a]||Date.now()-tInfo.adv[a].at>864e5))tpGet("adv"+a,async()=>{const j=await wGet("https://www.gov.uk/api/content/foreign-travel-advice/"+a,15e3),b=(j.details?.parts||[]).find(p=>/warning/.test(p.slug)),dv=document.createElement("div"),tx=new DOMParser().parseFromString(b?.body||"","text/html");dv.textContent=tx.body.textContent;const all=(j.details?.parts||[]).map(p=>p.body).join(" ");
+  tInfo.adv[a]={at:Date.now(),up:String(j.public_updated_at||"").slice(0,10),s:(j.details?.alert_status||[]).filter(y=>typeof y==="string"),h:[...tx.querySelectorAll("h3")].map(y=>y.textContent.trim().slice(0,90)).filter(Boolean).slice(0,8),ke:/kerala/i.test(dv.textContent),ka:/kerala/i.test(all)}});
+ if(homeCur!==null&&(!tInfo.fx||Date.now()-tInfo.fx.at>864e5)&&Object.values(t.days).flat().some(s=>s.c))tpGet("fx",async()=>{const j=await wGet("https://api.frankfurter.dev/v1/latest?base=INR&symbols=TRY,EUR,USD,GBP",9e3);tInfo.fx={at:Date.now(),d:j.date,r:j.rates}});
+ if(d&&x.cc&&x.cc!=="in"){const y=x.cc+d.slice(0,4);if(!tInfo.hol[y])tpGet("hol"+y,async()=>{const j=await wGet(`https://date.nager.at/api/v3/PublicHolidays/${d.slice(0,4)}/${x.cc.toUpperCase()}`,9e3);tInfo.hol[y]={};for(const h of j)if(!h.counties)tInfo.hol[y][h.date]=tpStr(h.name,80)})}
+}
+// Kerala's public holidays: government list for 2027 as given alike by three sites (read 31 Dec 2026); the pilgrimage: Kerala Kaumudi, 28 Dec 2026.
+const KL_HOL={"2027-01-02":"Mannam Jayanthi","2027-01-26":"Republic Day","2027-03-06":"Maha Shivaratri","2027-03-10":"Eid al-Fitr","2027-03-25":"Maundy Thursday","2027-03-26":"Good Friday","2027-03-28":"Easter Sunday","2027-04-14":"Ambedkar Jayanthi","2027-04-15":"Vishu","2027-05-01":"May Day","2027-05-17":"Eid al-Adha"};
+const klDry=d=>d.slice(8)==="01",klDays=d=>{const r=[];if(d>="2026-12-30"&&d<="2027-01-01")r.push([T("ho_siv"),T("ho_siv2")]);if(KL_HOL[d])r.push([KL_HOL[d],T("ho_pub")]);if(klDry(d))r.push([T("ho_dry"),T("ho_dry2")]);return r};
+const tpHol=(t,i)=>{const d=tpDt(t,i),x=tpTown(t,i);if(!d)return[];if(tpIsHome(x))return klDays(d);const h=x.cc&&tInfo.hol[x.cc+d.slice(0,4)]?.[d];return h?[[h,T("ho_pub")]]:[]};
+
+/* Suggestions for a day: the same rules as the ready plans, around what is already there. Shown apart, added only by a tap. */
+const tpTags=w=>{const o=[];if(!w)return o;const q=" "+norm(w).replace(/[^a-z0-9 ]/g," ")+" ";for(const k in TQ)if([TQ[k],I18N.en["tg_"+k],I18N.tr["tg_"+k]].some(x=>x&&norm(x).split(/[ ,]+/).some(y=>y.length>3&&!/^(indian|music|food|live)$/.test(y)&&q.includes(" "+y))))o.push(k);return o};
+function tpDraft(t,i){
+ const d=tpDt(t,i),x=tpTown(t,i),L=t.days[i]||[],used=new Set(Object.values(t.days).flat().map(s=>s.k||s.n)),out=[],clash=(m,n)=>[...L,...out].some(s=>m<s.t+s.d+5&&m+n+5>s.t);
+ if(!tpIsHome(x)){const w=tpWorld(x);if(!w)return null;const by=g=>w.p.filter(p=>p.g===g&&p.la!=null&&!used.has(p.n)),A=[["see",570,75],["see",660,60],["eat",780,60],["nat",900,75],["sweet",990,40],["eat",1140,75]];for(const[g,m,n]of A){const p=(by(g)[0]||(g==="nat"?by("see")[0]:null));if(!p||clash(m,n))continue;used.add(p.n);out.push({i:tpId(),n:p.n,la:p.la,ln:p.ln,t:m,d:n})}return out}
+ const off=d?dayOff(d):1;if(off<0)return[];const keep=prefs.t,wt=tpTags(t.wish);let from=t.stay?{lat:t.stay.la,lng:t.stay.ln}:here,now=off===0?istNow().min:0;
+ try{prefs.t=[...new Set([...keep,...wt])];const sun=Math.round((sunMin()-40)/5)*5,wet1=d&&(tInfo.wx[wxK(x)]?.D[d]?.[2]??0)>=70;
+  for(const s of KINDS.day){const S=SLOTS[s];if(s==="rub"&&out.some(y=>y.s==="well"))continue;let m=Math.ceil(slotT(s)/5)*5;if(s==="sun")m=sun;if(m<now+15){if(s==="din"&&now<1230)m=Math.ceil((now+20)/5)*5;else continue}if(clash(m,S.d)||s==="sun"&&wet1)continue;
+   const c0=fits(s,Math.max(0,off),m,from,used)[0],c=c0&&P.find(y=>pid(y)===c0.k);if(!c)continue;const leg=out.length?travel(km(from,c)).min:0,pv=out[out.length-1];if(pv&&pv.t+pv.d+leg>m)m=Math.ceil((pv.t+pv.d+leg)/5)*5;if(clash(m,S.d)||kindOf(c)!=="beach"&&d&&openState(c,isoDow(d),m).st==="closed")continue;used.add(pid(c));out.push({...tpStop(c,m,S.d),s});from=c}
+ }finally{prefs.t=keep}return out;
+}
+const tpWorld=x=>wTowns.find(w=>wKm(w.la,w.ln,x.la,x.ln)<15)||null,tpPart=m=>m<690?"morn":m<900?"lun":m<1080?"aft":"eve";
+const tpParts=L=>["morn","lun","aft","eve"].map(p=>[p,L.filter(s=>tpPart(s.t)===p)]).filter(x=>x[1].length);
+const tpMini=(s,x)=>{const c=tpC(s),im=c&&cardImg(c);return`<div class="bk"><button type="button" class="rowb" ${c?`data-act="card" data-k="${s.k}"`:'data-m="noop"'}><span class="tile${im||!c?"":" t-"+catIc(c)}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:ic(c?catIc(c):"pin")}</span><span class="tx"><span class="nm">${esc(tpSN(s))}</span><span class="l2"><b>${hh(s.t)}</b>${c?` · ${c.rating?Number(c.rating).toFixed(1)+"\u2605 · ":""}${kindTxt(c)}`:""}</span></span></button>${x}</div>`};
+const tpDraftHtml=(L,btn,all)=>tpParts(L).map(([p,S])=>`<h3>${T("tr_p_"+p)}</h3>${S.map(btn).join("")}`).join("")+all;
+
+/* The Trips tab */
+function tpHead(){
+ const t=tp();if(!TPS.length)return`<div class="tpi"><h2>${T("tr_e_h")}</h2><ul>${["cal","go","down"].map((x,i)=>`<li>${ic(x)}<span>${T("tr_e"+(i+1))}</span></li>`).join("")}</ul><button type="button" class="cta" data-m="t_new">${ic("plus")}${T("tr_new")}</button></div>`;
+ return t?tpDayHtml(t):"";
+}
+const tpBtn=(m,v,i,l,x="")=>`<button type="button" class="chip" data-m="t_${m}" data-v="${esc(v)}" ${x}>${i?ic(i):""}${l}</button>`;
+function tpStrip(t,i){
+ const N=tpN(t);if(!t.from)return`<div class="wk fx" data-r="wk">${Array.from({length:N},(_,n)=>`<button type="button" data-m="t_day" data-v="${n}" aria-pressed="${n===i}"><small>${T("tr_day").replace("{n}","")}</small><b>${n+1}</b></button>`).join("")}</div>`;
+ const cur=isoAdd(tpDt(t,i),tpWeek*7),mon=isoAdd(cur,-((new Date(cur+"T00:00:00Z").getUTCDay()+6)%7)),D=Array.from({length:7},(_,n)=>isoAdd(mon,n)),td=todayKey();
+ return`<div class="wkm"><button type="button" class="hb" data-m="t_wk" data-v="-1" aria-label="${T("tr_wkp")}">${ic("chev","ic wbk")}</button><b>${tpDTxt(D[3],{month:"long",year:"numeric"})}</b><button type="button" class="hb" data-m="t_wk" data-v="1" aria-label="${T("tr_wkn")}">${ic("chev")}</button></div><div class="wk">${D.map(d=>{const n=isoDiff(t.from,d),on=n>=0&&n<N,c=on?(t.days[n]||[]).length:0;return`<button type="button" class="${on?"on":""}${d===td?" td":""}" data-m="${on?"t_day":"t_ext"}" data-v="${on?n:d}" aria-pressed="${n===i}" aria-label="${tpDTxt(d)}${on?"":", "+T("tr_out")}"><small>${tpDTxt(d,{weekday:"short"})}</small><b>${+d.slice(8)}</b><i>${c?"\u2022".repeat(Math.min(3,c)):""}</i></button>`}).join("")}</div>`;
+}
+function tpAdvHtml(x){
+ const k=advK(x.co||""),a=tInfo.adv[k];if(!k)return"";const L=[["UK",`https://www.gov.uk/foreign-travel-advice/${k}`],["Canada",`https://travel.gc.ca/destinations/${k}`],["USA","https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html"]].map(([n,u])=>`<a class="chip" target="_blank" rel="noopener" href="${u}">${n}</a>`).join(""),hot=a&&a.s.length,home=k==="india";
+ return`<details class="bn2${hot?" red":""}"><summary>${ic("globe")}<span>${T("tr_adv").replace("{c}",()=>esc(x.co))}</span></summary><div>${a?`<p>${a.s.map(s=>T(/avoid_all_travel_to_whole/.test(s)?"ad_all":/avoid_all_but_essential_travel_to_whole/.test(s)?"ad_ess":"ad_part")).filter((s,n,z)=>z.indexOf(s)===n).join(" ")||T("ad_none")}${home?" "+T(a.ke?"ad_ke":"ad_nke"):""}</p><p class="mut">${T("ad_src").replace("{d}",a.up?tpShort(a.up)+" "+a.up.slice(0,4):"?")}</p>`:`<p class="mut">${T("ad_wait")}</p>`}<div class="mch">${L}</div></div></details>`;
+}
+function tpRow(t,i,r){
+ const leg=r.leg&&r.leg.k>.03?`<div class="leg">${r.leg.min} ${T("min")} ${T(r.leg.mode)}, ${dist(r.leg.k)}</div>`:"",tm=r.t>=0?hh(r.t):"";
+ if(r.st)return`<div class="ps">${leg}<time>${tm}</time><div class="pb"><span class="tile">${ic("home")}</span><span class="tx"><span class="l2" style="margin:0">${T(r.st==="a"?"tr_cin":"tr_cout")}</span><span class="nm">${esc(r.n)}</span></span></div></div>`;
+ if(r.b)return`<div class="ps">${leg}<time>${tm}</time><button type="button" class="pb" data-m="bkopen" data-v="${r.b.id}"><span class="tile">${r.b.u?`<img src="${r.b.u}" alt="">`:ic("mark")}</span><span class="tx"><span class="l2" style="margin:0">${T("tr_bk")}: ${T("bk_"+r.b.kind)}</span><span class="nm">${esc(r.n)}</span></span></button></div>`;
+ const c=r.c,s=r.s,im=c&&cardImg(c),w=[r.shut,r.late?T("tr_late").replace("{m}",Math.ceil(r.late/5)*5):""].filter(Boolean),x=[c&&c.rating?`<b>${ic("star","star")}${Number(c.rating).toFixed(1)}</b>`:"",c?kindTxt(c):"",T("tr_abt").replace("{m}",s.d),s.c?money(s.c,s.cu||"INR")+(homeCur&&homeCur!==(s.cu||"INR")&&fxTo(s.c,s.cu||"INR",homeCur)!=null?` (\u2248\u00a0${money(fxTo(s.c,s.cu||"INR",homeCur),homeCur)})`:""):""].filter(Boolean).join(" · ");
+ return`<div class="ps" data-s="${s.i}">${leg}<time>${tm}</time><button type="button" class="pb" ${c?`data-act="card" data-k="${s.k}"`:`data-m="t_edit" data-v="${s.i}"`}><span class="tile${im||!c?"":" t-"+catIc(c)}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:ic(c?catIc(c):"pin")}</span><span class="tx"><span class="nm">${esc(r.n)}</span><span class="l2">${x}</span>${s.no?`<span class="l2">${esc(s.no)}</span>`:""}${w.map(y=>`<span class="l2 twn">${y}</span>`).join("")}${!w.length&&r.unk?`<span class="l2 sn1">${T("p_hrs")}</span>`:""}</span></button><div class="wrap">${r.p?`<a class="chip" target="_blank" rel="noopener" href="${esc(c?goUrl(c,r.leg||travel(km(here,c))):`https://www.google.com/maps/dir/?api=1&destination=${r.p.lat},${r.p.lng}`)}">${ic("go")}${T("go")}</a>`:""}${tpBtn("edit",s.i,"pen",T("tr_edit"),`aria-label="${T("tr_edit")}: ${esc(r.n)}"`)}</div></div>`;
+}
+function tpDayHtml(t){
+ const i=tpI(t),d=tpDt(t,i),x=tpTown(t,i),R=tpRows(t,i),S=tpSum(t,i),w=d&&tInfo.wx[wxK(x)]?.D[d],home=tpIsHome(x),H=[];setTimeout(()=>tpFetch(t,i),0);
+ H.push(`<div class="tph"><div><h2>${esc(tpName(t))}</h2><span class="mut">${t.from?`${tpShort(t.from)}\u2013${tpShort(tpEnd(t))}`:T("tr_flex")} · ${T(tpN(t)===1?"tr_d1":"tr_dn").replace("{n}",tpN(t))}</span></div><button type="button" class="x" data-m="t_menu" aria-label="${T("tr_menu")}">${ic("dots")}</button></div>${tpStrip(t,i)}`);
+ H.push(`<div class="tpd"><h2>${tpDLbl(t,i)}</h2><p class="mut">${[t.towns.length>1?esc(x.n):"",w?`${w[0]}\u2013${w[1]}\u00b0`:"",w&&w[2]!=null?`${T("w_rain")} ${w[2]}%`:"",w||home?`${T("tr_sun")} ${w?w[3]:hh(calcSunsetIst(x.la,x.ln,d?new Date(d+"T12:00:00Z"):new Date()))}`:""].filter(Boolean).join(" · ")}</p></div>`);
+ for(const[n,s]of tpHol(t,i))H.push(`<div class="bn2 blu"><b>${esc(n)}</b> ${s}</div>`);if(i===0||tpToday(t)===i)H.push(tpAdvHtml(x));
+ H.push(home?t.stay?`<button type="button" class="tps" data-m="t_stay">${ic("home")}<span>${T("tr_from")} <b>${esc(t.stay.n)}</b></span></button>`:`<button type="button" class="tps" data-m="t_stay">${ic("plus")}<span>${T("tr_stay")}</span></button>`:"");
+ H.push(R.map(r=>tpRow(t,i,r)).join("")||`<p class="mut" style="margin:14px 0 0">${T("tr_none")}</p>`);
+ const n=R.filter(r=>r.p).length;
+ H.push(`<div class="mch" style="margin-top:14px">${tpBtn("find","","plus",T("tr_addp"))}${tpBtn("sug","","spark",T("tr_sug"))}${n?tpBtn("mapd","","map",T("tr_map").replace("{n}",n)):""}${S.bad?tpBtn("tidy","","clock",T("tr_tidy")):""}</div>`);
+ if(tpDr&&tpDr.id===t.id&&tpDr.i===i){const L=tpDr.L;H.push(`<div class="aic tpsug"><div class="tph"><div><h2>${T("tr_sg_h")}</h2><span class="mut">${T(L.length?"tr_sg_s":"tr_sg_0")}</span></div><button type="button" class="x" data-m="t_sugx" aria-label="${T("cancel")}">${ic("x")}</button></div>${tpDraftHtml(L,s=>tpMini(s,`<button type="button" class="chip" data-m="t_sug1" data-v="${s.i}" aria-label="${T("tr_add")}: ${esc(tpSN(s))}">${ic("plus")}${T("tr_add")}</button>`),L.length?`<div class="mch" style="margin-top:14px">${tpBtn("suga","","check",T("tr_adda").replace("{n}",L.length))}${tpBtn("sugm","","map",T("tr_map").replace("{n}",L.length))}${home?tpBtn("sug","1","refresh",T("tr_oth")):""}</div>`:"")}</div>`)}
+ if(home&&has()&&d===plan.day&&plan.stops.some(s=>!(t.days[i]||[]).some(y=>y.k===s.k)))H.push(mcard("cal",T("tr_pl").replace("{n}",plan.stops.length),T("tr_pl2"),'data-m="t_plan"'));
+ if(!home&&!tpWorld(x))H.push(mcard("globe",T("tr_wf").replace("{t}",()=>esc(x.n)),T("tr_wf2"),`data-m="wgo" data-v="${esc(x.n+(x.co?", "+x.co:""))}"`));
+ if(S.n){const C=costTxt(S.cost);H.push(`<dl class="tpz"><div><dt>${T("tr_z_pace")}</dt><dd>${T("tr_z_"+S.lv)}<small>${T("tr_z_n").replace("{n}",S.n).replace("{h}",Math.round(S.busy/30)/2)}</small></dd></div><div><dt>${T("tr_z_way")}</dt><dd>${S.wm||S.rm?[S.wm?`${S.wk.toFixed(1)} km ${T("walk")}`:"",S.rm?`${S.rm} ${T("min")} ${T(CITY.ride)}`:""].filter(Boolean).join("<br>"):"0"}</dd></div><div><dt>${T("tr_z_cost")}</dt><dd>${C||`<small>${T("tr_z_c0")}</small>`}</dd></div></dl>`)}
+ if(home){const ids=new Set((t.days[i]||[]).map(s=>s.k)),g=tpTags(t.wish),L=mFind(c=>!c.ev&&!ids.has(pid(c))&&(g.length?g.some(y=>TAGS[y][1](c)):prefB(c)>0||!prefs.t.length),{n:8,dow:d?isoDow(d):undefined,t:720});if(L.length>2)H.push(rail("tpid",T("tr_ideas"),L.map(y=>({...y,s:" "})),"",g.length?esc(t.wish):""))}
+ else{const w0=tpWorld(x);if(w0){const ix=w0.p.map((p,n)=>n).filter(n=>["see","eat","nat"].includes(w0.p[n].g)&&!(t.days[i]||[]).some(s=>s.n===w0.p[n].n)).slice(0,40),A=ix.filter(n=>w0.p[n].g!=="eat").slice(0,6).concat(ix.filter(n=>w0.p[n].g==="eat").slice(0,4));H.push(`<div class="rh"><h2>${T("tr_ideas")}</h2><button type="button" class="linkbtn" data-m="wold" data-v="${w0.id}">${T("z_seeall")}</button></div><div class="prl" data-r="tpiw">${A.map(n=>{const p=w0.p[n];return`<div class="pc"><button type="button" data-m="t_wadd" data-v="${w0.id}.${n}"><span class="im">${p.im?`<img src="${esc(p.im)}" alt="" loading="lazy">`:ic(wIc(p))}</span><b>${esc(p.n)}</b><span class="l2">${wKindT(p)}</span></button></div>`}).join("")}</div>`)}}
+ return H.join("");
+}
+const tpCard=t=>{const s=Object.values(t.days).flat(),c=s.map(tpC).find(x=>x&&cardImg(x)),im=c?cardImg(c):(tpWorld(t.towns[0])?.p.find(p=>p.im)?.im||"");return`<button type="button" class="tpc" data-m="t_open" data-v="${t.id}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:ic("globe")}<span><b>${esc(tpName(t))}</b><small>${t.from?`${tpShort(t.from)}\u2013${tpShort(tpEnd(t))}`:T("tr_flex")} · ${T(s.length===1?"tr_s1":"tr_sn").replace("{n}",s.length)}</small></span></button>`};
+function tpOthers(){
+ const td=todayKey(),O=TPS.filter(t=>t.id!==tpCur),g=t=>!t.from?"un":tpEnd(t)<td?"past":t.from>td?"soon":"now";
+ const G=["now","soon","un","past"].map(k=>[k,O.filter(t=>g(t)===k)]).filter(x=>x[1].length).map(([k,L])=>`<div class="rh"><h2>${T("tr_g_"+k)}</h2></div><div class="tpg">${L.map(tpCard).join("")}</div>`).join("");
+ return G+(TPS.length?mcard("plus",T("tr_new"),T("tr_new2"),'data-m="t_new"'):"")+`<div class="duo">${mcard("go",T("tr_nav"),"",'data-m="t_nav"')}${mcard("pin",T("tr_sp"),"",'data-m="t_spots"')}</div>`;
+}
+
+/* Sheets */
+const tpIn=(f,ph,v,x="")=>`<input class="fl" data-f="${f}" value="${esc(v||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off" ${x}>`,tpH=(hd,t,s)=>hd(t)+(s?`<p class="mut" style="margin:2px 0 0">${s}</p>`:""),tpCta=(m,l,i="check",v="")=>`<button type="button" class="cta" data-m="t_${m}" data-v="${v}">${ic(i)}${l}</button>`;
+const tpRes=(L,m)=>L==null?"":!L.length?`<p class="wmsg">${T("tr_nores")}</p>`:L.map((x,i)=>`<div class="bk"><button type="button" class="rowb" data-m="t_${m}" data-v="${i}"><span class="tile">${ic("pin")}</span><span class="tx"><span class="nm">${esc(x.n)}</span><span class="l2">${esc(x.sub||"")}</span></span></button></div>`).join("");
+const tpDays=(t,sel,m="xday")=>{const N=tpN(t),a=Math.max(0,tpToday(t));return`<div class="mch">${Array.from({length:N},(_,n)=>n).filter(n=>n>=a||n===sel).slice(0,21).map(n=>chp("t_"+m,n,sel===n,tpDLbl(t,n))).join("")}</div>`};
+const tpDur=d=>`<div class="mch">${[30,45,60,75,90,120,180].concat([30,45,60,75,90,120,180].includes(d)?[]:[d]).map(n=>chp("t_dur",n,d===n,n<120?`${n} ${T("min")}`:`${n/60} ${T("tr_hr")}`)).join("")}</div>`;
+const TPM={
+ tnew(hd){const N=mv.towns.reduce((a,x)=>a+x.nt,0),st=mv.st,pg=`<div class="prog"><i style="width:${[34,67,100][st]}%"></i></div>`;
+  if(st===0)return tpH(hd,T("tr_n0"))+pg+mv.towns.map((x,i)=>`<div class="wr"><span><b>${esc(x.n)}</b>${x.co&&x.co!==x.n?`, ${esc(x.co)}`:""}</span><button type="button" class="linkbtn" data-m="t_tdel" data-v="${i}">${T("sv_rm")}</button></div>`).join("")+`<div class="mch" style="margin-top:12px">${mv.towns.some(tpIsHome)?"":chp("t_thome","",false,"Varkala","pin")}${wTowns.filter(w=>!mv.towns.some(x=>wKm(x.la,x.ln,w.la,w.ln)<10)).slice(0,4).map(w=>chp("t_told",w.id,false,esc(w.name),"globe")).join("")}</div>${tpIn("q",T("tr_nq"),mv.q,'enterkeyhint="search" data-go="t_tfind" maxlength="80"')}<button type="button" class="cta sec" data-m="t_tfind">${ic("search")}${T(mv.busy?"tr_look":"tr_find")}</button>${tpRes(mv.res,"tpick")}${mv.towns.length>1?`<div style="margin-top:14px">${chp("t_road","",mv.road,T("tr_road"),"go")}</div>`:""}${mv.towns.length?tpCta("nx",T("z_next"),"chev"):""}`;
+  if(st===1)return tpH(hd,T("tr_n1"))+pg+`<div class="mch">${chp("t_fx","0",!mv.fx,T("tr_dset"),"cal")}${chp("t_fx","1",mv.fx,T("tr_dflex"))}</div>${mv.fx?"":`<input class="fl" type="date" data-f="from" aria-label="${T("tr_first")}" value="${esc(mv.from)}">`}${mv.towns.map((x,i)=>`<div class="wr stp"><span>${T("tr_nin").replace("{t}",()=>`<b>${esc(x.n)}</b>`)}</span><span><button type="button" class="hb" data-m="t_nt" data-v="${i}.-1" aria-label="${T("tr_less")}">\u2212</button><b>${x.nt}</b><button type="button" class="hb" data-m="t_nt" data-v="${i}.1" aria-label="${T("tr_mor")}">+</button></span></div>`).join("")}<p class="mut">${T(N?"tr_dn":"tr_d1").replace("{n}",N+1)}${!mv.fx&&tpDate(mv.from)?`, ${tpShort(mv.from)}\u2013${tpShort(isoAdd(mv.from,N))}`:""}</p>${tpCta("nx",T("z_next"),"chev")}`;
+  return tpH(hd,T(mv.id?"tr_edt":"tr_n2"))+pg+`<div class="wr"><span>${mv.towns.map(x=>esc(x.n)).join(" \u2192 ")}</span><button type="button" class="linkbtn" data-m="t_bk" data-v="0">${T("z_change")}</button></div><div class="wr"><span>${mv.fx||!tpDate(mv.from)?T("tr_flex"):`${tpShort(mv.from)}\u2013${tpShort(isoAdd(mv.from,N))}`}, ${T(N===1?"tr_nt1":"tr_ntn").replace("{n}",N)}</span><button type="button" class="linkbtn" data-m="t_bk" data-v="1">${T("z_change")}</button></div>${tpIn("nm",T("tr_nmph"),mv.nm,'maxlength="60"')}<textarea class="fl" data-f="wish" rows="3" maxlength="200" placeholder="${T("tr_wish")}" aria-label="${T("tr_wish")}">${esc(mv.wish||"")}</textarea><p class="mut" style="margin:6px 0 0">${T("tr_wish2")}</p>${tpCta("make",T(mv.id?"tr_sv":"tr_make"))}`},
+ tmenu(hd){const t=tp();if(!t)return hd("");const c=costTxt(tpCost(Object.values(t.days).flat()));return hd(esc(tpName(t)))+(c?`<p>${T("tr_all")}: <b>${c}</b>${tInfo.fx?`<br><small class="mut">${T("tr_fx").replace("{d}",tpShort(tInfo.fx.d))}</small>`:""}</p>`:"")+`<div class="menu">${[["chg","pen","tr_edt"],["stay","home",t.stay?"tr_staye":"tr_stay"],["mapt","map","tr_mapt"],...(t.towns.length>1?[["route","go","tr_rt"]]:[]),["share","share","tr_shr"],["ics","cal","tr_ics"],["print","down","tr_prt"],["copy","list","tr_cpy"],["dup","plus","tr_dup"]].map(([m,i,l])=>`<button type="button" data-m="t_${m}">${ic(i)}${T(l)}</button>`).join("")}</div><h3>${T("tr_cur")}</h3><div class="mch">${["TRY","EUR","USD","GBP",""].map(x=>chp("t_cur",x,homeCur===x,x?`${TP_CUR[x]} ${x}`:T("tr_cur0"))).join("")}</div><button type="button" class="linkbtn" style="margin-top:14px;color:var(--bad)" data-m="t_del">${T("tr_del")}</button>`},
+ tstay(hd){const t=tp(),s=mv.s;if(s)return tpH(hd,T("tr_staye"))+`<div class="wr"><span><b>${esc(s.n)}</b>${s.sub?`<br><small class="mut">${esc(s.sub)}</small>`:""}</span><button type="button" class="linkbtn" data-m="t_sx">${T("z_change")}</button></div><div class="wr"><span>${T("tr_cin")}</span><input class="fl tm" type="time" data-f="a" aria-label="${T("tr_cin")}" value="${esc(mv.a||"")}"></div><div class="wr"><span>${T("tr_cout")}</span><input class="fl tm" type="time" data-f="b" aria-label="${T("tr_cout")}" value="${esc(mv.b||"")}"></div>${tpCta("ssave",T("tr_sv"))}${t?.stay?`<button type="button" class="linkbtn" data-m="t_sdel">${T("tr_sdel")}</button>`:""}`;
+  return tpH(hd,T("tr_stay"),T("tr_stay2"))+tpIn("q",T("tr_sq"),mv.q,'enterkeyhint="search" data-go="t_sfind" maxlength="80"')+`<button type="button" class="cta" data-m="t_sfind">${ic("search")}${T(mv.busy?"tr_look":"tr_find")}</button>${tpRes(mv.res,"spick")}<div class="mch" style="margin-top:14px">${here&&!here.man?chp("t_shere","",false,T("tr_here"),"pin"):""}${spots.map(x=>chp("t_sspot",x.i,false,esc(x.n),"pin")).join("")}</div><p class="mut">${T("tr_osm")}</p>`},
+ tadd(hd){const c=mv.k?P.find(x=>pid(x)===mv.k):null,t=mv.tr?TPS.find(x=>x.id===mv.tr):null,o=c&&mv.date&&!c.ev?openState(c,isoDow(mv.date),mv.tm):null,h=c&&mv.date?((c.wh||{})[isoDow(mv.date)]||c.open_hours||[]).join(", "):"";
+  return tpH(hd,T("tr_addh").replace("{n}",()=>esc(mv.n)))+`<h3>${T("tr_wday")}</h3>${t?tpDays(t,mv.i):`<div class="mch">${mv.D.map(d=>chp("t_xdate",d,mv.date===d,dayLbl(dayOff(d)))).join("")}</div>`}<h3>${T("z_time")}</h3><input class="fl" type="time" data-f="hm" aria-label="${T("z_time")}" value="${mv.hm||hh(mv.tm)}">${o&&o.st==="closed"&&kindOf(c)!=="beach"?`<p class="wmsg">${h?T("tr_shut").replace("{h}",h):T("tr_shutd")}</p>`:h?`<p class="mut" style="margin:6px 0 0">${T("d_hours")}: ${h}</p>`:""}<h3>${T("tr_long")}</h3>${tpDur(mv.d)}${tpCta("xadd",T("tr_put").replace("{d}",t?tpDLbl(t,mv.i):dayLbl(dayOff(mv.date))),"plus")}`},
+ tedit(hd){const t=tp(),s=(t?.days[mv.i]||[]).find(x=>x.i===mv.id);if(!s)return hd("");return hd(esc(tpSN(s)))+`<input class="fl" type="time" data-f="hm" aria-label="${T("z_time")}" value="${mv.hm||hh(mv.tm)}"><h3>${T("tr_long")}</h3>${tpDur(mv.d)}<h3>${T("tr_z_cost")}</h3><div class="cst">${tpIn("c",T("tr_cph"),mv.c,'inputmode="decimal" maxlength="9"')}<div class="mch">${Object.keys(TP_CUR).map(c=>chp("t_ccu",c,mv.cu===c,TP_CUR[c])).join("")}</div></div><textarea class="fl" data-f="no" rows="2" maxlength="400" placeholder="${T("tr_noph")}" aria-label="${T("tr_noph")}">${esc(mv.no||"")}</textarea>${tpN(t)>1?`<h3>${T("tr_mvd")}</h3>${tpDays(t,mv.to)}`:""}${tpCta("esave",T("tr_sv"))}<button type="button" class="linkbtn" style="color:var(--bad);margin-top:8px" data-m="t_edel">${T("tr_rm")}</button>`},
+ tfind(hd){const t=tp(),q=norm(mv.q||"").trim(),L=q.length>1?(mv.hit||[]):[];return tpH(hd,T("tr_addp"),tpDLbl(t,tpI(t)))+tpIn("q",T("tr_fq"),mv.q,'enterkeyhint="search" data-go="t_ffind" maxlength="80"')+`<button type="button" class="cta" data-m="t_ffind">${ic("search")}${T("tr_find")}</button>${L.map(k=>{const c=P.find(x=>pid(x)===k);return c?`<div class="bk"><button type="button" class="rowb" data-m="t_addk" data-v="${k}"><span class="tile">${cardImg(c)?`<img src="${esc(cardImg(c))}" alt="" loading="lazy">`:ic(catIc(c))}</span><span class="tx"><span class="nm">${esc(c.name)}</span><span class="l2">${c.rating?Number(c.rating).toFixed(1)+"\u2605 · ":""}${kindTxt(c)} · ${dist(km(here,c))}</span></span></button></div>`:""}).join("")}${mv.hit&&!L.length?`<p class="mut">${T("tr_nores")}</p>`:""}${q.length>1?`<button type="button" class="mc" data-m="t_own">${ic("pen")}<span><b>${T("tr_own").replace("{q}",()=>esc(mv.q))}</b><span class="mut">${T("tr_own2")}</span></span></button>`:""}<h3>${T("tr_orp")}</h3><div class="mch">${[["eat","eat"],["wellness","well"],["active","surf"],["explore","sight"],["night","night"]].map(([d,i])=>`<button type="button" class="chip" data-m="all" data-v="${d}">${ic(i)}${esc(tabName(d))}</button>`).join("")}</div>`},
+ tnav(hd){const O=tpEnds(),sel=(f,v)=>`<select class="fl" data-f="${f}" data-re="1" aria-label="${T(f==="a"?"tr_na":"tr_nb")}">${O.map((x,i)=>`<option value="${i}"${+v===i?" selected":""}>${esc(x.n)}</option>`).join("")}</select>`,a=O[+mv.a]||O[0],b=O[+mv.b]||O[1]||O[0],k=km(a,b);
+  return hd(T("tr_nav"))+(O.length<2?`<p>${T("tr_nav0")}</p>`:`<h3>${T("tr_na")}</h3>${sel("a",mv.a)}<button type="button" class="chip" style="margin-top:10px" data-m="t_nsw">${ic("refresh")}${T("tr_swap")}</button><h3>${T("tr_nb")}</h3>${sel("b",mv.b)}<h3>${T("tr_nm")}</h3><div class="mch">${[["walking","walk"],["driving","auto"],["two-wheeler","scoot"],["bicycling","bike"],["transit","bus"]].map(([v,l])=>chp("t_nmode",v,mv.m===v,T("tr_m_"+l))).join("")}</div>${k<.05?"":`<p class="mut">${T("tr_nk").replace("{k}",dist(k))}${mv.m==="walking"?`, ${Math.max(1,Math.round(k*1.25*14.4))} ${T("min")}`:""}</p>`}<a class="cta" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1${a.me?"":`&origin=${a.lat},${a.lng}`}&destination=${b.lat},${b.lng}&travelmode=${mv.m}">${ic("go")}Google Maps</a>`)},
+ tspots(hd){return tpH(hd,T("tr_sp"),T("tr_sp2"))+spots.map(x=>`<div class="bk"><span class="rowb"><span class="tile">${ic("pin")}</span><span class="tx"><span class="nm">${esc(x.n)}</span><span class="l2">${here?dist(km(here,{lat:x.la,lng:x.ln})):""}</span></span></span><a class="hb" style="width:44px;height:44px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.ln}" aria-label="${T("go")}: ${esc(x.n)}">${ic("go")}</a><button type="button" class="hb" style="width:44px;height:44px" data-m="t_spdel" data-v="${x.i}" aria-label="${T("co_del")}: ${esc(x.n)}">${ic("bin")}</button></div>`).join("")+(here&&!here.man?tpIn("n",T("tr_spn"),mv.n,'maxlength="40"')+tpCta("spadd",T("tr_spa"),"plus"):`<p class="mut">${T("tr_spg")}</p>`)},
+ tmap(hd){const L=tpMapL(),s=L.find(x=>x.id===mv.sel);return hd(esc(mv.h||T("tr_map0")))+(mv.all?`<div class="chrow" style="padding-top:4px">${[["saved","heart"],["been","check"],["eat","eat"],["cafe","cafe"],["well","well"],["act","surf"],["see","sight"],["shop","shop"],["night","night"]].map(([k,i])=>`<button type="button" class="chip" data-m="t_mk" data-v="${k}" aria-pressed="${mv.k===k}">${ic(i)}${T("tr_k_"+k)}</button>`).join("")}</div>`:"")+`<div class="tmp" id="tmp"></div><div class="mch" style="margin-top:10px">${chp("t_ml","m",mv.ly!=="t",T("tr_ly_m"))}${chp("t_ml","t",mv.ly==="t",T("tr_ly_t"))}<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/maps/@${(s||L[0]||{lat:TP_HOME.la}).lat},${(s||L[0]||{lng:TP_HOME.ln}).lng},900m/data=!3m1!1e3">${T("tr_ly_s")}</a></div>${s?`<div class="tsel">${s.c?tpMini({k:pid(s.c),n:s.n,t:s.t??0},s.t!=null?"":`<button type="button" class="chip" data-m="t_addk" data-v="${pid(s.c)}">${ic("plus")}${T("tr_add")}</button>`).replace(/<b>00:00<\/b> · /,s.t==null?"":"$&"):`<p><b>${esc(s.n)}</b></p>`}</div>`:`<p class="mut">${T(L.length?"tr_mtap":"tr_m0").replace("{n}",L.length)}</p>`}`},
+ tin(hd){const t=mv.tr;return tpH(hd,T("tr_in"),T("tr_in2"))+`<p><b>${esc(tpName(t))}</b><br>${t.from?`${tpShort(t.from)}\u2013${tpShort(tpEnd(t))}`:T("tr_flex")}, ${T("tr_sn").replace("{n}",Object.values(t.days).flat().length)}</p><p>${Object.values(t.days).flat().slice(0,8).map(s=>esc(tpSN(s))).join("<br>")}</p>${tpCta("inok",T("tr_ink"))}`}
+};
+const tpEnds=()=>{const t=tp(),O=[];if(here)O.push({n:here.man?areaName():T("tr_me"),lat:here.lat,lng:here.lng,me:!here.man});if(t?.stay)O.push({n:t.stay.n,lat:t.stay.la,lng:t.stay.ln});for(const x of spots)O.push({n:x.n,lat:x.la,lng:x.ln});if(t)for(const s of t.days[tpI(t)]||[]){const p=tpPos(s);if(p)O.push({n:tpSN(s),...p})}for(const c of P)if(saved[pid(c)]&&O.length<60)O.push({n:c.name,lat:c.lat,lng:c.lng});return O.filter((x,i)=>O.findIndex(y=>y.n===x.n)===i)};
+
+/* The map of a day, a trip, an answer or everything: lives outside the redrawn sheet */
+let tmEl=null,tmMap=null,tmKey="",tmT=null;
+const tpCol=c=>{const k=hmKind(c);return k==="eat"?"#c4472b":k==="cafe"?"#8a5a2b":["well","ayur","yoga"].includes(k)?"#7a4fa3":["surf","spot","gym","boat"].includes(k)?"#1f6fb5":["night","music"].includes(k)?"#a3286b":k==="shop"?"#a67c00":"#0f6b46"};
+function tpMapL(){
+ if(mv.L)return mv.L.map(x=>{const c=x.k?P.find(y=>pid(y)===x.k):null;return c?{id:x.k+(x.i||""),n:c.name,lat:c.lat,lng:c.lng,c,t:x.t,g:x.g}:x.la!=null?{id:x.n+(x.i||""),n:x.n,lat:x.la,lng:x.ln,t:x.t,g:x.g,h:x.h}:null}).filter(Boolean);
+ const k=mv.k,f={saved:c=>!!saved[pid(c)],been:c=>isBeen(pid(c)),eat:c=>hmKind(c)==="eat",cafe:c=>hmKind(c)==="cafe",well:c=>["well","ayur","yoga"].includes(kindOf(c)),act:c=>["surf","spot","gym","boat"].includes(kindOf(c)),see:c=>["sight","beach","temple"].includes(kindOf(c)),shop:c=>kindOf(c)==="shop",night:c=>["night","music"].includes(kindOf(c))}[k]||(()=>true);
+ return P.filter(c=>okC(c)&&c.lat!=null&&f(c)&&km(here,c)<30).map(c=>({id:pid(c),n:c.name,lat:c.lat,lng:c.lng,c}));
+}
+async function tpMap(){
+ const slot=$("tmp");if(!slot||!slot.appendChild)return;if(!tmEl){tmEl=document.createElement("div");tmEl.className="wmpi"}slot.appendChild(tmEl);
+ if(typeof L==="undefined"){if(lLoading){setTimeout(()=>{if(mv?.t==="tmap")tpMap()},400);return}lLoading=true;try{const c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);await new Promise((a,b)=>{const s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";s.onload=a;s.onerror=b;document.body.appendChild(s)})}catch{slot.innerHTML=`<p class="mut" style="padding:16px">${T("map_err")}</p>`;tmEl=null;return}finally{lLoading=false}}
+ if(mv?.t!=="tmap"||!tmEl.isConnected)return;if(!tmMap){tmMap=L.map(tmEl);tmKey=""}
+ const ly=mv.ly==="t"?"t":"m";if(tmMap._ly!==ly){if(tmT)tmMap.removeLayer(tmT);tmT=(ly==="t"?L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:"\u00a9 OpenStreetMap, SRTM, OpenTopoMap (CC-BY-SA)"}):L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"\u00a9 OpenStreetMap"})).addTo(tmMap);tmMap._ly=ly}
+ const X=tpMapL(),k=X.map(x=>x.id).join()+(mv.line?1:0),fit=k!==tmKey;tmKey=k;if(tmMap._g)tmMap.removeLayer(tmMap._g);const G=tmMap._g=L.featureGroup().addTo(tmMap),num=!!mv.L;let n=0;
+ if(mv.line){const D={};X.forEach(x=>(D[x.g??0]=D[x.g??0]||[]).push([x.lat,x.lng]));Object.values(D).forEach(a=>L.polyline(a,{color:"#0f6470",weight:3,opacity:.7,dashArray:"6 7"}).addTo(G))}
+ for(const x of X){const on=mv.sel===x.id,col=x.h?"#11211f":x.c?tpCol(x.c):"#0f6470";const m=num?L.marker([x.lat,x.lng],{zIndexOffset:on?900:0,icon:L.divIcon({className:"tmk"+(on?" on":""),html:`<span style="background:${col}">${x.h?"\u2302":++n}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}):L.circleMarker([x.lat,x.lng],{radius:on?12:revOf(x.c)>=300?9:6,fillColor:col,color:"#fff",weight:2,fillOpacity:.95});m.addTo(G).bindTooltip(esc(x.n));m.on("click",()=>{mv.sel=x.id;draw()})}
+ if(here)L.circleMarker([here.lat,here.lng],{radius:7,fillColor:"#1a73e8",color:"#fff",weight:3,fillOpacity:1}).addTo(tmMap._g);
+ tmMap.invalidateSize();if(fit&&X.length)tmMap.fitBounds(L.latLngBounds((num?X:X.filter(x=>km(here,x)<4).concat(X.slice(0,1))).map(x=>[x.lat,x.lng])).pad(.12),{maxZoom:16});else if(fit)tmMap.setView([here.lat,here.lng],14);
+ setTimeout(()=>{try{tmMap.invalidateSize()}catch{}},260);
+}
+const tpShow=(L,h,o)=>{mv={t:"tmap",L,h,ly:"m",...o}};
+const tpMapDay=(t,i)=>[...(t.stay&&tpIsHome(tpTown(t,i))?[{n:t.stay.n,la:t.stay.la,ln:t.stay.ln,h:1,g:i,i:"h"+i}]:[]),...(t.days[i]||[]).filter(tpPos).map(s=>({...s,g:i}))];
+
+/* Out of the app: link, calendar, paper, text */
+const b64={e:s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),d:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))};
+// The link carries towns, dates and stops. Where you sleep, notes and costs stay on this phone.
+const tpUrl=t=>{const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("trip",b64.e(JSON.stringify({nm:t.nm,from:t.from,road:t.road,towns:t.towns,days:Object.fromEntries(Object.entries(t.days).map(([k,L])=>[k,L.map(s=>{const o={n:s.n,t:s.t,d:s.d};if(s.k)o.k=s.k;else if(s.la!=null){o.la=s.la;o.ln=s.ln}return o})]))})));return u.toString()};
+function tpRead(){try{const u=new URL(location.href),v=u.searchParams.get("trip");if(!v)return;u.searchParams.delete("trip");history.replaceState(null,"",u.toString());if(CM||v.length>20000)return;const t=tpClean({...JSON.parse(b64.d(v)),id:tpId(),stay:null});if(t){scr="trips";mv={t:"tin",tr:t}}}catch{}}
+const tpText=t=>{const L=[`${tpName(t)}${t.from?`, ${tpShort(t.from)}\u2013${tpShort(tpEnd(t))}`:""}`];for(let i=0;i<tpN(t);i++){const R=tpRows(t,i);if(R.length)L.push("",tpDLbl(t,i),...R.map(r=>`${r.t>=0?hh(r.t):""} ${r.n}${r.s?.no?` (${r.s.no})`:""}`.trim()))}return L.join("\n")};
+function tpIcs(t){const z=(d,m)=>new Date(Date.parse(d+"T00:00:00Z")+(m-CITY.utc)*6e4).toISOString().replace(/[-:]|\.\d{3}/g,""),fl=(d,m)=>isoAdd(d,Math.floor(m/1440)).replace(/-/g,"")+"T"+hh(m%1440).replace(":","")+"00",e=s=>String(s).replace(/[\\;,]/g,"\\$&").replace(/\n/g,"\\n"),E=[];
+ for(const[i,L]of Object.entries(t.days)){const d=tpDt(t,+i),h=tpIsHome(tpTown(t,+i));for(const s of L){const c=tpC(s),p=tpPos(s);E.push("BEGIN:VEVENT",`UID:${t.id}-${s.i}@nearme`,`DTSTAMP:${z(todayKey(),0)}`,`DTSTART:${h?z(d,s.t):fl(d,s.t)}`,`DTEND:${h?z(d,s.t+s.d):fl(d,s.t+s.d)}`,`SUMMARY:${e(tpSN(s))}`,...(p?[`LOCATION:${e((c?c.gn||c.name:s.n)+", "+tpTown(t,+i).n)}`,`GEO:${p.lat};${p.lng}`]:[]),...(s.no?[`DESCRIPTION:${e(s.no)}`]:[]),"END:VEVENT")}}
+ return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Near me//EN",...E,"END:VCALENDAR"].join("\r\n")+"\r\n"}
+function tpPrint(t){
+ let el=$("prn");if(!el||!el.isConnected){el=document.createElement("div");el.id="prn";document.body.appendChild(el)}const H=[`<h1>${esc(tpName(t))}</h1><p>${t.from?`${tpDTxt(t.from)} \u2013 ${tpDTxt(tpEnd(t))}`:T("tr_flex")}${t.stay?`<br>${T("tr_from")} ${esc(t.stay.n)}`:""}</p>`];
+ for(let i=0;i<tpN(t);i++){const R=tpRows(t,i),h=tpHol(t,i);if(!R.length&&!h.length)continue;H.push(`<section><h2>${tpDLbl(t,i)}${t.towns.length>1?`, ${esc(tpTown(t,i).n)}`:""}</h2>${h.map(x=>`<p>${esc(x[0])}</p>`).join("")}<table>${R.map(r=>`<tr><td>${r.t>=0?hh(r.t):""}</td><td><b>${esc(r.n)}</b>${[r.s?.no,r.c?((r.c.wh||{})[tpDt(t,i)?isoDow(tpDt(t,i)):""]||r.c.open_hours||[]).join(", "):"",r.c?.ct?.p||""].filter(Boolean).map(x=>`<br>${esc(x)}`).join("")}</td><td>${r.leg?`${r.leg.min} ${T("min")} ${T(r.leg.mode)}`:""}</td><td>${r.s?.c?money(r.s.c,r.s.cu||"INR"):""}</td></tr>`).join("")}</table></section>`)}
+ const c=costTxt(tpCost(Object.values(t.days).flat()));if(c)H.push(`<p><b>${T("tr_all")}: ${c}</b></p>`);el.innerHTML=H.join("");document.body.classList.add("prnt");
+ const off=()=>{document.body.classList.remove("prnt");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(()=>{try{window.print()}catch{toast(T("tr_prtx"))}},60);
+}
+
+async function tpWhere(){
+ if(!here||navigator.onLine===false){toast(T("w_off"));return}const la=here.lat.toFixed(2),ln=here.lng.toFixed(2);if(wKm(+la,+ln,TP_HOME.la,TP_HOME.ln)<7){toast(T("w_home"));scr="home";toTop();draw();return}
+ try{const j=await wGet(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat=${la}&lon=${ln}`),a=j.address||{},n=a.city||a.town||a.municipality||a.village||a.county||j.name;if(!n)throw 0;wGo(n+(a.country?", "+a.country:""))}catch{toast(T("w_e_net"))}
+}
+/* Taps */
+const tpHm=()=>{const m=/^(\d\d):(\d\d)$/.exec(mv.hm||"");return m?+m[1]*60+ +m[2]:mv.tm};
+function tpAskAdd(k,w){
+ const c=k?P.find(x=>pid(x)===k):null;if(!c&&!w)return;const t0=tp(),fit=t=>t&&(c?tpIsHome(tpTown(t,tpI(t))):t.towns.some(x=>wKm(x.la,x.ln,w.tla,w.tln)<40))&&!(t.from&&tpEnd(t)<todayKey());let t=fit(t0)?t0:null;
+ if(!t&&w){toast(T("tr_wneed").replace("{t}",w.town));mv={t:"tnew",st:1,towns:[{n:w.town,la:w.tla,ln:w.tln,co:w.co,cc:w.cc||"",nt:2}],from:todayKey(),fx:1,nm:"",wish:"",then:w};return}
+ const[p,d]=c?tpSlot(c):[w.g==="eat"?780:600,60],n=c?c.name:w.n;
+ if(t){let i=tpI(t);const a=tpToday(t);if(scr!=="trips"&&a>=0&&i<a)i=a;if(c&&c.ev&&t.from){const e=isoDiff(t.from,c.ev);if(e>=0&&e<tpN(t))i=e}mv={t:"tadd",k,w,n,tr:t.id,i,date:tpDt(t,i),d,p};mv.tm=tpFree(t,i,c,p,d)}
+ else{const D=[0,1,2].map(dayKey);if(c.ev&&!D.includes(c.ev))D.push(c.ev);mv={t:"tadd",k,n,D,date:c.ev||dayKey(istNow().min>1200?1:0),d,p};tpAddT()}
+}
+const tpAddT=()=>{const c=mv.k?P.find(x=>pid(x)===mv.k):null,H=TPS.find(t=>t.from&&t.towns.every(tpIsHome)&&mv.date>=t.from&&mv.date<=tpEnd(t));mv.tm=tpFree(H||{from:mv.date,days:{},towns:[TP_HOME]},H?isoDiff(H.from,mv.date):0,c,mv.p,mv.d)};
+async function tpSearch(near){
+ const q=(mv.q||"").trim(),me=mv;if(q.length<2||mv.busy)return;if(navigator.onLine===false){toast(T("w_off"));return}mv.busy=1;mv.res=null;draw();let L=[];
+ try{if(near){const t=tp(),x=t.towns.find(tpIsHome)||t.towns[0];L=(await wGet(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=en&bounded=1&viewbox=${x.ln-.25},${x.la+.25},${x.ln+.25},${x.la-.25}&q=${encodeURIComponent(q)}`)).map(y=>({n:(y.name||String(y.display_name).split(",")[0]).slice(0,90),sub:String(y.display_name).split(", ").slice(1,4).join(", "),la:+y.lat,ln:+y.lon}))}
+  else L=(await wFind(q)).map(y=>({n:y.name,sub:y.sub,la:y.la,ln:y.ln,co:y.co,cc:y.cc||""}))}catch{toast(T("w_e_net"))}
+ me.busy=0;me.res=L;if(mv===me)draw();
+}
+function tAct(m,v){
+ const t=tp(),i=t?tpI(t):0;
+ if(m==="new"){const h=TPS.some(x=>x.towns.some(tpIsHome)&&tpToday(x)>=0);mv={t:"tnew",st:0,towns:h?[]:[{...TP_HOME,nt:3}],from:todayKey(),fx:0,nm:"",wish:"",q:"",road:0}}
+ else if(m==="newn")mv={t:"tnew",st:1,towns:[{...TP_HOME,nt:+v-1}],from:dayKey(istNow().min>1080?1:0),fx:0,nm:"",wish:"",q:"",road:0};
+ else if(m==="wtrip"){const w=wTowns.find(x=>x.id===v),o=TPS.find(x=>x.towns.some(y=>wKm(y.la,y.ln,w.la,w.ln)<15)&&!(x.from&&tpEnd(x)<todayKey()));if(o){tpCur=o.id;tpDay=null;tpWeek=0;tpKeep();scr="trips";toTop()}else mv={t:"tnew",st:1,towns:[{n:w.name,la:w.la,ln:w.ln,co:w.co,cc:w.cc||"",nt:2}],from:todayKey(),fx:1,nm:"",wish:"",q:"",road:0}}
+ else if(m==="wg"){W.all[v]=true;draw();try{const e=$("wg-"+v);window.scrollTo(0,e.getBoundingClientRect().top+scrollY-90)}catch{}return}
+ else if(m==="where"){tpWhere();return}
+ else if(m==="chg")mv={t:"tnew",st:2,id:t.id,towns:t.towns.map(x=>({...x})),from:t.from||todayKey(),fx:t.from?0:1,nm:t.nm,wish:t.wish,road:t.road,q:""};
+ else if(m==="tdel")mv.towns.splice(+v,1);else if(m==="thome")mv.towns.push({...TP_HOME,nt:3});
+ else if(m==="told"){const w=wTowns.find(x=>x.id===v);if(w)mv.towns.push({n:w.name,la:w.la,ln:w.ln,co:w.co,cc:w.cc||"",nt:2})}
+ else if(m==="tfind"){tpSearch(false);return}else if(m==="tpick"){const x=mv.res[+v];if(mv.towns.length<8)mv.towns.push(tpIsHome(x)?{...TP_HOME,nt:3}:{n:x.n,la:x.la,ln:x.ln,co:x.co,cc:x.cc,nt:2});mv.res=null;mv.q=""}
+ else if(m==="road")mv.road=mv.road?0:1;else if(m==="nx"){if(mv.st===1&&!mv.fx&&!tpDate(mv.from)){toast(T("tr_first"));return}mv.st++}else if(m==="bk")mv.st=+v;else if(m==="fx")mv.fx=+v;
+ else if(m==="nt"){const[a,b]=v.split(".").map(Number),x=mv.towns[a];if(x.nt+b>=0&&x.nt+b<=60)x.nt+=b}
+ else if(m==="make"){const old=mv.id?TPS.find(x=>x.id===mv.id):null,N=mv.towns.reduce((a,x)=>a+x.nt,0)+1;
+  if(old){const lost=Object.entries(old.days).filter(([k])=>+k>=N).flatMap(x=>x[1]).length;if(lost&&!confirm(T("tr_lost").replace("{n}",lost)))return}
+  const n=tpClean({...(old||{id:tpId(),days:{}}),towns:mv.towns,from:mv.fx?"":mv.from,nm:mv.nm.trim(),wish:mv.wish.trim(),road:mv.road});if(!n)return;if(old)TPS[TPS.indexOf(old)]=n;else TPS.unshift(n);tpCur=n.id;const w=mv.then;tpDay=null;tpWeek=0;tpDr=null;mv=null;scr="trips";tpKeep();logDo("trip "+(old?"changed":"made"));if(w){tpAskAdd(null,w)}else toTop()}
+ else if(m==="open"){tpCur=v;tpDay=null;tpWeek=0;tpDr=null;tpKeep();toTop()}
+ else if(m==="day"){tpDay=+v;tpWeek=0;tpDr=null}else if(m==="wk")tpWeek+=+v;
+ else if(m==="ext"){const d=isoDiff(tpEnd(t),v),b=isoDiff(v,t.from),add=d>0?d:b;if(add<1||tpN(t)+add>61||!confirm(T("tr_extq").replace("{d}",()=>tpDTxt(v)).replace("{n}",tpN(t)+add)))return;if(d>0)t.towns[t.towns.length-1].nt+=d;else{t.towns[0].nt+=b;t.from=v;t.days=Object.fromEntries(Object.entries(t.days).map(([k,x])=>[+k+b,x]))}tpDay=isoDiff(t.from,v);tpWeek=0;tpKeep()}
+ else if(m==="menu")mv={t:"tmenu"};else if(m==="cur"){homeCur=v;jset(CUR_KEY,{c:v})}
+ else if(m==="del"){if(!confirm(T("tr_delq").replace("{n}",()=>tpName(t))))return;TPS=TPS.filter(x=>x!==t);tpCur=TPS[0]?.id||"";tpDay=null;mv=null;tpKeep()}
+ else if(m==="dup"){const n=tpClean({...JSON.parse(JSON.stringify(t)),id:tpId(),nm:(tpName(t)+" 2").slice(0,60)});TPS.unshift(n);tpCur=n.id;mv=null;tpKeep()}
+ else if(m==="stay"){if(!t)return;mv=t.stay?{t:"tstay",s:t.stay,a:t.stay.a,b:t.stay.b}:{t:"tstay",q:(bks||[]).find(b=>b.kind==="stay")?.title||"",a:"",b:""}}
+ else if(m==="sfind"){tpSearch(true);return}else if(m==="spick"){mv.s=mv.res[+v]}else if(m==="sx"){mv={t:"tstay",q:mv.s.n,a:mv.a,b:mv.b}}
+ else if(m==="shere")mv.s={n:T("tr_mystay"),la:here.lat,ln:here.lng};else if(m==="sspot"){const x=spots.find(y=>y.i===v);mv.s={n:x.n,la:x.la,ln:x.ln}}
+ else if(m==="ssave"){t.stay={n:mv.s.n,la:mv.s.la,ln:mv.s.ln,a:mv.a||"",b:mv.b||""};mv=null;tpKeep();toast(T("z_saved"))}else if(m==="sdel"){t.stay=null;mv=null;tpKeep()}
+ else if(m==="addk")tpAskAdd(v);
+ else if(m==="wadd"){const[a,b]=v.split("."),w=wTowns.find(x=>x.id===a),p=w?.p[+b];if(p)tpAskAdd(null,{n:p.n,la:p.la,ln:p.ln,g:p.g,town:w.name,tla:w.la,tln:w.ln,co:w.co,cc:w.cc})}
+ else if(m==="xday"){const c=mv.k?P.find(x=>pid(x)===mv.k):null,x=TPS.find(y=>y.id===mv.tr)||t;if(mv.t==="tedit")mv.to=+v;else{mv.i=+v;mv.date=tpDt(x,+v);mv.tm=tpFree(x,+v,c,mv.p,mv.d);delete mv.hm}}
+ else if(m==="xdate"){mv.date=v;tpAddT();delete mv.hm}
+ else if(m==="dur"){mv.tm=tpHm();delete mv.hm;mv.d=+v}else if(m==="ccu")mv.cu=v;
+ else if(m==="xadd"){const c=mv.k?P.find(x=>pid(x)===mv.k):null,tm=tpHm();let x=TPS.find(y=>y.id===mv.tr),n=mv.i;if(!x)[x,n]=tpFor(mv.date);if((x.days[n]||[]).some(s=>c?s.k===mv.k:s.n===mv.n)&&!confirm(T("tr_twice")))return;tpAdd(x,n,c?tpStop(c,tm,mv.d):{i:tpId(),n:mv.w.n,...(mv.w.la!=null?{la:mv.w.la,ln:mv.w.ln}:{}),t:tm,d:mv.d});tpCur=x.id;tpDay=n;tpWeek=0;tpKeep();toast(T("tr_ok").replace("{d}",tpDLbl(x,n)));logDo("added to trip "+mv.n);mv=null}
+ else if(m==="edit"){const s=(t.days[i]||[]).find(x=>x.i===v);if(!s)return;mv={t:"tedit",id:v,i,to:i,tm:s.t,d:s.d,no:s.no||"",c:s.c?String(s.c):"",cu:s.cu||"INR"}}
+ else if(m==="esave"){const L=t.days[mv.i],s=L.find(x=>x.i===mv.id),c=parseFloat(String(mv.c||"").replace(/\s/g,"").replace(/,(?=\d{3}\b)/g,"").replace(",","."));s.t=tpHm();s.d=mv.d;if(mv.no.trim())s.no=mv.no.trim();else delete s.no;if(c>0&&c<1e8){s.c=c;s.cu=mv.cu}else{delete s.c;delete s.cu}if(mv.to!==mv.i){t.days[mv.i]=L.filter(x=>x!==s);tpAdd(t,mv.to,s);tpDay=mv.to;tpWeek=0}L.sort((a,b)=>a.t-b.t);tpKeep();mv=null}
+ else if(m==="edel"){const s=t.days[mv.i].find(x=>x.i===mv.id);if(!confirm(T("tr_rmq").replace("{n}",()=>tpSN(s))))return;t.days[mv.i]=t.days[mv.i].filter(x=>x!==s);mv=null;tpKeep()}
+ else if(m==="find")mv={t:"tfind",q:""};
+ else if(m==="ffind"){const q=norm(mv.q||"").trim();if(q.length<2)return;const A=P.filter(c=>okC(c)&&norm(c.name).includes(q)).sort((a,b)=>revOf(b)-revOf(a)).slice(0,6).map(pid);let B=[];try{const o=parseAsk(mv.q);if(o.q||o.dom)B=solve(o).L.slice(0,8).map(x=>pid(x.c))}catch{}mv.hit=[...new Set([...A,...B])].slice(0,10)}
+ else if(m==="own"){const n=(mv.q||"").trim().slice(0,90);mv={t:"tadd",w:{n},n,tr:t.id,i,date:tpDt(t,i),d:60,p:600};mv.tm=tpFree(t,i,null,600,60)}
+ else if(m==="sug"){if(v)tpDr?.L.forEach(s=>s.k&&planUsed.add(s.k));else planUsed.clear();const L=tpDraft(t,i);if(!L){const x=tpTown(t,i);wGo(x.n+(x.co?", "+x.co:""));return}tpDr={id:t.id,i,L}}
+ else if(m==="sugx")tpDr=null;else if(m==="sug1"||m==="suga"){const L=tpDr.L.filter(s=>m==="suga"||s.i===v);for(const s of L){const o={...s};delete o.s;tpAdd(t,i,o)}tpDr.L=tpDr.L.filter(s=>!L.includes(s));if(!tpDr.L.length)tpDr=null;toast(T("tr_ok").replace("{d}",tpDLbl(t,i)))}
+ else if(m==="sugm")tpShow(tpDr.L,tpDLbl(t,i),{line:1});
+ else if(m==="plan"){for(const s of plan.stops){if((t.days[i]||[]).some(x=>x.k===s.k))continue;const c=P.find(x=>pid(x)===s.k);if(c)tpAdd(t,i,tpStop(c,s.t%1440,SLOTS[s.s].d))}toast(T("tr_ok").replace("{d}",tpDLbl(t,i)))}
+ else if(m==="tidy"){const now=tpDt(t,i)===todayKey()?istNow().min:0,old=JSON.stringify(t.days[i]);let end=null,from=t.stay&&tpIsHome(tpTown(t,i))?{lat:t.stay.la,lng:t.stay.ln}:null,n=0;const d=tpDt(t,i),dow=d?isoDow(d):null;
+   for(const s of t.days[i]||[]){const p=tpPos(s),leg=from&&p?travel(km(from,p)).min:0,c=tpC(s);let m0=Math.max(s.t,end==null?0:end+leg);m0=Math.ceil(m0/5)*5;const ok=x=>!c||!dow||c.ev||kindOf(c)==="beach"||openState(c,dow,x).st!=="closed"&&openState(c,dow,Math.min(1439,x+s.d-5)).st!=="closed";if(!ok(m0))for(let x=m0;x<=1380;x+=5)if(ok(x)){m0=x;break}if(m0>1410||m0<now&&s.t>=now)m0=s.t;if(m0!==s.t){s.t=m0;n++}end=s.t+s.d;if(p)from=p}
+   if(!n){toast(T("tr_tid0"));return}const N=JSON.stringify(t.days[i]);t.days[i].sort((a,b)=>a.t-b.t);if(!confirm(T("tr_tidq").replace("{l}",()=>JSON.parse(N).filter(s=>JSON.parse(old).find(o=>o.i===s.i).t!==s.t).map(s=>`${hh(s.t)} ${tpSN(s)}`).join("\n")))){t.days[i]=JSON.parse(old);draw();return}tpKeep()}
+ else if(m==="mapd")tpShow(tpMapDay(t,i),tpDLbl(t,i),{line:1});else if(m==="mapt")tpShow(Object.keys(t.days).flatMap(k=>tpMapDay(t,+k).filter(x=>!x.h||k==="0")),tpName(t),{line:1});
+ else if(m==="mapa")mv={t:"tmap",all:1,k:v||"",ly:"m"};else if(m==="mapq"){const it=asks.find(x=>x.id===askT)?.l[+v];if(it)tpShow([...new Set([...(it.ai?.k||[]),...(it.a?.k||[])])].map(k=>({k})),it.q)}else if(m==="mapw"){const it=asks.find(x=>x.id===askT)?.l[+v];if(it?.a?.it)tpShow(it.a.it,it.q,{line:1})}
+ else if(m==="mk"){mv.k=mv.k===v?"":v;mv.sel=null}else if(m==="ml")mv.ly=v;
+ else if(m==="qadd"){const[a,b]=v.split("."),it=asks.find(x=>x.id===askT)?.l[+a],A=it?.a;if(!A?.it||A.day<todayKey()){toast(T("tr_old"));return}const L=b==="all"?A.it:A.it.filter(s=>s.i===b),[x,n]=tpFor(A.day);for(const s of L)if(!(x.days[n]||[]).some(y=>y.k===s.k))tpAdd(x,n,{...s,i:tpId()});tpCur=x.id;tpDay=n;tpKeep();A.dn=[...new Set([...(A.dn||[]),...L.map(s=>s.i)])];jset(ASK_KEY,asks);toast(T("tr_ok").replace("{d}",tpDLbl(x,n)))}
+ else if(m==="share"){const u=tpUrl(t);if(navigator.share)navigator.share({title:tpName(t),text:tpName(t),url:u}).catch(e=>{if(e&&e.name!=="AbortError"){copyTxt(u);toast(T("copied_link"))}});else{copyTxt(u);toast(T("copied_link"))}return}
+ else if(m==="copy"){copyTxt(tpText(t));toast(T("lg_copied"));return}
+ else if(m==="ics"){if(!t.from){toast(T("tr_nodt"));return}giveFile(new Blob([tpIcs(t)],{type:"text/calendar"}),"trip.ics");return}
+ else if(m==="print"){tpPrint(t);return}
+ else if(m==="route"){const L=t.towns;window.open(`https://www.google.com/maps/dir/?api=1&origin=${L[0].la},${L[0].ln}&destination=${L[L.length-1].la},${L[L.length-1].ln}${L.length>2?`&waypoints=${L.slice(1,-1).slice(0,3).map(x=>x.la+","+x.ln).join("%7C")}`:""}&travelmode=${t.road?"driving":"transit"}`,"_blank","noopener");return}
+ else if(m==="nav")mv={t:"tnav",a:"0",b:"1",m:"driving"};else if(m==="nsw")[mv.a,mv.b]=[mv.b,mv.a];else if(m==="nmode")mv.m=v;
+ else if(m==="spots")mv={t:"tspots",n:""};else if(m==="spadd"){const n=(mv.n||"").trim();if(!n){toast(T("tr_spn"));return}spots=[...spots,{i:tpId(),n:n.slice(0,40),la:+here.lat.toFixed(6),ln:+here.lng.toFixed(6)}].slice(-30);jset(SP_KEY,spots);mv.n=""}
+ else if(m==="spdel"){const x=spots.find(y=>y.i===v);if(!confirm(T("tr_rmq").replace("{n}",()=>x.n)))return;spots=spots.filter(y=>y!==x);jset(SP_KEY,spots)}
+ else if(m==="inok"){TPS.unshift(mv.tr);tpCur=mv.tr.id;tpDay=null;mv=null;tpKeep()}
+ else if(m==="thn"){const th=asks.find(x=>x.id===askT);if(!th)return;const n=prompt(T("tr_thn"),th.n||th.l[0]?.q||"");if(n==null)return;th.n=n.trim().slice(0,60);jset(ASK_KEY,asks)}
+ else if(m==="ths"){const th=asks.find(x=>x.id===askT);if(!th)return;const x=th.l.map(it=>{const k=[...new Set([...(it.ai?.k||[]),...(it.a?.k||[])])].slice(0,8).map(y=>P.find(c=>pid(c)===y)).filter(Boolean);return`${it.q}\n${it.ai?.x||it.a?.x||""}${k.length?"\n"+k.map(c=>`- ${c.name}: ${mapsUrl(c)}`).join("\n"):""}`}).join("\n\n");if(navigator.share)navigator.share({title:th.n||th.l[0].q,text:x}).catch(()=>{});else{copyTxt(x);toast(T("lg_copied"))}return}
+ else if(m==="grid"){gridOn=gridOn?0:1;jset("nearme_grid",{g:gridOn})}
+ else return;
+ draw();
+}
+
+/* A day in an answer: made here, by our own rules, and added only by a tap */
+function tpAnswer(raw,o){
+ const day=dayKey(o.day??(istNow().min>1080?1:0)),t=TPS.find(x=>x.from&&x.towns.every(tpIsHome)&&day>=x.from&&day<=tpEnd(x))||{from:day,towns:[{...TP_HOME,nt:0}],days:{},wish:"",stay:null};planUsed.clear();
+ const L=tpDraft({...t,wish:[t.wish,raw].filter(Boolean).join(" ")},isoDiff(t.from,day))||[],q=norm(raw),part=/\b(morning|sabah)/.test(q)?["morn"]:/\b(afternoon|ikindi|ogleden sonra)/.test(q)?["lun","aft"]:/\b(evening|tonight|aksam)/.test(q)?["eve"]:null,A=part?L.filter(s=>part.includes(tpPart(s.t))):L;
+ return A.length?{x:T("tr_an").replace("{d}",dayLbl(dayOff(day))),it:A.map(s=>{const y={...s};delete y.s;return y}),day,b:"newplan"}:{x:T("tr_an0"),b:"newplan"};
+}
+const evB=c=>c.ev?`<i class="evb">${tpShort(c.ev)}</i>`:"";
+const tpAnsHtml=(a,i)=>!a.it?"":tpDraftHtml(a.it,s=>tpMini(s,(a.dn||[]).includes(s.i)?`<span class="chip">${ic("check")}</span>`:`<button type="button" class="chip" data-m="t_qadd" data-v="${i}.${s.i}" aria-label="${T("tr_add")}: ${esc(tpSN(s))}">${ic("plus")}${T("tr_add")}</button>`),`<div class="mch" style="margin-top:14px">${(a.dn||[]).length<a.it.length?tpBtn("qadd",i+".all","check",T("tr_adda").replace("{n}",a.it.length)):""}${tpBtn("mapw",i,"map",T("tr_map").replace("{n}",a.it.length))}</div>`);
+const tpThHead=th=>`<div class="tph"><h2 class="one1">${esc(th.n||th.l[0]?.q||"")}</h2><span class="acr"><button type="button" class="x" data-m="t_thn" aria-label="${T("tr_thn")}">${ic("pen")}</button><button type="button" class="x" data-m="t_ths" aria-label="${T("share")}">${ic("share")}</button></span></div>`;
+// Home: the next stop of today's trip day, and what is special about today and tomorrow.
+function tpToday3(n){
+ const H=[],t=TPS.find(x=>tpToday(x)>=0&&(x.days[tpToday(x)]||[]).some(s=>s.t+s.d>n))||null;
+ if(t){const s=t.days[tpToday(t)].find(x=>x.t+x.d>n),p=tpPos(s),tr=p&&travel(km(here,p));H.push(mcard("cal",T("hm_next").replace("{t}",hh(s.t)).replace("{n}",()=>esc(tpSN(s))),tr?T(tr.mode==="walk"?"hm_walk":"hm_ride").replace("{m}",tr.min):"",`data-m="t_open" data-v="${t.id}" data-go="trips"`,1))}
+ const a=klDays(todayKey()),b=n>=720?klDays(dayKey(1)).filter(x=>!a.some(y=>y[0]===x[0])):[];const Z=[["p_tod",a],["p_tom",b]].flatMap(([l,D])=>D.map(([x,y])=>`<p><b>${T(l)}: ${esc(x)}</b> ${y}</p>`));if(Z.length)H.push(`<div class="bn2 blu">${Z.join("")}</div>`);
+ return H.join("");
+}
+const homeDry=(tom,n)=>klDry(isoAdd(todayKey(),(tom?1:0)-(n<180&&!tom?1:0)));
+
+/* Explore as pictures: two to a row, photos turn with a swipe */
+let gridOn=jget("nearme_grid",{}).g?1:0;
+const gCard=x=>{const c=x.c,k=pid(c),im=photosOf(c).slice(0,5);return`<div class="pc gc pick" data-pk="${k}"><button type="button" data-act="card" data-k="${k}"><span class="im gs">${im.length?im.map((u,i)=>`<img src="${esc(i?u:cardImg(c))}" alt="" loading="lazy">`).join(""):ic(catIc(c))}</span>${im.length>1?`<span class="gd">${im.map(()=>"<i></i>").join("")}</span>`:""}<b>${esc(c.name)}</b><span class="l2">${c.rating?`${ic("star","star")}${Number(c.rating).toFixed(1)} (${revOf(c).toLocaleString("en")}) · `:""}${dist(x.k).replace(" ","\u00a0")}</span><span class="l2">${c.spot?kindTxt(c):stateHtml(c,x.o)}</span></button>${addB(c)}<button type="button" class="hb" data-act="save" data-k="${k}" data-n="${esc(c.name)}" aria-pressed="${!!saved[k]}" aria-label="${T(saved[k]?"sv_is":"sv_do")}: ${esc(c.name)}">${ic("heart")}</button></div>`};
+const gOn=()=>!CM&&!!gridOn&&!markMode&&dom!=="today";
+function tpImport(d){if(Array.isArray(d.trips)){const L=d.trips.map(tpClean).filter(t=>t&&!TPS.some(x=>x.id===t.id));TPS.push(...L);tpCur=tpCur||TPS[0]?.id||"";tpKeep()}if(Array.isArray(d.spots)){for(const s of d.spots)if(s&&tpStr(s.n,1)&&tpNum(s.la,-90,90)&&tpNum(s.ln,-180,180)&&!spots.some(x=>x.n===s.n))spots.push({i:/^[\w-]{1,24}$/.test(s.i||"")?s.i:tpId(),n:tpStr(s.n,40),la:s.la,ln:s.ln});jset(SP_KEY,spots)}}
+const addB=c=>`<button type="button" class="adb" data-m="t_addk" data-v="${pid(c)}" aria-label="${T("tr_addh").replace("{n}",()=>esc(c.name))}">${ic("plus")}</button>`;
