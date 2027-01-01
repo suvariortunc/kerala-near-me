@@ -1,15 +1,18 @@
 {
   "slug": "praana-spa-and-wellness-by-sarwaa",
   "place_id": "ChIJ45lndGfvBTsRUQWJhQh_NZk",
-  "tried": 2,
+  "tried": 3,
   "files": [
     {
       "file": "photo_01.jpg"
     },
     {
       "file": "photo_02.jpg"
+    },
+    {
+      "file": "photo_03.jpg"
     }
   ],
   "no_more": false,
-  "updated_at": "2026-12-30T09:53:46+00:00"
+  "updated_at": "2027-01-01T10:12:12+00:00"
 }

@@ -1,10 +1,15 @@
 {
   "slug": "sherly-s-kitchen",
   "place_id": "ChIJT7B_ApLvBTsRX0kgHp9CVLw",
-  "tried": 1,
+  "tried": 2,
   "files": [
     {
       "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
     }
-  ]
+  ],
+  "no_more": false,
+  "updated_at": "2027-01-01T10:17:32+00:00"
 }

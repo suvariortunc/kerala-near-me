@@ -1,15 +1,18 @@
 {
   "slug": "chhurpi-cafe",
   "place_id": "ChIJK9gHIOvvBTsRg7e_6vFUCx4",
-  "tried": 2,
+  "tried": 3,
   "files": [
     {
       "file": "photo_01.jpg"
     },
     {
       "file": "photo_02.jpg"
+    },
+    {
+      "file": "photo_03.jpg"
     }
   ],
   "no_more": false,
-  "updated_at": "2026-12-30T09:52:01+00:00"
+  "updated_at": "2027-01-01T10:10:37+00:00"
 }

@@ -8,9 +8,12 @@
     },
     {
       "file": "photo_02.jpg"
+    },
+    {
+      "file": "photo_03.jpg"
     }
   ],
-  "tried": 2,
-  "no_more": false,
-  "updated_at": "2026-12-30T09:50:51+00:00"
+  "tried": 3,
+  "no_more": true,
+  "updated_at": "2027-01-01T10:09:36+00:00"
 }

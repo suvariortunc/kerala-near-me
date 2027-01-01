@@ -1,15 +1,18 @@
 {
   "slug": "rasika-bake-house",
   "place_id": "ChIJFdM0VwDpBTsRIsfA2Rs6Icw",
-  "tried": 2,
+  "tried": 3,
   "files": [
     {
       "file": "photo_01.jpg"
     },
     {
       "file": "photo_02.jpg"
+    },
+    {
+      "file": "photo_03.jpg"
     }
   ],
   "no_more": false,
-  "updated_at": "2026-12-30T09:50:09+00:00"
+  "updated_at": "2027-01-01T10:08:56+00:00"
 }

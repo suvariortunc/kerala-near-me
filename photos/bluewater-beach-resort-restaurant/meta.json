@@ -1,10 +1,15 @@
 {
   "slug": "bluewater-beach-resort-restaurant",
   "place_id": "ChIJeTNXBADvBTsRmMR8pcAB3pQ",
-  "tried": 1,
+  "tried": 2,
   "files": [
     {
       "file": "photo_01.jpg"
+    },
+    {
+      "file": "photo_02.jpg"
     }
-  ]
+  ],
+  "no_more": false,
+  "updated_at": "2027-01-01T10:17:52+00:00"
 }
