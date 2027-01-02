@@ -2520,7 +2520,7 @@ let ui=(()=>{const x=jget(UI_KEY,{}),pick=(v,L,d)=>L.includes(v)?v:d,B=(Array.is
  bar:B.length===4?B:["home","explore","trips","book"],first:pick(x.first,["auto",...Object.keys(U_BAR)],"auto"),th:pick(x.th,["auto","light","dark"],"auto"),map:pick(x.map,["auto","light","dark","topo"],"auto"),un:pick(x.un,["km","mi"],"km"),
  col:pick(x.col,["day","kind","none"],"day"),line:x.line===0?0:1,sv:x.sv?1:0,all:x.all?1:0,h:pick(x.h,[0,1,2],1),intro:x.intro?1:0,tone:pick(x.tone,["n","c","p"],"n"),say:x.say?1:0,vo:tpStr(x.vo,120),
  mem:(Array.isArray(x.mem)?x.mem:[]).filter(y=>tpStr(y,1)).map(y=>y.slice(0,160)).slice(0,20),hide:(Array.isArray(x.hide)?x.hide:[]).filter(y=>U_HID[y]),nm:tpStr(x.nm,24),mo:x.mo===0?0:1,in:x.in?1:0}})();
-const uiKeep=()=>jset(UI_KEY,ui),uCalm=()=>!ui.mo||matchMedia("(prefers-reduced-motion:reduce)").matches;
+const uiKeep=()=>jset(UI_KEY,ui),uCalm=()=>!ui.mo||window.matchMedia("(prefers-reduced-motion:reduce)").matches;
 // Kilometres or miles, everywhere by the same rule.
 const kmT=k=>ui.un==="mi"?`${(k*.62137).toFixed(1)} mi`:`${k.toFixed(1)} km`,kmR=k=>ui.un==="mi"?`${Math.round(k*.62137*10)/10} mi`:`${k} km`;
 const distU=k=>ui.un==="mi"?(k*3280.84<1000?`${Math.round(k*3280.84/50)*50} ft`:kmT(k)):k<.995?`${Math.round(k*100)*10} m`:kmT(k);
@@ -2531,11 +2531,11 @@ const uZf={};const uUnits=()=>{for(const l of["en","tr"])for(const k of["z_far1"
 // The page's dark colours stand behind a question to the phone; a choice by hand answers that question instead.
 let uRules=null,uiLink=0;
 function uTheme(){
- if(!uRules){uRules=[];for(const s of document.styleSheets){let R;try{R=s.cssRules}catch{continue}for(const r of R||[])if(r.media&&/prefers-color-scheme/.test(r.media.mediaText))uRules.push([r,r.media.mediaText])}}
+ if(!uRules){uRules=[];for(const s of document.styleSheets||[]){let R;try{R=s.cssRules}catch{continue}for(const r of R||[])if(r.media&&/prefers-color-scheme/.test(r.media.mediaText))uRules.push([r,r.media.mediaText])}}
  for(const[r,m]of uRules)r.media.mediaText=ui.th==="auto"?m:(ui.th==="dark")===/dark/.test(m)?"all":"not all";
- document.documentElement.style.colorScheme=ui.th==="auto"?"":ui.th;const dk=uDark(),B=document.body.classList;B.toggle("mapd",ui.map==="dark"||ui.map==="auto"&&dk);B.toggle("mapl",ui.map==="light"||ui.map==="topo"||ui.map==="auto"&&!dk);B.toggle("calm",!ui.mo);
+ const de=document.documentElement;if(de)de.style.colorScheme=ui.th==="auto"?"":ui.th;const dk=uDark(),B=document.body.classList;B.toggle("mapd",ui.map==="dark"||ui.map==="auto"&&dk);B.toggle("mapl",ui.map==="light"||ui.map==="topo"||ui.map==="auto"&&!dk);B.toggle("calm",!ui.mo);
 }
-const uDark=()=>ui.th==="auto"?matchMedia("(prefers-color-scheme:dark)").matches:ui.th==="dark";
+const uDark=()=>ui.th==="auto"?window.matchMedia("(prefers-color-scheme:dark)").matches:ui.th==="dark";
 
 /* ---- The bar, the round picture, the assistant button, the chats drawer ---- */
 const uName=k=>T("mt_"+k),uFace=()=>ui.nm?`<b>${esc(ui.nm.trim().charAt(0).toUpperCase())}</b>`:ic("user"),uPf=(id="")=>`<button type="button" class="pf" ${id?`id="${id}" `:""}data-m="tab" data-v="you" aria-label="${T("mt_you")}">${uFace()}${unread()?"<i></i>":""}</button>`;
@@ -2543,6 +2543,7 @@ const uHead=t=>`<div class="ph"><h1 class="big">${t}</h1>${uPf()}</div>`;
 const uBar=()=>{const b=k=>`<button type="button" class="dom" data-m="tab" data-v="${k}" aria-pressed="${scr===k||scr==="world"&&k==="explore"}">${ic(U_BAR[k])}${k==="you"&&unread()?"<i></i>":""}<span>${uName(k)}</span></button>`;return`<div>${ui.bar.slice(0,2).map(b).join("")}<button type="button" class="dom plus" data-m="plus" aria-label="${T("z_plus")}"><em>${ic("plus")}</em></button>${ui.bar.slice(2).map(b).join("")}</div>`};
 let drwOn=0;
 function uShell(){
+ if(!document.body.appendChild)return; // the nightly check has no real page
  let f=$("fab");if(!f||!f.isConnected){f=document.createElement("button");f.type="button";f.id="fab";f.onclick=()=>{askT=null;goScr("ask")};document.body.appendChild(f);const d=document.createElement("div");d.id="drw";d.hidden=true;document.body.appendChild(d);d.onclick=e=>{if(e.target===d){drwOn=0;draw();return}const b=e.target.closest("button[data-m]");if(b)mAct(b)};d.addEventListener("input",e=>{if(e.target.id!=="hq")return;const q=norm(e.target.value).trim();for(const r of $("hist").children)r.hidden=!norm(r.textContent).includes(q)})}
  f.innerHTML=ic("spark");f.setAttribute("aria-label",T("u_fab"));f.hidden=CM||scr==="ask"||scr==="home"||!!mv||!!cardOpen;
  const x=$("pfx");if(x){x.hidden=CM;x.innerHTML=uFace()+(unread()?"<i></i>":"");x.setAttribute("aria-label",T("mt_you"))}
@@ -2589,9 +2590,9 @@ function uBoot(){
  $("toast").addEventListener("click",e=>{if(e.target.closest("[data-u]")){$("toast").hidden=true;tAct("undo","")}});
  D.addEventListener("click",e=>{const b=e.target.closest?.("#pfx,#pfh");if(b)mAct(b)});
  $("scr").addEventListener("change",e=>{const k=e.target.dataset.b;if(!k)return;if(e.target.type!=="date"){bq[k]=e.target.value;draw();return}if(!tpDate(e.target.value))return;bq[k]=e.target.value;if(k==="from"&&bq.to<=bq.from){bq.to=isoAdd(bq.from,1);const x=$("scr").querySelector("[data-b=to]");if(x){x.min=bq.to;x.value=bq.to}}});
- uDragBoot();uGrabBoot();matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change",()=>{uTheme();fKey="";draw()});
+ uDragBoot();uGrabBoot();window.matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change",()=>{uTheme();fKey="";draw()});
  uTheme();uUnits();vRead();
- if(!mv&&scr==="home"&&!uiLink){const t=TPS.find(x=>tpToday(x)>=0&&tvAllS(x).length);if(ui.first==="auto"){if(t){tpCur=t.id;tpDay=null;tvV="day";scr="trips"}}else scr=ui.first;if(!ui.intro&&!prefs.done&&!TPS.length&&!Object.keys(saved).length)mv={t:"intro",st:0}}
+ if(!mv&&scr==="home"&&!uiLink){const t=TPS.find(x=>tpToday(x)>=0&&tvAllS(x).length);if(ui.first==="auto"){if(t){tpCur=t.id;tpDay=null;tvV="day";scr="trips"}}else scr=ui.first;if($("movin")?.dataset&&!ui.intro&&!prefs.done&&!TPS.length&&!Object.keys(saved).length)mv={t:"intro",st:0}}
 }
 const toastU=m=>{toast(m);const b=document.createElement("button");b.type="button";b.dataset.u="1";b.textContent=T("tv_undo0");$("toast").append(" ",b);clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,6000)};
 // Runs after every drawing.
@@ -2628,7 +2629,7 @@ function uGrabBoot(){
  e0.addEventListener("pointermove",e=>{if(!a)return;a.d=e.clientY-a.y;if(Math.abs(a.d)>4){document.body.classList.add("drg");document.body.style.setProperty("--sht",Math.max(0,Math.min(fTop(0)+40,a.t0+a.d))+"px")}});
  const up=()=>{if(!a)return;const{d,t0,t}=a;a=null;document.body.classList.remove("drg");if(Math.abs(d)<=4)return;uGrabbed=Date.now();const y=t0+d+d/Math.max(60,Date.now()-t)*120,H=innerHeight;ui.h=y<H*.24?2:y<(fTop(0)+fTop(1))/2?1:0;uiKeep();draw();if(ui.h<2)fFit();else toTop()};
  e0.addEventListener("pointerup",up);e0.addEventListener("pointercancel",up);
- addEventListener("resize",()=>{if(fOn())document.body.style.setProperty("--sht",fTop(ui.h)+"px")});
+ window.addEventListener("resize",()=>{if(fOn())document.body.style.setProperty("--sht",fTop(ui.h)+"px")});
 }
 let uGrabbed=0;
 
