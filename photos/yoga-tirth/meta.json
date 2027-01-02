@@ -1,15 +1,18 @@
 {
   "slug": "yoga-tirth",
   "place_id": "ChIJ8Y5lMmrvBTsR7-SI1-bC04U",
-  "tried": 2,
+  "tried": 3,
   "files": [
     {
       "file": "photo_01.jpg"
     },
     {
       "file": "photo_02.jpg"
+    },
+    {
+      "file": "photo_03.jpg"
     }
   ],
   "no_more": false,
-  "updated_at": "2027-01-01T10:16:52+00:00"
+  "updated_at": "2027-01-02T09:28:25+00:00"
 }

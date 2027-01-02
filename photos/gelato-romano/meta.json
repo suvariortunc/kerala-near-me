@@ -1,15 +1,18 @@
 {
   "slug": "gelato-romano",
   "place_id": "ChIJdy7sIADvBTsRZUgiDpVtHvM",
-  "tried": 2,
+  "tried": 3,
   "files": [
     {
       "file": "photo_01.jpg"
     },
     {
       "file": "photo_02.jpg"
+    },
+    {
+      "file": "photo_03.jpg"
     }
   ],
   "no_more": false,
-  "updated_at": "2027-01-01T10:17:57+00:00"
+  "updated_at": "2027-01-02T09:29:30+00:00"
 }
